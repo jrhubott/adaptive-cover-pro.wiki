@@ -1,4 +1,4 @@
-**[🏠 Home](Home)**
+**[🏠 Home](Home)** · **[✨ Features](Features)**
 
 **🚀 Getting Started**
 - [Installation](Installation)
