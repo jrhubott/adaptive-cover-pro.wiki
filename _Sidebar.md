@@ -1,0 +1,45 @@
+**[🏠 Home](Home)**
+
+**🚀 Getting Started**
+- [Installation](Installation)
+- [Migrating from Adaptive Cover](Migrating-from-Adaptive-Cover)
+- [First-Time Setup](First-Time-Setup)
+- [Cover Types](Cover-Types)
+
+**🧠 Core Concepts**
+- [How It Decides](How-It-Decides)
+- [Basic Mode](Basic-Mode)
+- [Climate Mode](Climate-Mode)
+- [Enhanced Geometric Accuracy](Enhanced-Geometric-Accuracy)
+
+**⚙️ Configuration**
+- [Common](Configuration-Common)
+- [Vertical](Configuration-Vertical)
+- [Horizontal](Configuration-Horizontal)
+- [Tilt](Configuration-Tilt)
+- [Glare Zones](Configuration-Glare-Zones)
+- [Automation](Configuration-Automation)
+- [Custom Position](Configuration-Custom-Position)
+- [Weather Safety](Configuration-Weather-Safety)
+- [Climate](Configuration-Climate)
+- [Blindspot](Configuration-Blindspot)
+- [Summary Screen](Configuration-Summary-Screen)
+
+**🔌 Entities & Services**
+- [Entities](Entities)
+- [Position Verification](Position-Verification)
+- [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS)
+- [Runtime Configuration Services](Runtime-Configuration-Services)
+
+**🛠️ Operations**
+- [Known Limitations](Known-Limitations)
+- [Troubleshooting](Troubleshooting)
+
+**🧪 Testing & Simulation**
+- [Testing the Algorithms](Testing-the-Algorithms)
+- [Simulation Notebook](Simulation-Notebook)
+
+**📚 Reference**
+- [References](References)
+- [Credits](Credits)
+- [For Developers](For-Developers)
