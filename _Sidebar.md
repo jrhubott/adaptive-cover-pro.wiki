@@ -2,6 +2,7 @@
 
 **🚀 Getting Started**
 - [Installation](Installation)
+- [Migrating from Custom Repository](Migrating-from-Custom-Repository)
 - [Migrating from Adaptive Cover](Migrating-from-Adaptive-Cover)
 - [First-Time Setup](First-Time-Setup)
 - [Cover Types](Cover-Types)
