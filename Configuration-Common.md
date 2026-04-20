@@ -57,50 +57,57 @@ The Minimum Position and Maximum Position settings create boundaries for automat
 - **Minimum Position** (e.g., 20%): Prevents cover from fully closing, maintains some natural light, protects from jamming at bottom
 - **Maximum Position** (e.g., 80%): Prevents cover from fully opening, maintains some privacy/shade, protects from jamming at top
 
-#### Position Interpolation (Range Adjustment)
+#### Position Calibration (Range Adjustment)
 
-Position Interpolation allows you to adjust how calculated positions (0-100%) map to actual cover positions sent to your devices. This is useful for covers with non-standard behavior or limited operating ranges.
+Position Calibration maps a **calculated position (input)** — what the integration works out from the sun angle — to an **actual position sent to the cover (output)**. Use this when your cover doesn't respond correctly to standard 0–100% commands.
+
+**Direction always flows Input → Output.** The integration calculates a desired position (input); your mapping transforms it into the command actually sent to the cover (output). Getting this backwards produces a mirrored curve — if your cover closes when it should open, swap the two lists.
 
 **When to use:**
-- Covers that don't respond across the full 0-100% range
-- Covers that need inverted operation (alternative to `inverse_state`)
+- Covers that don't respond across the full 0–100% range
 - Covers requiring non-linear position mapping
+- Covers that need inverted operation (alternative to `inverse_state`)
 
-**Simple Mode** (Start/End values):
+**Simple Mode** (2-point calibration):
 
-Configure two values to linearly map the 0-100% calculated range to a custom output range.
+Set *Calibration input 0% maps to (output %)* and *Calibration input 100% maps to (output %)* to define the output range for the two extremes. Everything in between is interpolated linearly.
 
-| Use Case | Configuration | Result |
-|----------|---------------|--------|
-| **Limited Range Cover** | Start: 10%, End: 90% | 0% calculated → 10% sent<br>100% calculated → 90% sent<br>50% calculated → 50% sent |
-| **Inverted Operation** | Start: 100%, End: 0% | 0% calculated → 100% sent<br>100% calculated → 0% sent<br>50% calculated → 50% sent |
-| **Offset Range** | Start: 20%, End: 80% | 0% calculated → 20% sent<br>100% calculated → 80% sent<br>50% calculated → 50% sent |
+| Use Case | 0% maps to | 100% maps to | Result |
+|----------|-----------|-------------|--------|
+| **Limited Range Cover** | 10% | 90% | 0% calculated → 10% sent; 100% calculated → 90% sent |
+| **Inverted Operation** | 100% | 0% | 0% calculated → 100% sent; 100% calculated → 0% sent |
+| **Offset Range** | 20% | 80% | 0% calculated → 20% sent; 100% calculated → 80% sent |
 
 **Advanced Mode** (Point Lists):
 
-For non-linear mappings, define custom control points. Useful for covers with aggressive closing behavior or custom position curves.
+Define multiple control points for non-linear curves. The integration linearly interpolates between consecutive points.
 
-**Example - Aggressive Closing:**
+- **Calculated positions (input)** — the positions the integration calculates (what goes in). Example: `[0, 25, 50, 75, 100]`
+- **Actual positions to send (output)** — the commands sent to the cover (what comes out). Example: `[0, 15, 35, 60, 100]`
+
+Both lists must have the same number of entries. Values in the input list must be in ascending order.
+
+**Example — Aggressive Closing:**
 ```
-Normal List:     [0, 25, 50, 75, 100]
-Interpolated List: [0, 15, 35, 60, 100]
+Calculated positions (input):      [0, 25, 50, 75, 100]
+Actual positions to send (output): [0, 15, 35, 60, 100]
 ```
 
 This mapping causes the cover to close more aggressively:
-- 0% calc → 0% sent (no change)
-- 25% calc → 15% sent (closes more)
-- 50% calc → 35% sent (closes more)
-- 75% calc → 60% sent (closes more)
-- 100% calc → 100% sent (no change)
+- 0% calculated → 0% sent (no change)
+- 25% calculated → 15% sent (closes more)
+- 50% calculated → 35% sent (closes more)
+- 75% calculated → 60% sent (closes more)
+- 100% calculated → 100% sent (no change)
 
-**Example - Inverted with Custom Curve:**
+**Example — Inverted with Custom Curve:**
 ```
-Normal List:     [0, 25, 50, 75, 100]
-Interpolated List: [100, 75, 50, 25, 0]
+Calculated positions (input):      [0, 25, 50, 75, 100]
+Actual positions to send (output): [100, 75, 50, 25, 0]
 ```
 
 **Important Notes:**
-- Interpolation is applied **AFTER** position calculation and **BEFORE** sending to cover
+- Calibration is applied **AFTER** position calculation and **BEFORE** sending to the cover
 - Works with both position-capable and open/close-only covers
 - Cannot be used together with `inverse_state` (choose one or the other)
-- List mode requires at least 2 points, values must be sorted ascending in Normal List
+- List mode requires at least 2 points; both lists must have the same length
