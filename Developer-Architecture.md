@@ -18,7 +18,7 @@ Adaptive Cover Pro is a Home Assistant custom integration that automatically con
 └─────────────────────────┬───────────────────────────────────────┘
                           │
 ┌─────────────────────────▼───────────────────────────────────────┐
-│              AdaptiveDataUpdateCoordinator  (~1,477 lines)      │
+│              AdaptiveDataUpdateCoordinator  (~2,180 lines)      │
 │  - Thin orchestrator: runs update cycle, routes events          │
 │  - Schedules refreshes (end-time, timed)                        │
 │  - Manages toggle properties (automatic_control, etc.)          │
@@ -27,7 +27,7 @@ Adaptive Cover Pro is a Home Assistant custom integration that automatically con
    │          │           │            │
    ▼          ▼           ▼            ▼
 State      Managers    Pipeline    Diagnostics
-Providers  (5 classes) (6 handlers) Builder
+Providers  (7 classes) (10 handlers) Builder
 ```
 
 ## Core Components
@@ -96,7 +96,9 @@ Focused classes extracted from the coordinator, each owning one responsibility:
 | `manual_override.py` | `AdaptiveCoverManager` | Manual override detection and tracking |
 | `grace_period.py` | `GracePeriodManager` | Per-command and startup grace periods |
 | `motion.py` | `MotionManager` | Motion sensor timeout tracking |
-| `position_verification.py` | `PositionVerificationManager` | Periodic position verification and retry |
+| `time_window.py` | `TimeWindowManager` | Enforces operational start/end time windows |
+| `toggles.py` | `ToggleManager` | Boolean feature toggles (climate mode, motion control) |
+| `weather.py` | `WeatherManager` | Wind/rain/severe weather evaluation with clear-delay timeout |
 | `cover_command.py` | `CoverCommandService` | Cover service calls, capability detection, delta checks |
 
 ### 5. Override Pipeline (`pipeline/`)
@@ -104,9 +106,13 @@ Focused classes extracted from the coordinator, each owning one responsibility:
 A pluggable priority chain replaces the previous `if/elif` override logic.
 
 **Core types** (`pipeline/types.py`):
-- `PipelineContext` — snapshot of current state passed to all handlers
+- `PipelineSnapshot` — frozen snapshot of current state passed to all handlers
 - `PipelineResult` — winning handler's decision + full decision trace
 - `DecisionStep` — one handler's evaluation record
+
+**Pipeline helpers** (`pipeline/helpers.py`):
+- Canonical shared utilities: `compute_solar_position()`, `compute_default_position()`, `apply_snapshot_limits()`, `compute_raw_calculated_position()`
+- All handlers and `ClimateCoverState` use these; do not inline these patterns in new handlers
 
 **Registry** (`pipeline/registry.py`):
 - `PipelineRegistry` evaluates handlers in descending priority order
@@ -116,16 +122,18 @@ A pluggable priority chain replaces the previous `if/elif` override logic.
 
 | Handler | Priority | Condition |
 |---------|----------|-----------|
-| `force_override.py` | 100 | Force override sensor(s) active |
-| `wind.py` | 95 | Wind speed exceeds threshold (stub — passes through until sensors configured) |
-| `motion_timeout.py` | 80 | No motion detected within timeout |
-| `manual_override.py` | 70 | User manually moved the cover |
+| `force_override.py` | 100 | Force override sensor(s) active — bypasses automatic control |
+| `weather.py` | 90 | Wind/rain/severe weather exceeds thresholds — bypasses automatic control |
+| `manual_override.py` | 80 | User manually moved the cover |
+| `custom_position.py` | 1–99 (default 77, configurable) | Sensor-driven fixed position; up to 4 slots configured in `_build_pipeline()` |
+| `motion_timeout.py` | 75 | No motion detected within configured timeout |
+| `cloud_suppression.py` | 60 | Low light / cloud coverage — no direct sun present |
 | `climate.py` | 50 | Climate mode active and triggered |
-| `solar.py` | 40 | Sun in window FOV, direct sun tracking |
-| `cloud_suppression.py` | 35 | Cloud coverage suppresses solar radiation (stub — passes through until sensors configured) |
-| `default.py` | 0 | Fallback (default position) |
+| `glare_zone.py` | 45 | Active glare zone requires additional blind lowering (vertical covers only) |
+| `solar.py` | 40 | Sun in window FOV — pure sun tracking |
+| `default.py` | 0 | Final fallback (default or sunset position) |
 
-**Adding a new override:** create one file in `pipeline/handlers/`, implement `OverrideHandler` (`pipeline/handler.py`), register in coordinator.
+**Adding a new override:** create one file in `pipeline/handlers/`, implement `OverrideHandler` (`pipeline/handler.py`), register in coordinator's `_build_pipeline()`.
 
 ### 6. Diagnostics Builder (`diagnostics/builder.py`)
 
@@ -252,7 +260,7 @@ The integration provides a comprehensive multi-step configuration UI (`config_fl
 **Translation support:**
 - English is the single source of truth: `translations/en.json`
 - Shipped languages: English (en), German (de), French (fr)
-- Additional languages are added via the `acp-translate` skill on maintainer request — see the Translations section in `CLAUDE.md`
+- Additional languages are added via the `acp-translate` skill on maintainer request — see the [Translations](Developer-Translations) wiki page
 
 **Configuration steps:**
 1. Initial setup: choose cover type (vertical/horizontal/tilt)
@@ -281,7 +289,7 @@ The `inverse_state` feature handles covers that don't follow Home Assistant guid
 3. For open/close-only covers: compare inverted state to threshold
 4. Send command to cover
 
-See CLAUDE.md "Inverse State — DO NOT CHANGE" for full details.
+The order of inversion and threshold checking must never change.
 
 ## Extension Points
 
@@ -302,7 +310,7 @@ See CLAUDE.md "Inverse State — DO NOT CHANGE" for full details.
 
 ## Testing
 
-- **751 tests, 61% coverage**
+- **2,239 tests**
 - Calculation engine tests require no HA mocks (zero HA imports in `calculation.py` and `sun.py`)
 - Each manager, pipeline handler, state provider, and engine module has dedicated test coverage
 - Key test files: `tests/test_calculation.py`, `tests/test_geometric_accuracy.py`, `tests/test_motion_control.py`, `tests/test_force_override_sensors.py`, `tests/test_control_state_reason.py`, `tests/test_engine/`
@@ -312,7 +320,7 @@ See CLAUDE.md "Inverse State — DO NOT CHANGE" for full details.
 ```
 custom_components/adaptive_cover_pro/
   __init__.py                        # Integration entry point
-  coordinator.py                     # Thin orchestrator (~1,477 lines)
+  coordinator.py                     # Thin orchestrator (~2,180 lines)
   calculation.py                     # Pure calculation engine (0 HA imports)
   sun.py                             # Pure solar calculations (0 HA imports)
   config_flow.py                     # Configuration UI
@@ -321,13 +329,19 @@ custom_components/adaptive_cover_pro/
   engine/                            # Next-gen calculation engine
     sun_geometry.py                  # SunGeometry dataclass
     covers/
-      venetian.py                    # VenetianCoverCalculation (dual-axis)
+      base.py                        # AdaptiveGeneralCover base
+      vertical.py                    # AdaptiveVerticalCover
+      horizontal.py                  # AdaptiveHorizontalCover
+      tilt.py                        # AdaptiveTiltCover
+      venetian.py                    # VenetianCoverCalculation (legacy dual-axis)
 
   managers/                          # Focused coordinator responsibilities
     manual_override.py               # AdaptiveCoverManager
     grace_period.py                  # GracePeriodManager
     motion.py                        # MotionManager
-    position_verification.py         # PositionVerificationManager
+    time_window.py                   # TimeWindowManager
+    toggles.py                       # ToggleManager
+    weather.py                       # WeatherManager
     cover_command.py                 # CoverCommandService
 
   state/                             # HA boundary layer (all HA reads)
@@ -338,16 +352,19 @@ custom_components/adaptive_cover_pro/
 
   pipeline/                          # Override priority chain
     registry.py                      # PipelineRegistry
-    types.py                         # PipelineContext, PipelineResult, DecisionStep
+    types.py                         # PipelineSnapshot, PipelineResult, DecisionStep
     handler.py                       # OverrideHandler abstract base
+    helpers.py                       # Shared position helpers
     handlers/
       force_override.py              # Priority 100
-      wind.py                        # Priority 95 (stub)
-      motion_timeout.py              # Priority 80
-      manual_override.py             # Priority 70
+      weather.py                     # Priority 90
+      manual_override.py             # Priority 80
+      custom_position.py             # Priority 1–99 (default 77, up to 4 slots)
+      motion_timeout.py              # Priority 75
+      cloud_suppression.py           # Priority 60
       climate.py                     # Priority 50
+      glare_zone.py                  # Priority 45
       solar.py                       # Priority 40
-      cloud_suppression.py           # Priority 35 (stub)
       default.py                     # Priority 0
 
   diagnostics/
@@ -370,7 +387,6 @@ custom_components/adaptive_cover_pro/
 ## Additional Resources
 
 - **User Documentation:** [README](https://github.com/jrhubott/adaptive-cover-pro/blob/main/README.md)
-- **AI Assistant Instructions:** [CLAUDE.md](https://github.com/jrhubott/adaptive-cover-pro/blob/main/CLAUDE.md)
 - **Home Assistant Docs:** https://developers.home-assistant.io/
 - **Python Async Guide:** https://docs.python.org/3/library/asyncio.html
 - **Ruff Documentation:** https://docs.astral.sh/ruff/
