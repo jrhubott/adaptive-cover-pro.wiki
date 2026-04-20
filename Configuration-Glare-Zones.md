@@ -1,34 +1,26 @@
 ## Glare Zones
 
-**Vertical blinds only.** Glare Zones let you pin down specific floor areas (a couch, a desk, a TV) and lower the blind only as far as needed to keep direct sun off those spots — instead of using one "shaded distance" value for the whole room. The dedicated `glare_zone` handler runs at **priority 45**, between climate (50) and the base solar handler (40), so when a zone needs deeper coverage than solar tracking alone would give, it wins.
+**Vertical blinds only.** Glare Zones let you pin down specific floor areas (a sofa, a desk, a TV) and lower the blind only as far as needed to keep direct sun off those spots — instead of using one "shaded distance" value for the whole room. The dedicated `glare_zone` handler runs at **priority 45**, between climate (50) and the base solar handler (40), so when a zone needs deeper coverage than solar tracking alone would give, it wins.
 
-The handler compares each active zone's effective distance against the cover's base distance and picks the **closest active zone** — the closest zone demands the most blind coverage (smaller effective distance → lower position% → more blind deployed). When every active zone is already in shadow from normal solar tracking, the handler falls through and the solar handler takes over.
+The handler evaluates each active zone's effective nearest point (the zone edge closest to the window along the current sun angle) and compares it to the cover's configured Shaded Distance. The zone whose nearest edge is closest to the window wins — that zone is the first one the sun reaches and is the one that demands the most blind coverage. When every active zone is already beyond the Shaded Distance (already in shadow from normal solar tracking), the handler falls through.
 
 ---
 
 ## Coordinate System
 
+![Glare Zones diagram](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro/main/images/diagram_glare_zones.svg)
+
 Zone positions use a coordinate system with its origin at the **centre of the window**, projected onto the floor:
 
-```
-        Window (centre = origin)
-             |
-         Y = 0  (at the glass)
-             |
-         Y = 50 cm  <-- Zone Y: distance from glass into room
-             |
-         Y = 100 cm
-             |    <-- Zone circle (radius = 30 cm by default)
-         Y = 150 cm
-```
-
 - **X** — horizontal position along the wall. `0` = directly in front of the window centre. Positive = right when standing inside facing the window; negative = left.
-- **Y** — distance into the room, perpendicular to the window. Must be **positive** (can't be behind the glass). Typical range: 50–300 cm.
-- **Radius** — the circular protection zone around the (X, Y) point. Larger radius → lower blind position → more blind deployed.
+- **Y** — distance into the room, perpendicular to the window. Must be **positive** (can't be behind the glass). Typical range: 0.5–3.0 m.
+- **Radius** — the radius of the circular protection zone centred at (X, Y). Set this to approximately half the width of the item you want to protect (e.g. 0.6 m for a 1.2 m wide sofa).
 
-**Units:** X, Y, and Radius are all entered in **centimetres** on stable releases. Beta releases (v2.19.0+) use **metres**.
+**Units:** X, Y, and Radius are entered in **metres** as of v2.18.2-beta.1. Stable releases prior to that used **centimetres** — divide your existing values by 100 when upgrading.
 
-**Example:** A sofa centred 150 cm in front of a window and 60 cm to the left would be `X = -60, Y = 150, Radius = 60` (cm, stable).
+**Example (metres):** A sofa centred 1.5 m in front of the window and 0.6 m to the left: `X = −0.6, Y = 1.5, Radius = 0.6`.
+
+**Example (centimetres, stable ≤ v2.18.1):** `X = −60, Y = 150, Radius = 60`.
 
 ---
 
@@ -36,27 +28,30 @@ Zone positions use a coordinate system with its origin at the **centre of the wi
 
 The glare zone handler fires only when **all** of these are true:
 
-1. **Sun is inside the field of view** — the sun's azimuth is within your configured Left/Right FOV angles.
-2. **Direct sun is valid** — the sun's elevation is above the minimum and the current time is within the configured start/end window (and outside sunrise/sunset offsets).
-3. **A zone switch/sensor is `on`** — each zone is active only while its paired binary sensor or switch is `on`. If no zone sensor is configured, the zone is always active.
-4. **The zone needs more blind than solar tracking** — the handler traces a sun ray at the current azimuth through the zone circle, calculates the effective closest point of the zone facing the sun, and checks if that effective distance is less than the base solar-tracking distance. If the zone is already in shadow from normal tracking, the handler passes through.
+1. **Sun is inside the field of view** — the sun's azimuth is within your configured Left/Right FOV angles (see [Sun Tracking](Configuration-Sun-Tracking)).
+2. **Direct sun is valid** — the sun's elevation is above the minimum elevation and the current time is within the configured start/end window (and outside sunrise/sunset offsets).
+3. **The zone's HA switch is `on`** — each named zone gets its own switch entity in HA (e.g. "Glare Zone: Sofa"). Zones are active when their switch is on; the switch is created automatically when you give a zone a name and defaults to on. Unnamed zone slots do not get a switch and are inactive.
+4. **The zone needs more blind than solar tracking** — the handler calculates the nearest sun-facing edge of the zone circle using the current sun angle, then checks whether that point is closer to the window than the cover's Shaded Distance. If the zone's nearest edge is already beyond the Shaded Distance (in shadow), the handler passes through.
 
-When multiple zones are active, the **closest zone to the window** (smallest effective distance) wins — that's the most restrictive one, needing the most blind deployed.
+When multiple zones are active, the one whose nearest sun-facing edge is **closest to the window** wins — that is the zone being hit by direct sun soonest, and it demands the most blind coverage.
 
 ---
 
 ## Per-Zone Configuration
 
+> **Enable Glare Zones** is configured in [Sun Tracking](Configuration-Sun-Tracking) settings, not here. The glare zones step is hidden in the options menu until that master toggle is on.
+
 Up to 4 zones per instance:
 
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
-| Enable Glare Zones | `False` | | Master toggle for the multi-zone feature. |
-| Window Width | 100 cm | | Width of the window — used to check whether a sun ray geometrically reaches a zone. |
-| Zone Name 1–4 | (empty) | | Friendly name (e.g. "Couch", "Desk"). |
-| Zone X 1–4 | 0 | -500 to 500 cm | Horizontal offset from window centre. Positive = right when facing window from inside. |
-| Zone Y 1–4 | 100 cm | 0 to 1000 cm | Distance into the room. Must be positive. |
-| Zone Radius 1–4 | 30 cm | 10 to 200 cm | Size of the protected area. Larger = more blind deployed. |
+| Window Width | 1.0 m | 0.1–5.0 m | Width of the window opening. Used to geometrically check whether a sun ray at the current angle can physically reach a zone through the window. |
+| Zone Name 1–4 | (empty) | | Friendly name (e.g. "Sofa", "Desk"). Required to activate the zone — unnamed slots are ignored. Creates an HA switch entity for per-zone on/off control. |
+| Zone X 1–4 | 0 m | −5.0 to 5.0 m | Horizontal offset from window centre. Positive = right when facing window from inside. |
+| Zone Y 1–4 | 1.0 m | 0.0–10.0 m | Distance into the room from the window glass. Must be positive. |
+| Zone Radius 1–4 | 0.3 m | 0.1–2.0 m | Radius of the circular protection area on the floor. Set to approximately half the width of the item you are protecting. |
+
+> **Stable units (≤ v2.18.1):** all values above are in **centimetres** — defaults are Window Width 100 cm, Zone Y 100 cm, Zone Radius 30 cm, and ranges are −500 to 500 cm for X, 0–1000 cm for Y, 10–200 cm for radius.
 
 ---
 
@@ -64,29 +59,34 @@ Up to 4 zones per instance:
 
 If your glare zones are configured but never fire, work through these checks:
 
-**1. Master toggle and zone switches**
-Confirm "Enable Glare Zones" is on. Each zone also has its own enable/disable switch in HA — confirm the zone switches are `on`.
+**1. Enable Glare Zones toggle**
+Confirm "Enable Glare Zones" is turned on in [Sun Tracking](Configuration-Sun-Tracking) settings. The glare zone step is hidden in the options menu until this is on.
 
-**2. Sun must be inside the FOV**
-The handler only runs when the sun's azimuth is within your configured Left/Right FOV. If the sun is outside the FOV, the handler is skipped entirely. Check the `sun_in_fov` attribute on the cover's position sensor.
+**2. Zone switch must be on**
+Each named zone has its own switch entity in HA (e.g. "Glare Zone: Sofa"). Confirm the switch for the relevant zone is `on`.
 
-**3. Zone Y must be smaller than your blocking distance**
-If your Zone Y value is *greater than* the cover's "distance to shaded area" (blocking distance), the zone is already in shadow from normal solar tracking and the glare handler passes through silently. For example: if your blocking distance is 200 cm and your Zone Y is 300 cm, the zone will never activate. Set Zone Y to a value less than your blocking distance.
+**3. Sun must be inside the FOV**
+The handler only runs when the sun's azimuth is within your configured Left/Right FOV angles. If the sun is outside the FOV, the handler is skipped entirely. Check the `sun_in_fov` attribute on the cover's position sensor.
 
-**4. Check the time window**
-The handler respects the configured start/end time window and sunrise/sunset offsets. Outside those windows, it's skipped.
+**4. Zone must be in the illuminated area**
+The handler only fires when the zone's nearest sun-facing edge is *closer to the window* than your Shaded Distance setting (configured on the cover type page). Roughly: Zone Y minus Zone Radius must be less than your Shaded Distance.
 
-**5. Use diagnostics to see exactly why it's skipping**
-Download the diagnostics for the cover (HA → Settings → Devices & Services → Adaptive Cover Pro → Download Diagnostics) and look for `pipeline_trace` → `glare_zone`. The `describe_skip` field shows exactly which gate blocked it: `"outside time window"`, `"no active glare zones or sun not in FOV"`, `"zone already in shadow"`, etc.
+For example: Shaded Distance = 0.5 m, Zone Y = 1.5 m, Radius = 0.3 m → nearest edge ≈ 1.2 m → 1.2 > 0.5 → zone is already beyond the shaded area and will never activate. Move the zone closer (reduce Zone Y) or increase your Shaded Distance.
 
-The `active_zone_names` attribute on `sensor.{device}_cover_position` lists which zones are contributing. If it's empty when you expect zones to be active, start with the diagnostics trace.
+**5. Check the time window**
+The handler respects the configured start/end time window and sunrise/sunset offsets. Outside those windows, it is skipped.
+
+**6. Use diagnostics**
+Download the diagnostics for the cover (HA → Settings → Devices & Services → Adaptive Cover Pro → Download Diagnostics) and look for `pipeline_trace` → `glare_zone`. The `describe_skip` field shows exactly which gate blocked it: `"outside time window"`, `"no active glare zones or sun not in FOV"`, etc.
+
+The `active_zone_names` attribute on `sensor.{device}_cover_position` lists which zones are contributing. If it is empty when you expect zones to be active, start with the diagnostics trace.
 
 ---
 
 ## Behaviour Notes
 
-- Requires the sun to be in the field of view and a valid direct-sun angle (`gamma`). Outside the time window or on a non-blind cover type, the handler is skipped.
-- **v2.17.5 (#213):** fixed zone selection to pick the closest zone (most restrictive) rather than the farthest. If you configured zones before v2.17.5 and the blind looked "too open," re-check distances.
+- Requires the sun to be in the field of view and a valid direct-sun angle. Outside the time window or on a non-blind cover type, the handler is skipped.
+- **v2.17.5 (#213):** fixed zone selection to pick the zone with the nearest sun-facing edge (most restrictive) rather than the farthest. If you configured zones before v2.17.5 and the blind looked "too open," re-check your zone positions.
 - **v2.18.0 (#231):** glare zones now take effect when climate mode is active and presence is detected. Climate's `GLARE_CONTROL` strategy now defers to the glare zone handler instead of short-circuiting to a solar position.
-- **v2.19.0+ (beta):** zone coordinates changed from centimetres to metres. Divide your existing X/Y/Radius values by 100 when upgrading to beta.
-- Diagnostic: the `active_zone_names` attribute on `sensor.{device}_cover_position` lists which zones are contributing, and the `reason` attribute names the winning zone and its effective distance.
+- **v2.18.2-beta.1+:** zone coordinates changed from centimetres to metres. Existing configurations are migrated automatically on upgrade — no manual change needed.
+- The `active_zone_names` attribute on `sensor.{device}_cover_position` lists which zones are contributing, and the `reason` attribute names the winning zone and its effective distance.
