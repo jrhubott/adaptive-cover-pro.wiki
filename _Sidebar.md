@@ -43,4 +43,14 @@
 **📚 Reference**
 - [References](References)
 - [Credits](Credits)
-- [For Developers](For-Developers)
+
+**👩‍💻 For Developers**
+- [Overview](For-Developers)
+- [Setup](Developer-Setup)
+- [Scripts](Developer-Scripts)
+- [Workflow](Developer-Workflow)
+- [Testing](Developer-Testing)
+- [Release Process](Developer-Release-Process)
+- [Code Standards](Developer-Code-Standards)
+- [Debugging](Developer-Debugging)
+- [Architecture Notes](Developer-Architecture-Notes)

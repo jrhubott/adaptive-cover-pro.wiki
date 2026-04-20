@@ -1,9 +1,12 @@
-## For Developers
+# For Developers
 
-If you're interested in contributing to this project, please see the **[Development Guide (docs/DEVELOPMENT.md)](docs/DEVELOPMENT.md)** for comprehensive documentation on:
-- Setting up your development environment
-- Project structure and architecture
-- Development workflow and scripts
-- Testing strategies
-- **Release process** (automated with `./scripts/release`)
-- Code standards and best practices
+Everything you need to develop, test, and ship changes to Adaptive Cover Pro.
+
+- [Setup](Developer-Setup) — prerequisites, clone, dependencies, project structure
+- [Scripts](Developer-Scripts) — `./scripts/setup`, `./scripts/develop`, `./scripts/lint`, `./scripts/release`
+- [Workflow](Developer-Workflow) — branch strategy, commit conventions, day-to-day loop
+- [Testing](Developer-Testing) — pytest, coverage, the local HA dev server, notebooks
+- [Release Process](Developer-Release-Process) — beta & stable releases with `./scripts/release`
+- [Code Standards](Developer-Code-Standards) — style, imports, logging, entity naming
+- [Debugging](Developer-Debugging) — coordinator state, breakpoints, troubleshooting recipes
+- [Architecture Notes](Developer-Architecture-Notes) — design patterns, extension points, additional resources
