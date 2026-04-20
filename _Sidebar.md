@@ -43,6 +43,7 @@
 **📚 Reference**
 - [References](References)
 - [Credits](Credits)
+- [Solar Math Review](Solar-Math-Review)
 
 **👩‍💻 For Developers**
 - [Overview](For-Developers)
@@ -53,4 +54,4 @@
 - [Release Process](Developer-Release-Process)
 - [Code Standards](Developer-Code-Standards)
 - [Debugging](Developer-Debugging)
-- [Architecture Notes](Developer-Architecture-Notes)
+- [Architecture](Developer-Architecture)

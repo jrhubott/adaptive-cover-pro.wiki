@@ -9,4 +9,4 @@ Everything you need to develop, test, and ship changes to Adaptive Cover Pro.
 - [Release Process](Developer-Release-Process) — beta & stable releases with `./scripts/release`
 - [Code Standards](Developer-Code-Standards) — style, imports, logging, entity naming
 - [Debugging](Developer-Debugging) — coordinator state, breakpoints, troubleshooting recipes
-- [Architecture Notes](Developer-Architecture-Notes) — design patterns, extension points, additional resources
+- [Architecture](Developer-Architecture) — layered architecture, components, data flow, extension points
