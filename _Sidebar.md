@@ -15,14 +15,18 @@
 - [Climate Mode](Climate-Mode)
 - [Enhanced Geometric Accuracy](Enhanced-Geometric-Accuracy)
 
-**⚙️ Configuration**
-- [Common](Configuration-Common)
+**📐 Cover Types**
 - [Vertical](Configuration-Vertical)
 - [Horizontal](Configuration-Horizontal)
 - [Tilt](Configuration-Tilt)
+
+**⚙️ Configuration**
+- [Sun Tracking](Configuration-Sun-Tracking)
+- [Position](Configuration-Position)
 - [Glare Zones](Configuration-Glare-Zones)
 - [Automation](Configuration-Automation)
 - [Custom Position](Configuration-Custom-Position)
+- [Force Override](Configuration-Force-Override)
 - [Weather Safety](Configuration-Weather-Safety)
 - [Climate](Configuration-Climate)
 - [Blindspot](Configuration-Blindspot)

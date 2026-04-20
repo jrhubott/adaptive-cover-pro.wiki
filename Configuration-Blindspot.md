@@ -1,6 +1,6 @@
 ## Blindspot
 
-> The blind spot is shown as an orange shaded area within the FOV in the diagram above (see [Common](Configuration-Common) section). It represents an angular range within the field of view where obstructions (trees, buildings) block direct sunlight.
+> The blind spot is shown as an orange shaded area within the FOV in the diagram above (see [Sun Tracking](Configuration-Sun-Tracking) section). It represents an angular range within the field of view where obstructions (trees, buildings) block direct sunlight.
 
 | Variables            | Default | Range                 | Example | Description                                                                                                          |
 | -------------------- | ------- | --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
