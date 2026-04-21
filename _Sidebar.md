@@ -31,6 +31,7 @@
 - [Climate](Configuration-Climate)
 - [Blindspot](Configuration-Blindspot)
 - [Summary Screen](Configuration-Summary-Screen)
+- [Debug & Diagnostics](Configuration-Debug-Diagnostics)
 
 **🔌 Entities & Services**
 - [Entities](Entities)
