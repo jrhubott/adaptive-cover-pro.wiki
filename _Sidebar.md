@@ -39,6 +39,9 @@
 - [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS)
 - [Runtime Configuration Services](Runtime-Configuration-Services)
 
+**🎨 Dashboard**
+- [Lovelace Card](Lovelace-Card)
+
 **🛠️ Operations**
 - [Known Limitations](Known-Limitations)
 - [Troubleshooting](Troubleshooting)
