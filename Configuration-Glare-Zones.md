@@ -24,6 +24,56 @@ Zone positions use a coordinate system with its origin at the **centre of the wi
 
 ---
 
+## Setting Up Your Zones
+
+Use this guide to translate your room into X, Y, and Radius values.
+
+![Glare Zones setup guide](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro/main/images/diagram_glare_zones_setup.svg)
+
+### Step 1 — Find the window centre
+
+Stand inside your room facing the window. The **centre of the window opening** is the origin — the point where X = 0 and Y = 0, projected onto the floor. You do not need to mark the floor; keep it as your mental reference point.
+
+### Step 2 — Measure X (horizontal offset)
+
+From the window centre, measure **horizontally along the wall** to the point on the wall directly above your furniture centre.
+
+- Right of centre → positive X
+- Left of centre → negative X
+
+**Example:** Sofa centre is 0.8 m to the left of the window centre → **X = −0.8**
+
+### Step 3 — Measure Y (depth into room)
+
+From the **window wall** (the plane of the glass), measure **straight into the room** to the centre of your furniture.
+
+- Y is always positive.
+- A sofa 2 m from the window → **Y = 2.0**
+
+> Tip: For a sofa, aim for the centre of the seat cushions rather than the back.
+
+### Step 4 — Set the Radius
+
+Set the radius to **approximately half the width of the item** you want to protect. A slightly larger value is safer — it adds a cushion for measurement imprecision.
+
+| Item | Typical width | Suggested Radius |
+|------|--------------|-----------------|
+| Single armchair | 0.8 m | 0.4 m |
+| 2-seat sofa | 1.4 m | 0.6–0.7 m |
+| 3-seat sofa | 2.0 m | 0.9–1.0 m |
+| Monitor / desk screen | 0.6 m | 0.3 m |
+| Wall-mounted TV | 1.2 m | 0.5–0.6 m |
+
+### Quick-entry checklist
+
+When configuring a zone in the Options flow, have these ready:
+
+- [ ] **X** — horizontal distance from window centre (negative = left, positive = right)
+- [ ] **Y** — depth from the window wall to the item centre
+- [ ] **Radius** — approximately half the item's width
+
+---
+
 ## How Activation Works
 
 The glare zone handler fires only when **all** of these are true:
