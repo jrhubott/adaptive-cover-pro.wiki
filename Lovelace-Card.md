@@ -22,6 +22,46 @@ The visual editor (dashboard picker → form) exposes a dropdown of your Adaptiv
 
 ---
 
+## Sky Compass
+
+The Sky Compass is a polar (top-down) plot of the sky above your home. North is at the top, cardinal directions are labelled. The outer ring is the horizon; moving toward the center means higher elevation (zenith is the exact center). The sun is plotted by its azimuth (which way to look) and elevation (how high up), so the dot's distance from the center tells you how high the sun is right now.
+
+![Sky Compass](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/sky-compass.png)
+
+### What each element means
+
+| Element | Description |
+|---|---|
+| **Gold/orange wedge** | Your window's field of view — the arc of sky the window actually faces. Bounded by the window's normal azimuth ± its left and right FOV angles. Any sun that falls inside this wedge can shine directly through the glass. |
+| **Hatched red wedge** | Blind-spot zone (if configured). The integration cannot block glare here regardless of cover position. |
+| **Blue arrow** | Window normal — the direction perpendicular to the glass, pointing outward. The arrow's azimuth is shown in the stats line as **Window**. |
+| **Gold dot** | The sun, when it is above the horizon **and** inside the window FOV (direct sun shining through). |
+| **Grey dot** | The sun when it is outside the FOV or below the horizon. |
+| **Dashed arc** | Today's full solar path from sunrise to sunset. The arc traces where the sun travels across the sky during daylight hours so you can see at a glance when it will enter or leave your window's FOV. |
+| **Gold dot on the arc (edge)** | Sunrise direction — where the sun rises above the horizon today. |
+| **Grey dot on the arc (edge)** | Sunset direction — where the sun drops below the horizon today. |
+
+### Stats line
+
+Below the compass (when stats are enabled) a row of four values updates live:
+
+| Label | Meaning |
+|---|---|
+| **Azi** | Current sun azimuth in degrees (0 = North, 90 = East, 180 = South, 270 = West) |
+| **Elev** | Current sun elevation in degrees above the horizon (negative = below horizon) |
+| **∠** | Gamma — the horizontal angle between the sun and the window normal. 0° means the sun is directly in front of the window; ±90° means it is at the very edge of any possible FOV. |
+| **Window** | The azimuth the window faces (the direction the blue arrow points) |
+
+### Reading the compass
+
+- **Sun inside the wedge, gold dot** → direct sun is hitting the glass right now; the integration will deploy the cover unless something else overrides it.
+- **Sun outside the wedge, grey dot** → no direct sun through this window at the moment.
+- **Dot near the outer ring** → sun is low in the sky (morning, evening, or winter).
+- **Dot near the center** → sun is high overhead (midday or summer).
+- **Arc entering/exiting the wedge** → the times the arc crosses the wedge boundary are roughly when the sun will start and stop hitting the window during the day.
+
+---
+
 ## Installation
 
 ### HACS (recommended)
