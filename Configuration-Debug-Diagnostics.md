@@ -72,6 +72,22 @@ Events appear in the **HA Diagnostics download** for offline analysis. The buffe
 
 Increase this value for intermittent issues that require a longer observation window — for example, an override that incorrectly triggers once or twice per day.
 
+#### Transit Timeout
+
+| Option | Default | Range |
+|--------|---------|-------|
+| `transit_timeout` | 45 s | 15–600 s (step 5) |
+
+How long the integration waits — without seeing forward progress toward the commanded position — before it considers the cover's transit complete and starts watching for manual-override moves again.
+
+**The clock resets each time the cover reports it moved closer to the target.** A cover that takes 90 seconds to close but sends position updates every few seconds will be protected for the full transit, because each progress report resets the timer. Only if a cover completely stops reporting movement for longer than this value will the protection window end early.
+
+Increase this value if you see the cover incorrectly enter **manual override** shortly after an automatic sunset or default-position move. This typically happens with large motorized blinds, heavy awnings, or any cover whose full traverse takes more than 45 seconds. As a rule of thumb, set the value to at least 1.5× your longest full-traverse time.
+
+> **Covers that don't report intermediate positions** (e.g. radio-protocol covers that only signal their final position) fall back to measuring elapsed time from when the command was sent. The transit timeout still protects them — it just uses the send timestamp as the reference instead of the most recent position update.
+
+> **If you're unsure what value to use**, start with 120 s for typical slow shades and adjust up or down based on observed behavior.
+
 ---
 
 ### Quick Reference
@@ -85,6 +101,7 @@ Increase this value for intermittent issues that require a longer observation wi
 | Motion sensor not triggering or releasing | Debug Mode + **Motion** category |
 | Validate a new config without moving covers | **Dry Run** |
 | Intermittent override issue, need more history | Increase **Event Buffer Size** |
+| Slow cover triggers manual override during transit | Increase **Transit Timeout** |
 
 ---
 

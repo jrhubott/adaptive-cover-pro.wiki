@@ -100,6 +100,26 @@ If the cover moved but not to the expected position, check the `sun_position` an
 
 **Debug toggles without the UI.** Most debug-relevant options (enable/disable integration, motion/climate/cloud toggles, delta thresholds, custom position slots) can be flipped from an automation using the [Runtime Configuration Services](Runtime-Configuration-Services) instead of the options flow — useful when reproducing an issue on a live install.
 
+### Slow Covers and Covers That Don't Report Movement
+
+Some covers take longer than the default 45-second transit window to complete a full traverse — large motorized blinds, heavy outdoor awnings, or covers on older radio-protocol motors are common examples. Others complete their transit silently, reporting only their final position when they arrive (no intermediate updates). Both can trigger a false manual override if the integration's transit-protection window closes before the cover finishes moving.
+
+**Symptom:** a cover enters manual override shortly after an automatic sunset close, a default-position reset, or any slow automatic command — even though you didn't touch the cover.
+
+**Why it happens:** the integration protects covers in transit from false override detection. By default this protection window resets whenever the cover reports it moved closer to its target and times out after 45 seconds of no observed progress. For a slow cover, the 45-second window may expire mid-transit, causing the next intermediate position report to look like a manual move.
+
+**Fix: increase the Transit Timeout.** Open the cover's options → **Debug & Diagnostics** → **Transit Timeout**. Set it to at least 1.5× your longest full-traverse time. A 90-second full traverse → set 120–150 s. A 3-minute awning → set 240–300 s.
+
+> **If your cover doesn't report intermediate positions** (common with Somfy RTS, some Z-Wave motors, and other radio-protocol actuators), the timer still works — it just measures from when the command was sent rather than from the last position update. You still need to set the timeout to at least as long as the full traverse.
+
+**How to measure traverse time:**
+1. Enable **Dry Run** in Debug & Diagnostics so no automatic commands fire.
+2. Note the current time and manually close the cover fully.
+3. Note when it stops and calculate the elapsed seconds.
+4. Set **Transit Timeout** to that value plus 20–30 s buffer, then disable Dry Run.
+
+**If increasing the timeout doesn't help** or the false override happens at other times (not during transit), enable **Debug Mode + Manual Override** category and reproduce the issue. The log will show exactly why the override was triggered — position delta, direction check result, and which backstop fired. Download a Diagnostics snapshot after reproducing and attach it to a [GitHub issue](https://github.com/jrhubott/adaptive-cover-pro/issues).
+
 ### Enable Debug Logging
 
 For the deepest detail, enable debug logging in `configuration.yaml`:
