@@ -135,6 +135,4 @@ When filing a card issue, a browser devtools console screenshot is almost always
 
 ## Screenshot
 
-![Preview](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/preview.svg)
-
-(Illustrative SVG; live screenshots land on the card's own README as contributors ship them.)
+![Card preview](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/card-preview.png)
