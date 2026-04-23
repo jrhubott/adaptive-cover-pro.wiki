@@ -41,6 +41,7 @@
 
 **🎨 Dashboard**
 - [Lovelace Card](Lovelace-Card)
+- [Sky Compass Card](Sky-Compass-Card)
 
 **🛠️ Operations**
 - [Known Limitations](Known-Limitations)

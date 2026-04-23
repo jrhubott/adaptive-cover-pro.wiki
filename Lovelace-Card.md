@@ -6,6 +6,19 @@ It reads the integration's existing entities via websocket and calls the integra
 
 ---
 
+## Cards in this bundle
+
+The same JS file registers **two** custom elements in the Lovelace picker:
+
+| Card | Type | Use when |
+|------|------|----------|
+| **Adaptive Cover Pro** | `custom:adaptive-cover-pro-card` | You want the full dashboard tile for a single ACP instance — all sections below. |
+| **Adaptive Cover Pro — Sky Compass** | `custom:adaptive-cover-pro-sky-compass-card` | You want only the polar sun/FOV compass, optionally overlaying multiple ACP instances on one plot. See the dedicated [Sky Compass Card](Sky-Compass-Card) page. |
+
+The rest of this page documents the full card.
+
+---
+
 ## What it shows
 
 | Section | Contents |
