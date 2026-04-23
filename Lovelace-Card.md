@@ -41,6 +41,7 @@ The Sky Compass is a polar (top-down) plot of the sky above your home. North is 
 | **Gold dot on the arc (edge)** | Sunrise direction — where the sun rises above the horizon today. |
 | **Grey dot on the arc (edge)** | Sunset direction — where the sun drops below the horizon today. |
 | **Blue inner wedge fill** | Cover closure indicator — a filled wedge inside the FOV using the card's primary color. Its radius represents how closed the cover currently is: a fully closed cover (0 % open) fills the wedge all the way to the outer FOV ring; a fully open cover (100 % open) shows no fill. The value tracked is the integration's calculated **target position**, not the instantaneous physical position. |
+| **Moon dot** *(optional)* | When **Show moon on compass** is enabled, the moon's current position is plotted as a small circle using the same azimuth/elevation projection as the sun. The circle shows the moon's current phase as a crescent: a dim outline only at new moon, a filled half-circle at first/last quarter, and a fully filled circle at full moon. The moon dot is only shown when the moon is above the horizon. |
 
 ### Stats line
 
@@ -52,6 +53,7 @@ Below the compass (when stats are enabled) a row of four values updates live:
 | **Elev** | Current sun elevation in degrees above the horizon (negative = below horizon) |
 | **∠** | Gamma — the horizontal angle between the sun and the window normal. 0° means the sun is directly in front of the window; ±90° means it is at the very edge of any possible FOV. |
 | **Window** | The azimuth the window faces (the direction the blue arrow points) |
+| **Phase** *(optional)* | When moon overlay is enabled, the moon's current phase name (e.g. "Waxing Crescent") and illuminated fraction percentage are appended to the stats line. |
 
 ### Reading the compass
 
@@ -108,6 +110,11 @@ show_sections:                           # optional; defaults to all six
   - overrides
   - climate
 compact: false                           # optional
+show_compass_stats: true                 # optional; hide the Azi/Elev/∠/Window stats line
+show_compass_legend: true                # optional; hide the color key below the compass
+show_moon: false                         # optional; overlay moon position and phase on the sky compass
+hide_inactive_handlers: false            # optional; show only the winning decision-strip handler
+show_version: false                      # optional; show the card version at the bottom
 ```
 
 ### Finding your `entry_id`
