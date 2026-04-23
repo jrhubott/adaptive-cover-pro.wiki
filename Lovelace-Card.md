@@ -40,6 +40,7 @@ The Sky Compass is a polar (top-down) plot of the sky above your home. North is 
 | **Dashed arc** | Today's full solar path from sunrise to sunset. The arc traces where the sun travels across the sky during daylight hours so you can see at a glance when it will enter or leave your window's FOV. |
 | **Gold dot on the arc (edge)** | Sunrise direction — where the sun rises above the horizon today. |
 | **Grey dot on the arc (edge)** | Sunset direction — where the sun drops below the horizon today. |
+| **Blue inner wedge fill** | Cover closure indicator — a filled wedge inside the FOV using the card's primary color. Its radius represents how closed the cover currently is: a fully closed cover (0 % open) fills the wedge all the way to the outer FOV ring; a fully open cover (100 % open) shows no fill. The value tracked is the integration's calculated **target position**, not the instantaneous physical position. |
 
 ### Stats line
 
