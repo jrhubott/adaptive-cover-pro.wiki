@@ -56,6 +56,25 @@ The Sky Compass is a polar (top-down) plot of the sky above your home. North is 
 | **Blue inner wedge fill** | Cover closure indicator — a filled wedge inside the FOV using the card's primary color. Its radius represents how closed the cover currently is: a fully closed cover (0 % open) fills the wedge all the way to the outer FOV ring; a fully open cover (100 % open) shows no fill. The value tracked is the integration's calculated **target position**, not the instantaneous physical position. |
 | **Moon dot** *(optional)* | When **Show moon on compass** is enabled, the moon's current position is plotted as a small circle using the same azimuth/elevation projection as the sun. The circle shows the moon's current phase as a crescent: a dim outline only at new moon, a filled half-circle at first/last quarter, and a fully filled circle at full moon. The moon dot is only shown when the moon is above the horizon. |
 
+### Compass orientation (`north_offset`)
+
+By default North is at the top of the compass (12 o'clock). If your floor plan or wall map uses a different reference orientation, set `north_offset` to a positive number of degrees to rotate the compass clockwise:
+
+| Value | Result |
+|---|---|
+| `0` (default) | North at top |
+| `90` | East at top |
+| `180` | South at top |
+| `270` | West at top |
+
+All compass layers rotate together — the sun dot, window FOV wedge, blind-spot wedge, window-normal arrow, sun path, and N/E/S/W labels all shift by the same amount. The **Azi**, **Window**, and **Elev** values in the stats line always show true azimuth (unaffected by the rotation) so your numbers stay meaningful.
+
+```yaml
+north_offset: 90   # East at the top
+```
+
+The visual editor exposes this as a **Compass north offset (°)** field in both the main card and the standalone Sky Compass card.
+
 ### Stats line
 
 Below the compass (when stats are enabled) a row of four values updates live:
@@ -126,6 +145,7 @@ compact: false                           # optional
 show_compass_stats: true                 # optional; hide the Azi/Elev/∠/Window stats line
 show_compass_legend: true                # optional; hide the color key below the compass
 show_moon: false                         # optional; overlay moon position and phase on the sky compass
+north_offset: 0                          # optional; rotate compass clockwise (degrees). 90 = East at top
 hide_inactive_handlers: false            # optional; show only the winning decision-strip handler
 show_version: false                      # optional; show the card version at the bottom
 ```
