@@ -458,7 +458,7 @@ Update azimuth, field-of-view, elevation limits, shaded-area distance, and the s
 | `fov_right` | number | 0–180 ° | Degrees right of the azimuth within which the sun affects this cover |
 | `min_elevation` | number | 0–90 ° | Sun elevation below which the cover is not moved. `null` = no minimum |
 | `max_elevation` | number | 0–90 ° | Sun elevation above which the cover is fully opened. `null` = no maximum |
-| `distance_shaded_area` | number | 0.1–5 m | Distance from the window to the edge of the shaded area |
+| `distance_shaded_area` | number | 0.1–50 m | Distance from the window to the edge of the shaded area |
 
 ```yaml
 service: adaptive_cover_pro.set_sun_tracking
@@ -533,16 +533,16 @@ Update cover geometry dimensions. Supply only the fields that apply to your cove
 
 | Field | Type | Range | Description |
 |---|---|---|---|
-| `window_height` | number | 0.1–6 m | Window height |
-| `window_width` | number | 0.1–5 m | Window width |
+| `window_height` | number | 0.1–50 m | Window height |
+| `window_width` | number | 0.1–50 m | Window width |
 | `window_depth` | number | 0–0.5 m | Window reveal depth (affects sun penetration calculation) |
-| `sill_height` | number | 0–3 m | Height from floor to window sill (affects effective shading height) |
+| `sill_height` | number | 0–50 m | Height from floor to window sill (affects effective shading height) |
 
 **Awning fields**
 
 | Field | Type | Range | Description |
 |---|---|---|---|
-| `window_height` | number | 0.1–6 m | Window height (shared with vertical) |
+| `window_height` | number | 0.1–50 m | Window height (shared with vertical) |
 | `length_awning` | number | 0.3–6 m | Awning projection length |
 | `angle` | number | 0–45 ° | Awning tilt angle |
 
