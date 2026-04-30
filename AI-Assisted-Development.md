@@ -4,7 +4,7 @@ This page documents how Adaptive Cover Pro is developed, what role AI plays in t
 
 ## Disclosure
 
-Adaptive Cover Pro is built with substantial help from generative AI, specifically Anthropic's Claude (via the Claude Code CLI). AI assistance touches code, tests, documentation, release notes, and parts of the issue-response workflow. The maintainer ([@jrhubott](https://github.com/jrhubott), 30+ years in software, currently VP of Engineering at a medical device company) sets the architecture, vets every merge, and stays accountable for the result.
+Adaptive Cover Pro is built with substantial help from generative AI, specifically Anthropic's Claude (via the Claude Code CLI). AI assistance touches code, tests, documentation, release notes, and parts of the issue-response workflow. The maintainer ([@jrhubott](https://github.com/jrhubott), 30+ years in software) sets the architecture, vets every merge, and stays accountable for the result.
 
 The project was originally forked from [Adaptive Cover](https://github.com/basbruss/adaptive-cover) by [@basbruss](https://github.com/basbruss) — see [Credits](Credits) for the full attribution.
 
