@@ -10,3 +10,4 @@ Everything you need to develop, test, and ship changes to Adaptive Cover Pro.
 - [Code Standards](Developer-Code-Standards) — style, imports, logging, entity naming
 - [Debugging](Developer-Debugging) — coordinator state, breakpoints, troubleshooting recipes
 - [Architecture](Developer-Architecture) — layered architecture, components, data flow, extension points
+- [AI-Assisted Development](AI-Assisted-Development) — disclosure, workflow, what's AI-generated and what's human-reviewed

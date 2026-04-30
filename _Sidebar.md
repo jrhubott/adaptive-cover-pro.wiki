@@ -66,3 +66,4 @@
 - [Code Standards](Developer-Code-Standards)
 - [Debugging](Developer-Debugging)
 - [Architecture](Developer-Architecture)
+- [AI-Assisted Development](AI-Assisted-Development)
