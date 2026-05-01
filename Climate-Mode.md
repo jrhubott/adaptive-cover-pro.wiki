@@ -36,15 +36,21 @@ graph TD
 
     CA -->|Yes / no sensor| CP1{"Winter?\n(temp < min comfort\n+ sun in window)"}
     CP1 -->|Yes| CP_W["100% — fully open\n(solar heating)"]
-    CP1 -->|No| CP2{"Low light?\n(lux/irradiance below\nthreshold or not sunny)"}
+    CP1 -->|No| CP1B{"Winter insulation?\n(temp < min comfort,\nsun not in window,\ninsulation enabled)"}
+    CP1B -->|Yes| CP_I["0% — fully closed\n(insulation)"]
+    CP1B -->|No| CP2{"Low light?\n(lux/irradiance below\nthreshold or not sunny)"}
     CP2 -->|Yes| CP_L["Default position"]
     CP2 -->|No| CP3{"Summer?\n(temp > max comfort\n+ transparent blind)"}
     CP3 -->|Yes| CP_S["0% — fully closed\n(heat blocking)"]
     CP3 -->|No| CP_G(["No result — defer to\nGlare Zone / Solar"])
 
     CA -->|No| CN1{"Sun in\nfield of view?"}
-    CN1 -->|No| CN_D["Default position"]
-    CN1 -->|Yes| CN2{"Summer?\n(temp > max comfort)"}
+    CN1 -->|No| CN_INS{"Winter insulation?\n(temp < min comfort\n+ insulation enabled)"}
+    CN_INS -->|Yes| CN_I["0% — fully closed\n(insulation)"]
+    CN_INS -->|No| CN_D["Default position"]
+    CN1 -->|Yes| CN_LL{"Low light?\n(lux/irradiance below\nthreshold or not sunny)"}
+    CN_LL -->|Yes| CN_LD["Default position"]
+    CN_LL -->|No| CN2{"Summer?\n(temp > max comfort)"}
     CN2 -->|Yes| CN_S["0% — fully closed"]
     CN2 -->|No| CN3{"Winter?\n(temp < min comfort)"}
     CN3 -->|Yes| CN_W["100% — fully open"]
@@ -77,16 +83,19 @@ graph TD
   The objective is to reduce glare while providing daylight. Conditions are evaluated in this priority order:
 
   1. **Winter heating**: Indoor temperature below the minimum comfort threshold and sun in front of the window → open to 100% for passive solar heating. Takes priority over all other conditions.
-  2. **Low light**: Not summer, and light levels are low (lux/irradiance below threshold) or weather is not sunny → default position to maximise daylight.
-  3. **Summer cooling**: Indoor temperature above the maximum comfort threshold **and the "Transparent blind" option is enabled** → close to 0% to block heat while still allowing diffused light through sheer fabric. If "Transparent blind" is off (opaque blind), this step is skipped and the calculated sun-tracking position is used instead.
-  4. **Glare control / fall-through**: All other conditions (comfortable temperature, sunny day) → Climate returns no result and the pipeline falls through to Glare Zone (priority 45, if a protected floor zone is in the sun's path) and then Solar (priority 40, for standard sun-tracking position). This keeps sun-position calculations in a single place rather than duplicating them inside Climate.
+  2. **Winter insulation**: Indoor temperature below the minimum comfort threshold, sun is *not* in front of the window, and the "Close for insulation" option is enabled → close to 0% to retain heat.
+  3. **Low light**: Light levels are low (lux/irradiance below threshold) or weather is not sunny → default position to maximise daylight. Applies in all seasons, including summer.
+  4. **Summer cooling**: Indoor temperature above the maximum comfort threshold **and the "Transparent blind" option is enabled** → close to 0% to block heat while still allowing diffused light through sheer fabric. If "Transparent blind" is off (opaque blind), this step is skipped and the calculated sun-tracking position is used instead.
+  5. **Glare control / fall-through**: All other conditions (comfortable temperature, sunny day) → Climate returns no result and the pipeline falls through to Glare Zone (priority 45, if a protected floor zone is in the sun's path) and then Solar (priority 40, for standard sun-tracking position). This keeps sun-position calculations in a single place rather than duplicating them inside Climate.
      > **Behaviour change (v2.18.0, #231):** Before this fix, the climate handler returned a solar-tracking position for the glare-control case, which prevented the pipeline from ever reaching the Glare Zone handler. Glare zones configured alongside climate mode with presence detection now take effect as documented.
 
 - **Without Presence**:
   The objective is energy efficiency; glare and daylight are not considered.
 
-  - Sun in front of window and summer → **0%** (block heat)
-  - Sun in front of window and winter → **100%** (gain solar heat)
+  - Sun in front of window and low light (lux/irradiance below threshold or not sunny) → **default position**
+  - Sun in front of window and summer (temp > max comfort) → **0%** (block heat)
+  - Sun in front of window and winter (temp < min comfort) → **100%** (gain solar heat)
+  - Sun not in window, winter, and "Close for insulation" enabled → **0%** (retain heat)
   - Otherwise → **default position**
 
 **Transparent blind**: A "transparent blind" is a see-through cover — sheer curtains, light-filtering roller shades, or any fabric you can see through. Enable this option if your blind lets light through even when fully closed. With it enabled, the integration closes the blind fully in summer to block solar heat gain while still allowing diffused light into the room. Leave it disabled for blackout blinds, wooden blinds, or any opaque cover — those already block direct sun at the calculated position without needing to close fully.
