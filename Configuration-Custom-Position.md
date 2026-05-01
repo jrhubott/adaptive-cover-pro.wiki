@@ -15,3 +15,46 @@ Up to 4 custom position slots, each pairing a binary sensor with a fixed cover p
 - A movie sensor moves living room blinds to 80% when the TV is on
 - A Somfy cover uses its stored My preset when a specific scene is active
 - Multiple sensors at different priorities let you stack logic (e.g. "watching TV" overrides general solar but a "morning coffee" sensor takes priority over both)
+
+## Compound conditions with template sensors
+
+Each slot takes a single binary sensor, but you can encode multi-condition logic into that sensor using a [Template Binary Sensor](https://www.home-assistant.io/integrations/template/). This lets you gate a custom position on combinations of state, sun position, and time of day without any automation.
+
+**Example: TV mode that adapts to sun position**
+
+Suppose you want the living room blind to:
+- Close (0%) when the TV is on and sun is hitting the window directly
+- Open fully (100%) when the TV is on but there's no direct sun — as long as it's still daytime
+- Do nothing when the TV is on after sunset (let the sunset handler decide)
+
+Create two template binary sensors, either via **Developer Tools → Template** or in `configuration.yaml`:
+
+```yaml
+template:
+  - binary_sensor:
+      - name: "TV Glare Mode"
+        state: >
+          {{ is_state('binary_sensor.tv', 'on') and
+             is_state('binary_sensor.sun_in_window_living_room', 'on') }}
+
+      - name: "TV Open Blind Mode"
+        state: >
+          {{ is_state('binary_sensor.tv', 'on') and
+             is_state('binary_sensor.sun_in_window_living_room', 'off') and
+             not is_state('sun.sun', 'below_horizon') }}
+```
+
+`binary_sensor.sun_in_window_living_room` is the sun-in-window sensor the integration creates for your cover — find it in the Entities list under your cover device.
+
+Then configure two custom position slots in the integration's options:
+
+| Slot | Sensor | Position | Priority |
+|------|--------|----------|----------|
+| 1 | `binary_sensor.tv_glare_mode` | 0% | 85 |
+| 2 | `binary_sensor.tv_open_blind_mode` | 100% | 78 |
+
+The "TV on after sunset, do nothing" case is handled by the template: `TV Open Blind Mode` checks that the sun is above the horizon, so it stays `off` at night and the sunset handler runs instead.
+
+**Pairing with Force Override**
+
+If an awning (or any other device) should always take precedence and keep the blind open, use the [Force Override](Configuration-Force-Override) slot rather than a custom position. Force Override runs at priority 100, above all custom positions, so it pre-empts everything else when its sensor is active.
