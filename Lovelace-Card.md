@@ -125,6 +125,15 @@ type: module
 
 Bump the `?v=` query string every time you update — Home Assistant caches Lovelace modules aggressively and a hard refresh alone does not invalidate them.
 
+### After any install or upgrade
+
+The browser often serves the old card version from its local cache even after HACS has delivered the new file. Two steps clear it reliably:
+
+1. **Reload Lovelace resources in HA.** Go to **Settings → Dashboards → ⋮ → Reload resources**. This updates the internal version stamp HA uses for the JS file.
+2. **Hard-refresh the browser tab.** Press **Ctrl + Shift + R** (Windows / Linux) or **Cmd + Shift + R** (Mac), or hold **Shift** and click the browser's reload button. A plain reload (F5 / Cmd + R) reuses the cached file and is not enough.
+
+If the old version is still showing after both steps, open browser developer tools (**F12**), go to the **Application** tab → **Storage** → **Clear site data**, then reload.
+
 ---
 
 ## Configuration
