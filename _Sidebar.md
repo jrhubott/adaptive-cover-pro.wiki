@@ -44,7 +44,8 @@
 - [Sky Compass Card](Sky-Compass-Card)
 
 **🔧 Advanced Use Cases**
-- [Advanced Use Cases](Advanced-Use-Cases)
+- [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds)
+- [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window)
 
 **🛠️ Operations**
 - [Known Limitations](Known-Limitations)
