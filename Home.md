@@ -12,7 +12,7 @@ Home Assistant custom integration that controls vertical blinds, horizontal awni
 |-|-|
 | 🚀 **New install** | [Installation](Installation) → [First-Time Setup](First-Time-Setup) → [Cover Types](Cover-Types) |
 | 🧠 **Understand the logic** | [How It Decides](How-It-Decides) · [Basic Mode](Basic-Mode) · [Climate Mode](Climate-Mode) |
-| ⚙️ **Configure** | [Common](Configuration-Common) · [Glare Zones](Configuration-Glare-Zones) · [Weather Safety](Configuration-Weather-Safety) · [Climate](Configuration-Climate) |
+| ⚙️ **Configure** | [Sun Tracking](Configuration-Sun-Tracking) · [Glare Zones](Configuration-Glare-Zones) · [Weather Safety](Configuration-Weather-Safety) · [Climate](Configuration-Climate) |
 | 🔌 **Entities & automation** | [Entities](Entities) · [Runtime Services](Runtime-Configuration-Services) · [Position Verification](Position-Verification) |
 | 🎨 **Dashboard** | [Lovelace Card](Lovelace-Card) — companion Lovelace card showing sun ↔ FOV geometry, the full pipeline decision, and live cover positions with inline overrides |
 | 🛠️ **Something wrong?** | [Troubleshooting](Troubleshooting) · [Known Limitations](Known-Limitations) |
