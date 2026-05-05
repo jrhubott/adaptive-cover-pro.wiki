@@ -43,6 +43,9 @@
 - [Lovelace Card](Lovelace-Card)
 - [Sky Compass Card](Sky-Compass-Card)
 
+**🔧 Advanced Use Cases**
+- [Advanced Use Cases](Advanced-Use-Cases)
+
 **🛠️ Operations**
 - [Known Limitations](Known-Limitations)
 - [Troubleshooting](Troubleshooting)
