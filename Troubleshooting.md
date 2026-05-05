@@ -49,6 +49,7 @@ Check `sensor.{device_name}_last_skipped_action`. Its **state** is the machine-r
 | `service_call_failed` | HA service call was sent but threw an error. Check the HA logs. |
 | `integration_disabled` | The integration is disabled in HA. Re-enable it under Settings → Devices & Services. |
 | `dry_run` | Dry-run mode is active; commands are logged but not sent. Disable in the integration options. |
+| `cover_unavailable` | The underlying cover entity is not yet registered or is reporting `unavailable`. Common right after HA restart on platforms that load late (e.g. Homematic IP) — the integration will retry automatically once the entity comes online. |
 
 The `current_position` attribute shows where the cover actually was when the skip occurred, and `trigger` shows what initiated the attempt (`solar`, `startup`, `sunset`, etc.).
 
