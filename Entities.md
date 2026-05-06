@@ -35,6 +35,25 @@ State: current target position (%) determined by the integration.
 
 ---
 
+**`sensor.{device_name}_climate_status`** *(only when Climate Mode is configured)*
+
+State: active climate mode (`solar`, `summer`, `winter`, `default`, etc.).
+
+| Attribute | Description |
+| --------- | ----------- |
+| `is_sunny` | Whether the **weather entity state** matches the list of "sunny weather conditions" you configured (e.g. `sunny`, `partlycloudy`). This is not a general brightness indicator and has nothing to do with the cloud coverage percentage sensor. If no weather entity or no conditions are configured, it defaults to `true` (assumes sunny, nothing to check against). |
+| `is_presence` | Whether the configured presence entity is currently active. |
+| `lux_active` | `true` when lux is at or below the configured threshold (low-light condition). Only present when a lux sensor is configured. |
+| `irradiance_active` | `true` when solar irradiance is at or below the configured threshold. Only present when an irradiance sensor is configured. |
+| `active_temperature` | The temperature value being used for climate decisions (inside or outside depending on config). |
+| `indoor_temperature` | Current inside temperature reading. |
+| `outdoor_temperature` | Current outside temperature reading (from sensor or weather entity). |
+| `temp_switch` | Which temperature comparison direction is active (`summer` or `winter`). |
+
+**Note on `is_sunny` vs. cloud suppression:** Cloud suppression can be triggered by any of four independent signals — weather state not sunny, lux below threshold, irradiance below threshold, or cloud coverage above threshold. If you only use the cloud coverage percent sensor, `is_sunny` will remain `true` (no weather entity to check) while cloud suppression still fires correctly via the cloud coverage threshold. The two signals are independent and do not conflict.
+
+---
+
 | Entities | Default | Description |
 | --------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `sensor.{device_name}_control_method` | `solar` | **Cover Position Driver**: Shows what is currently controlling the cover position. Values (in priority order): **`force_override`** — a force-override binary sensor is active; cover moves to the configured override position. **`weather_override`** — wind speed, rain rate, or a severe-weather sensor exceeded its threshold; covers retract to the safe position. **`manual_override`** — you manually moved the cover; automatic control is paused. **`custom_position`** — a custom-position binary sensor is active; cover moves to the configured position for that slot. **`motion_timeout`** — no occupancy detected after the configured timeout; cover returns to its default position. **`cloud_suppression`** — lux, irradiance, cloud coverage, or weather indicates no direct sun; solar tracking is skipped and cover returns to default. **`summer`** — climate mode active and temperature is above the max threshold; cover closes to block heat. **`winter`** — climate mode active and temperature is below the min threshold; cover opens to maximise solar heat gain. **`glare_zone`** — vertical blinds only: sun would reach a protected floor zone; cover extends to shield it. **`solar`** — sun is within the field of view; cover follows the calculated sun-position. **`default`** — sun is outside the field of view, elevation limits, blind spot, or the sunrise/sunset offset window; cover holds the default position. |
