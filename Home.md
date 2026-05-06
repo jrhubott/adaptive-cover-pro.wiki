@@ -11,15 +11,21 @@ Home Assistant custom integration that controls vertical blinds, horizontal awni
 | | |
 |-|-|
 | 🚀 **New install** | [Installation](Installation) → [First-Time Setup](First-Time-Setup) → [Cover Types](Cover-Types) |
-| 🧠 **Understand the logic** | [How It Decides](How-It-Decides) · [Basic Mode](Basic-Mode) · [Climate Mode](Climate-Mode) |
-| ⚙️ **Configure** | [Sun Tracking](Configuration-Sun-Tracking) · [Glare Zones](Configuration-Glare-Zones) · [Weather Safety](Configuration-Weather-Safety) · [Climate](Configuration-Climate) |
-| 🔌 **Entities & automation** | [Entities](Entities) · [Runtime Services](Runtime-Configuration-Services) · [Position Verification](Position-Verification) |
-| 🎨 **Dashboard** | [Lovelace Card](Lovelace-Card) — companion Lovelace card showing sun ↔ FOV geometry, the full pipeline decision, and live cover positions with inline overrides |
+| 🔄 **Migrating** | [From Custom Repository](Migrating-from-Custom-Repository) · [From Adaptive Cover](Migrating-from-Adaptive-Cover) |
+| 🧠 **Understand the logic** | [How It Decides](How-It-Decides) · [Basic Mode](Basic-Mode) · [Climate Mode](Climate-Mode) · [Enhanced Geometric Accuracy](Enhanced-Geometric-Accuracy) |
+| 📐 **Cover type config** | [Vertical](Configuration-Vertical) · [Horizontal](Configuration-Horizontal) · [Tilt](Configuration-Tilt) · [Venetian](Venetian-Blinds) |
+| ⚙️ **Configure** | [Sun Tracking](Configuration-Sun-Tracking) · [Position](Configuration-Position) · [Glare Zones](Configuration-Glare-Zones) · [Automation](Configuration-Automation) · [Custom Position](Configuration-Custom-Position) · [Force Override](Configuration-Force-Override) · [Weather Safety](Configuration-Weather-Safety) · [Climate](Configuration-Climate) · [Blindspot](Configuration-Blindspot) · [Debug & Diagnostics](Configuration-Debug-Diagnostics) |
+| 🔌 **Entities & services** | [Entities](Entities) · [Runtime Services](Runtime-Configuration-Services) · [Position Verification](Position-Verification) · [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS) |
+| 🎨 **Dashboard** | [Lovelace Card](Lovelace-Card) — sun ↔ FOV geometry, pipeline decision, live cover positions · [Sky Compass Card](Sky-Compass-Card) |
+| 🔧 **Advanced use cases** | [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds) · [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window) · [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode) |
 | 🛠️ **Something wrong?** | [Troubleshooting](Troubleshooting) · [Known Limitations](Known-Limitations) |
+| 🧪 **Testing & simulation** | [Testing the Algorithms](Testing-the-Algorithms) · [Simulation Notebook](Simulation-Notebook) |
+| 📚 **Reference** | [References](References) · [Credits](Credits) · [Solar Math Review](Solar-Math-Review) |
+| 👩‍💻 **For developers** | [Overview](For-Developers) · [Setup](Developer-Setup) · [Workflow](Developer-Workflow) · [Testing](Developer-Testing) · [Release Process](Developer-Release-Process) · [AI-Assisted Development](AI-Assisted-Development) |
 
 ## Highlights
 
-- **Three cover types** — vertical blinds, horizontal awnings, venetian (tilt)
+- **Four cover types** — vertical blinds, horizontal awnings, tilt covers, venetian (dual-axis)
 - **Basic & Climate modes** — geometric sun tracking + a temperature-aware strategy for winter / summer / intermediate
 - **10-handler override pipeline** — force override → weather → manual → custom position → motion → cloud suppression → climate → glare zones → solar → default
 - **Safety overrides** — force override (rain/wind/fire), weather safety, manual override that pauses on physical/app/voice moves
