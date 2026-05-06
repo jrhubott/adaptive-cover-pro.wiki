@@ -19,6 +19,7 @@
 - [Vertical](Configuration-Vertical)
 - [Horizontal](Configuration-Horizontal)
 - [Tilt](Configuration-Tilt)
+- [Venetian (Dual-Axis)](Venetian-Blinds)
 
 **⚙️ Configuration**
 - [Sun Tracking](Configuration-Sun-Tracking)
