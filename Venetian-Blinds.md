@@ -1,5 +1,7 @@
 ## Venetian Blinds (Dual-Axis)
 
+![Venetian blind dual-axis diagram](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro/main/images/diagram_venetian.svg)
+
 The **Venetian Blind (Dual-Axis)** cover type drives BOTH the vertical position
 AND the slat tilt of a single Home Assistant cover entity from a single Adaptive
 Cover Pro instance. It is the right pick when your blind exposes both
