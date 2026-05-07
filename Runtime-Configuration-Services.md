@@ -75,9 +75,9 @@ target:
 
 ### `emergency_stop`
 
-Panic button. Sends `cover.stop_cover` to every cover that is **actively opening or closing** on targeted instances (capability-checked), then disables the integration. Stationary covers do **not** receive `stop_cover` — this prevents Somfy "My" / favourite-position triggers on motors that move to a preset when stopped while idle. With no target, acts on all ACP instances and all their covers.
+Panic button. Sends `cover.stop_cover` to every cover that is **actively opening or closing** on targeted instances (capability-checked), then disables the integration. Stationary covers do **not** receive `stop_cover`, preventing Somfy "My" / favourite-position triggers on motors that move to a preset when stopped while idle. With no target, acts on all ACP instances and all their covers.
 
-**Fields:** none (target optional — omit to hit everything)
+**Fields:** none (target optional; omit to hit everything)
 
 ```yaml
 # Triggered by a physical button or emergency automation
@@ -145,9 +145,9 @@ Update default position, min/max position caps, open/close threshold, and invers
 | Field | Type | Range | Description |
 |---|---|---|---|
 | `default_height` | number | 0–100 % | Position when the sun is not visible |
-| `min_position` | number | 0–99 % | Hard floor — cover will not go below this |
+| `min_position` | number | 0–99 % | Hard floor: cover will not go below this |
 | `enable_min_position` | boolean | – | `true` = min applies only during sun tracking; `false` = always enforced |
-| `max_position` | number | 1–100 % | Hard ceiling — cover will not go above this |
+| `max_position` | number | 1–100 % | Hard ceiling: cover will not go above this |
 | `enable_max_position` | boolean | – | `true` = max applies only during sun tracking; `false` = always enforced |
 | `open_close_threshold` | number | 1–99 % | Position below which open/close-only covers are treated as closed |
 | `inverse_state` | boolean | – | `true` = invert position (0 % = open, 100 % = closed) for covers that report state backwards |
@@ -279,13 +279,13 @@ Update one of four independent custom-position slots. Each slot ties a binary se
 | Field | Type | Range | Required | Description |
 |---|---|---|---|---|
 | `slot` | number | 1–4 | **yes** | Which slot to update |
-| `sensor` | binary_sensor | – | no | Trigger sensor. Set both `sensor` and `position` together — or `null` both to clear the slot |
+| `sensor` | binary_sensor | – | no | Trigger sensor. Set both `sensor` and `position` together, or `null` both to clear the slot |
 | `position` | number | 0–100 % | no | Target position when sensor is active |
 | `priority` | number | 1–99 | no | Pipeline priority (default 77). Higher = evaluated earlier |
 | `min_mode` | boolean | – | no | `true` = treat position as a minimum floor |
 | `use_my` | boolean | – | no | `true` = use `my_position_value` instead of `position` |
 
-**Validation:** `sensor` and `position` are all-or-nothing — you can't set one without the other.
+**Validation:** `sensor` and `position` are all-or-nothing; you can't set one without the other.
 
 ```yaml
 # Slot 1: nap time — lower blinds when sleeping
@@ -411,7 +411,7 @@ data:
 
 ### `set_weather_safety`
 
-Configure the weather-safety handler, which overrides automatic control to protect covers from wind and rain damage. This handler runs at priority 90 — above manual override and sun tracking.
+Configure the weather-safety handler, which overrides automatic control to protect covers from wind and rain damage. This handler runs at priority 90, above manual override and sun tracking.
 
 | Field | Type | Range | Description |
 |---|---|---|---|
@@ -527,7 +527,7 @@ data:
 
 ### `set_geometry`
 
-Update cover geometry dimensions. Supply only the fields that apply to your cover type — invalid cross-type fields are rejected.
+Update cover geometry dimensions. Supply only the fields that apply to your cover type; invalid cross-type fields are rejected.
 
 **Vertical blind fields**
 
@@ -579,7 +579,7 @@ data:
 
 ### `set_option`
 
-Generic escape hatch — update any single option by its internal key name. Identity keys (`name`, `mode`, `group`, `linked_device_id`) are rejected. This bypasses the typed cross-field schemas and performs only per-key validation, so prefer a typed service when one exists.
+Generic escape hatch: update any single option by its internal key name. Identity keys (`name`, `mode`, `group`, `linked_device_id`) are rejected. This bypasses the typed cross-field schemas and performs only per-key validation, so prefer a typed service when one exists.
 
 | Field | Type | Required | Description |
 |---|---|---|---|

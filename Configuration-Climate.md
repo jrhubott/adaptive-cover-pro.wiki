@@ -31,7 +31,7 @@ These settings enable climate-aware cover control based on indoor and outdoor te
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
 | Climate Mode | False | | Master toggle for temperature-based cover control. When OFF, temperature sensors are ignored. |
-| Indoor Temperature Entity | None | | `climate.living_room` \| `sensor.indoor_temp` — temperature sensor or climate entity. |
+| Indoor Temperature Entity | None | | `climate.living_room` \| `sensor.indoor_temp`: temperature sensor or climate entity. |
 | Minimum Comfort Temperature | 21 | 0–86 | Lower bound of the comfort range. Below this in winter → open covers to let solar heat in. |
 | Maximum Comfort Temperature | 25 | 0–86 | Upper bound of the comfort range. Above this in summer → close covers to block solar heat. |
 | Outdoor Temperature Entity | None | | Outdoor temperature sensor (e.g. `sensor.outdoor_temp`). The Weather Entity in the Light & Cloud section can also serve as this source. |

@@ -20,9 +20,9 @@ Force is evaluated first. If any configured sensor is `on`, the pipeline stops a
 
 ### Common use cases
 
-- **Emergency retract** — a physical button or alarm sensor that immediately closes all covers
-- **Panic close** — a security system integration that overrides everything when the alarm is armed
-- **Scene lock** — a scene-activation binary sensor that holds covers at a fixed position for a presentation or event
+- **Emergency retract**: a physical button or alarm sensor that immediately closes all covers
+- **Panic close**: a security system integration that overrides everything when the alarm is armed
+- **Scene lock**: a scene-activation binary sensor that holds covers at a fixed position for a presentation or event
 
 ### Minimum Position Mode
 

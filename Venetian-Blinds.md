@@ -5,7 +5,7 @@
 The **Venetian Blind (Dual-Axis)** cover type drives BOTH the vertical position
 AND the slat tilt of a single Home Assistant cover entity from a single Adaptive
 Cover Pro instance. It is the right pick when your blind exposes both
-`set_cover_position` and `set_cover_tilt_position` services on one entity —
+`set_cover_position` and `set_cover_tilt_position` services on one entity,
 typical for KNX, Somfy IO/Tahoma, Shelly 2PM, and similar dual-axis hardware.
 
 > Closes [#33](https://github.com/jrhubott/adaptive-cover-pro/issues/33). Shipped
@@ -33,8 +33,8 @@ their single-axis counterparts.
 | --- | --- | --- | --- |
 | Window Height | 2.1 m | 0.1–50 m | Glass area covered (top to bottom of the protected zone) |
 | Window Width | 1.0 m | 0.1–50 m | Width of the glass / blind |
-| Window Depth | 0.0 m | 0–5 m | Reveal depth — how far the window sits inside the wall |
-| Sill Height | 0.0 m | 0–50 m | Height of the sill above floor — used for sun-penetration math |
+| Window Depth | 0.0 m | 0–5 m | Reveal depth: how far the window sits inside the wall |
+| Sill Height | 0.0 m | 0–50 m | Height of the sill above floor; used for sun-penetration math |
 | Slat Depth | 3 cm | 0.1–15 cm | Width of each slat (front to back) |
 | Slat Distance | 2 cm | 0.1–15 cm | Vertical centre-to-centre between slats |
 | Tilt Mode | Bi-directional | mode1 / mode2 | mode1 = 0–90°, mode2 = 0–180° |
@@ -106,15 +106,15 @@ The diagnostics download includes a `tilt` field on the same level as
 These were intentionally deferred to keep the first dual-axis release focused.
 Each is tracked in `todo.md` and will land in a later release:
 
-- **Auto-suspend on physical switch open/close** — fully opening the cover via
+- **Auto-suspend on physical switch open/close**: fully opening the cover via
   a wall switch suspending auto-control until you fully close it. Raised in
   #33; needs more design before implementation.
-- **Per-axis override config** — today `force_override_position`,
+- **Per-axis override config**: today `force_override_position`,
   `custom_position_N`, climate position, and `sunset_position` are scalar
   (they set position; tilt is engine-derived). Adding optional per-axis tilt
   companions is a follow-up.
-- **Glare zones for venetian** — currently `cover_blind` only.
-- **Cloud-suppression staged tilt** ([#175](https://github.com/jrhubott/adaptive-cover-pro/issues/175)) — now unblocked.
+- **Glare zones for venetian**: currently `cover_blind` only.
+- **Cloud-suppression staged tilt** ([#175](https://github.com/jrhubott/adaptive-cover-pro/issues/175)): now unblocked.
 
 ### Migration from paired instances
 
@@ -122,8 +122,8 @@ Existing setups that used **two** Adaptive Cover Pro instances (one
 `cover_blind` and one `cover_tilt`, both pointing at the same physical entity)
 should consolidate to a single venetian instance:
 
-1. **Note your existing settings** — geometry, schedules, sensors, climate
-   thresholds, force/weather/custom override config — from BOTH old instances.
+1. **Note your existing settings**: geometry, schedules, sensors, climate
+   thresholds, force/weather/custom override config from both old instances.
 2. Delete both old instances from **Settings → Devices & services →
    Adaptive Cover Pro**.
 3. Add a new instance and pick **Venetian Blind (Dual-Axis)** as the cover type.

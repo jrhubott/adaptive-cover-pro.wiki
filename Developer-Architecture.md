@@ -34,7 +34,7 @@ Providers  (7 classes) (10 handlers) Builder
 
 ### 1. Coordinator (`coordinator.py`)
 
-**Role:** Thin orchestrator — delegates, does not implement
+**Role:** Thin orchestrator: delegates, does not implement
 
 **Responsibilities:**
 - Runs `_async_update_data()` update cycle
@@ -81,8 +81,8 @@ All Home Assistant state reads are isolated here. The rest of the codebase has z
 - Output: degrees → percentage
 
 #### State Classes
-- **NormalCoverState** — basic sun position mode
-- **ClimateCoverState** — receives pre-read `ClimateReadings` from `ClimateProvider` (no direct HA reads)
+- **NormalCoverState**: basic sun position mode
+- **ClimateCoverState**: receives pre-read `ClimateReadings` from `ClimateProvider` (no direct HA reads)
   - Winter: open for solar heating
   - Summer: close for heat blocking
   - Presence-aware strategies
@@ -122,8 +122,8 @@ A pluggable priority chain replaces the previous `if/elif` override logic.
 
 | Handler | Priority | Condition |
 |---------|----------|-----------|
-| `force_override.py` | 100 | Force override sensor(s) active — bypasses automatic control |
-| `weather.py` | 90 | Wind/rain/severe weather exceeds thresholds — bypasses automatic control |
+| `force_override.py` | 100 | Force override sensor(s) active: bypasses automatic control |
+| `weather.py` | 90 | Wind/rain/severe weather exceeds thresholds: bypasses automatic control |
 | `manual_override.py` | 80 | User manually moved the cover |
 | `custom_position.py` | 1–99 (default 77, configurable) | Sensor-driven fixed position; up to 4 slots configured in `_build_pipeline()` |
 | `motion_timeout.py` | 75 | No motion detected within configured timeout |
@@ -228,8 +228,8 @@ New-generation calculation engine for advanced cover types.
 ## Configuration Structure
 
 ### `config_entry.data` (Setup Phase)
-- `name` — instance name
-- `sensor_type` — `cover_blind` / `cover_awning` / `cover_tilt`
+- `name`: instance name
+- `sensor_type`: `cover_blind` / `cover_awning` / `cover_tilt`
 
 ### `config_entry.options` (User Configurable)
 

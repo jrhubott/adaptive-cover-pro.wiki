@@ -12,9 +12,9 @@ The handler evaluates each active zone's effective nearest point (the zone edge 
 
 Zone positions use a coordinate system with its origin at the **centre of the window**, projected onto the floor:
 
-- **X** — horizontal position along the wall. `0` = directly in front of the window centre. Positive = right when standing inside facing the window; negative = left.
-- **Y** — distance into the room, perpendicular to the window. Must be **positive** (can't be behind the glass). Typical range: 0.5–3.0 m.
-- **Radius** — the radius of the circular protection zone centred at (X, Y). Set this to approximately half the width of the item you want to protect (e.g. 0.6 m for a 1.2 m wide sofa).
+- **X**: horizontal position along the wall. `0` = directly in front of the window centre. Positive = right when standing inside facing the window; negative = left.
+- **Y**: distance into the room, perpendicular to the window. Must be **positive** (can't be behind the glass). Typical range: 0.5–3.0 m.
+- **Radius**: the radius of the circular protection zone centred at (X, Y). Set this to approximately half the width of the item you want to protect (e.g. 0.6 m for a 1.2 m wide sofa).
 
 **Units:** X, Y, and Radius are entered in **metres** as of v2.18.2-beta.1. Stable releases prior to that used **centimetres** — divide your existing values by 100 when upgrading.
 
@@ -30,11 +30,11 @@ Use this guide to translate your room into X, Y, and Radius values.
 
 ![Glare Zones setup guide](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro/main/images/diagram_glare_zones_setup.svg)
 
-### Step 1 — Find the window centre
+### Step 1: Find the window centre
 
 Stand inside your room facing the window. The **centre of the window opening** is the origin — the point where X = 0 and Y = 0, projected onto the floor. You do not need to mark the floor; keep it as your mental reference point.
 
-### Step 2 — Measure X (horizontal offset)
+### Step 2: Measure X (horizontal offset)
 
 From the window centre, measure **horizontally along the wall** to the point on the wall directly above your furniture centre.
 
@@ -43,7 +43,7 @@ From the window centre, measure **horizontally along the wall** to the point on 
 
 **Example:** Sofa centre is 0.8 m to the left of the window centre → **X = −0.8**
 
-### Step 3 — Measure Y (depth into room)
+### Step 3: Measure Y (depth into room)
 
 From the **window wall** (the plane of the glass), measure **straight into the room** to the centre of your furniture.
 
@@ -52,7 +52,7 @@ From the **window wall** (the plane of the glass), measure **straight into the r
 
 > Tip: For a sofa, aim for the centre of the seat cushions rather than the back.
 
-### Step 4 — Set the Radius
+### Step 4: Set the Radius
 
 Set the radius to **approximately half the width of the item** you want to protect. A slightly larger value is safer — it adds a cushion for measurement imprecision.
 
@@ -68,9 +68,9 @@ Set the radius to **approximately half the width of the item** you want to prote
 
 When configuring a zone in the Options flow, have these ready:
 
-- [ ] **X** — horizontal distance from window centre (negative = left, positive = right)
-- [ ] **Y** — depth from the window wall to the item centre
-- [ ] **Radius** — approximately half the item's width
+- [ ] **X**: horizontal distance from window centre (negative = left, positive = right)
+- [ ] **Y**: depth from the window wall to the item centre
+- [ ] **Radius**: approximately half the item's width
 
 ---
 
@@ -78,10 +78,10 @@ When configuring a zone in the Options flow, have these ready:
 
 The glare zone handler fires only when **all** of these are true:
 
-1. **Sun is inside the field of view** — the sun's azimuth is within your configured Left/Right FOV angles (see [Sun Tracking](Configuration-Sun-Tracking)).
-2. **Direct sun is valid** — the sun's elevation is above the minimum elevation and the current time is within the configured start/end window (and outside sunrise/sunset offsets).
-3. **The zone's HA switch is `on`** — each named zone gets its own switch entity in HA (e.g. "Glare Zone: Sofa"). Zones are active when their switch is on; the switch is created automatically when you give a zone a name and defaults to on. Unnamed zone slots do not get a switch and are inactive.
-4. **The zone needs more blind than solar tracking** — the handler calculates the nearest sun-facing edge of the zone circle using the current sun angle, then checks whether that point is closer to the window than the cover's Shaded Distance. If the zone's nearest edge is already beyond the Shaded Distance (in shadow), the handler passes through.
+1. **Sun is inside the field of view**: the sun's azimuth is within your configured Left/Right FOV angles (see [Sun Tracking](Configuration-Sun-Tracking)).
+2. **Direct sun is valid**: the sun's elevation is above the minimum elevation and the current time is within the configured start/end window (and outside sunrise/sunset offsets).
+3. **The zone's HA switch is `on`**: each named zone gets its own switch entity in HA (e.g. "Glare Zone: Sofa"). Zones are active when their switch is on; the switch is created automatically when you give a zone a name and defaults to on. Unnamed zone slots do not get a switch and are inactive.
+4. **The zone needs more blind than solar tracking**: the handler calculates the nearest sun-facing edge of the zone circle using the current sun angle, then checks whether that point is closer to the window than the cover's Shaded Distance. If the zone's nearest edge is already beyond the Shaded Distance (in shadow), the handler passes through.
 
 When multiple zones are active, the one whose nearest sun-facing edge is **closest to the window** wins — that is the zone being hit by direct sun soonest, and it demands the most blind coverage.
 

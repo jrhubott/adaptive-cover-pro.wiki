@@ -24,10 +24,10 @@ Adaptive Cover Pro runs a background **reconciliation loop** that checks every c
 
 With `max_retries = 3` and a 1-minute interval, a cover that refuses to reach its target will see:
 
-- `t+0 s` — initial send
-- `t+60 s` — retry 1
-- `t+120 s` — retry 2
-- `t+180 s` — retry 3 → integration logs warning and backs off
+- `t+0 s`: initial send
+- `t+60 s`: retry 1
+- `t+120 s`: retry 2
+- `t+180 s`: retry 3; the integration logs a warning and backs off
 
 So the integration tries for **~3 minutes maximum** before giving up on a stuck target. The retry count resumes when a new target is calculated (e.g. the sun moves, a new handler fires). No motor hammering, no infinite loops.
 

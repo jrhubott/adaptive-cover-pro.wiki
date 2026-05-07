@@ -1,6 +1,6 @@
 ## Enhanced Geometric Accuracy
 
-Adaptive Cover Pro includes sophisticated geometric calculations to ensure accurate sun blocking even at extreme sun angles. These improvements work automatically - no configuration required.
+Adaptive Cover Pro applies angle-dependent geometric calculations to ensure accurate sun blocking at extreme sun angles. These run automatically with no configuration required.
 
 ### Angle-Dependent Safety Margins
 
@@ -142,9 +142,9 @@ All enhancements are verified to:
 Use the always-on diagnostic sensors to monitor enhanced geometric accuracy:
 
 **Key sensors:**
-- `Sun Position` — state is sun azimuth; attributes include `sun_elevation` and `gamma` (angle of sun relative to window normal). `gamma` is the key input to safety margins — values above 45° or below 10° elevation trigger increased extension.
-- `Calculated Position` — raw geometric sun-tracking position before any overrides, climate adjustments, or limits; the `position_explanation` attribute on the **Cover Position** sensor shows the full decision chain after all adjustments
-- `Control Status` — current automation status and why the cover is or isn't moving
+- `Sun Position`: state is sun azimuth; attributes include `sun_elevation` and `gamma` (angle of sun relative to window normal). `gamma` is the key input to safety margins; values above 45° or below 10° elevation trigger increased extension.
+- `Calculated Position`: raw geometric sun-tracking position before any overrides, climate adjustments, or limits; the `position_explanation` attribute on the **Cover Position** sensor shows the full decision chain after all adjustments
+- `Control Status`: current automation status and why the cover is or isn't moving
 
 Compare the `Calculated Position` sensor to the actual cover position to see the effect of safety margins.
 

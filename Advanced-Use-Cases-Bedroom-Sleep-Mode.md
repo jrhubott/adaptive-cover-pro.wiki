@@ -10,8 +10,8 @@ Once the sensor turns off — at the wake-up offset you configure — the custom
 
 The sleep window spans midnight, so the template has two halves:
 
-- **Evening portion** — sensor turns on when the clock reaches the configured bedtime (22:00 in the example below)
-- **Morning portion** — sensor stays on from midnight until the offset-adjusted alarm time, but only if the alarm is set for today (not a future date), preventing false positives after the alarm fires
+- **Evening portion**: sensor turns on when the clock reaches the configured bedtime (22:00 in the example below)
+- **Morning portion**: sensor stays on from midnight until the offset-adjusted alarm time, but only if the alarm is set for today (not a future date), preventing false positives after the alarm fires
 
 If no alarm is set or the alarm sensor is unavailable, the sensor stays on from bedtime until midnight only — a safe fallback that keeps the cover closed overnight even without an alarm entity.
 
