@@ -1,6 +1,6 @@
-## Simulation Notebook — Visualize Your Actual Configuration
+## Simulation Notebook: Visualize Your Actual Configuration
 
-The **simulation notebook** (`notebooks/simulate_cover.ipynb`) lets you visualize how your covers will behave for **any date or date range** using your real Home Assistant configuration — no guesswork, no manual parameter entry.
+The **simulation notebook** (`notebooks/simulate_cover.ipynb`) lets you visualize how your covers will behave for **any date or date range** using your real Home Assistant configuration: no guesswork, no manual parameter entry.
 
 ### How It Works
 
@@ -47,7 +47,7 @@ NUM_DAYS = 1           # 1 = single 24-hour day; increase for multi-day range
 - **Yellow dashed lines:** Sun enters/exits the window's field of view
 - **Shaded region:** Period when the sun is actively in front of your window
 
-**Multi-day range (NUM_DAYS > 1):** An additional overlay plot showing all days on the same 24-hour axis — useful for comparing seasonal behavior, e.g. a week around summer solstice vs. winter solstice.
+**Multi-day range (NUM_DAYS > 1):** An additional overlay plot showing all days on the same 24-hour axis, useful for comparing seasonal behavior, e.g. a week around summer solstice vs. winter solstice.
 
 **Summary table:** Per-day stats including sunrise/sunset times, hours of direct sun exposure, and average/max cover position.
 

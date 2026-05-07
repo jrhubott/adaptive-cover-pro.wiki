@@ -41,5 +41,5 @@ This answers the common question: *"what overrides what?"* The leftmost ✅ hand
 
 - **Before saving a new cover**: catch a misconfigured threshold or missing sensor before the cover goes live.
 - **After changing settings**: confirm the change had the effect you expected.
-- **When troubleshooting**: the priority chain shows at a glance which handlers are active and whether the right one would fire. For deeper per-turn diagnostics, see [Step 1 — Check the Decision Trace](Troubleshooting#step-1--check-the-decision-trace).
+- **When troubleshooting**: the priority chain shows at a glance which handlers are active and whether the right one would fire. For deeper per-turn diagnostics, see [Step 1: Check the Decision Trace](Troubleshooting#step-1-check-the-decision-trace).
 - **Sharing your config**: the summary is self-contained and human-readable, making it easy to share when asking for help.

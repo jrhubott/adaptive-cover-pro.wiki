@@ -1,8 +1,8 @@
 ## Glare Zones
 
-**Vertical blinds only.** Glare Zones let you pin down specific floor areas (a sofa, a desk, a TV) and lower the blind only as far as needed to keep direct sun off those spots — instead of using one "shaded distance" value for the whole room. The dedicated `glare_zone` handler runs at **priority 45**, between climate (50) and the base solar handler (40), so when a zone needs deeper coverage than solar tracking alone would give, it wins.
+**Vertical blinds only.** Glare Zones let you pin down specific floor areas (a sofa, a desk, a TV) and lower the blind only as far as needed to keep direct sun off those spots, instead of using one "shaded distance" value for the whole room. The dedicated `glare_zone` handler runs at **priority 45**, between climate (50) and the base solar handler (40), so when a zone needs deeper coverage than solar tracking alone would give, it wins.
 
-The handler evaluates each active zone's effective nearest point (the zone edge closest to the window along the current sun angle) and compares it to the cover's configured Shaded Distance. The zone whose nearest edge is closest to the window wins — that zone is the first one the sun reaches and is the one that demands the most blind coverage. When every active zone is already beyond the Shaded Distance (already in shadow from normal solar tracking), the handler falls through.
+The handler evaluates each active zone's effective nearest point (the zone edge closest to the window along the current sun angle) and compares it to the cover's configured Shaded Distance. The zone whose nearest edge is closest to the window wins: that zone is the first one the sun reaches and is the one that demands the most blind coverage. When every active zone is already beyond the Shaded Distance (already in shadow from normal solar tracking), the handler falls through.
 
 ---
 
@@ -16,7 +16,7 @@ Zone positions use a coordinate system with its origin at the **centre of the wi
 - **Y**: distance into the room, perpendicular to the window. Must be **positive** (can't be behind the glass). Typical range: 0.5–3.0 m.
 - **Radius**: the radius of the circular protection zone centred at (X, Y). Set this to approximately half the width of the item you want to protect (e.g. 0.6 m for a 1.2 m wide sofa).
 
-**Units:** X, Y, and Radius are entered in **metres** as of v2.18.2-beta.1. Stable releases prior to that used **centimetres** — divide your existing values by 100 when upgrading.
+**Units:** X, Y, and Radius are entered in **metres** as of v2.18.2-beta.1. Stable releases prior to that used **centimetres**: divide your existing values by 100 when upgrading.
 
 **Example (metres):** A sofa centred 1.5 m in front of the window and 0.6 m to the left: `X = −0.6, Y = 1.5, Radius = 0.6`.
 
@@ -32,7 +32,7 @@ Use this guide to translate your room into X, Y, and Radius values.
 
 ### Step 1: Find the window centre
 
-Stand inside your room facing the window. The **centre of the window opening** is the origin — the point where X = 0 and Y = 0, projected onto the floor. You do not need to mark the floor; keep it as your mental reference point.
+Stand inside your room facing the window. The **centre of the window opening** is the origin: the point where X = 0 and Y = 0, projected onto the floor. You do not need to mark the floor; keep it as your mental reference point.
 
 ### Step 2: Measure X (horizontal offset)
 
@@ -54,7 +54,7 @@ From the **window wall** (the plane of the glass), measure **straight into the r
 
 ### Step 4: Set the Radius
 
-Set the radius to **approximately half the width of the item** you want to protect. A slightly larger value is safer — it adds a cushion for measurement imprecision.
+Set the radius to **approximately half the width of the item** you want to protect. A slightly larger value is safer: it adds a cushion for measurement imprecision.
 
 | Item | Typical width | Suggested Radius |
 |------|--------------|-----------------|
@@ -83,7 +83,7 @@ The glare zone handler fires only when **all** of these are true:
 3. **The zone's HA switch is `on`**: each named zone gets its own switch entity in HA (e.g. "Glare Zone: Sofa"). Zones are active when their switch is on; the switch is created automatically when you give a zone a name and defaults to on. Unnamed zone slots do not get a switch and are inactive.
 4. **The zone needs more blind than solar tracking**: the handler calculates the nearest sun-facing edge of the zone circle using the current sun angle, then checks whether that point is closer to the window than the cover's Shaded Distance. If the zone's nearest edge is already beyond the Shaded Distance (in shadow), the handler passes through.
 
-When multiple zones are active, the one whose nearest sun-facing edge is **closest to the window** wins — that is the zone being hit by direct sun soonest, and it demands the most blind coverage.
+When multiple zones are active, the one whose nearest sun-facing edge is **closest to the window** wins: that is the zone being hit by direct sun soonest, and it demands the most blind coverage.
 
 ---
 
@@ -96,12 +96,12 @@ Up to 4 zones per instance:
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
 | Window Width | 1.0 m | 0.1–5.0 m | Width of the window opening. Used to geometrically check whether a sun ray at the current angle can physically reach a zone through the window. |
-| Zone Name 1–4 | (empty) | | Friendly name (e.g. "Sofa", "Desk"). Required to activate the zone — unnamed slots are ignored. Creates an HA switch entity for per-zone on/off control. |
+| Zone Name 1–4 | (empty) | | Friendly name (e.g. "Sofa", "Desk"). Required to activate the zone: unnamed slots are ignored. Creates an HA switch entity for per-zone on/off control. |
 | Zone X 1–4 | 0 m | −5.0 to 5.0 m | Horizontal offset from window centre. Positive = right when facing window from inside. |
 | Zone Y 1–4 | 1.0 m | 0.0–10.0 m | Distance into the room from the window glass. Must be positive. |
 | Zone Radius 1–4 | 0.3 m | 0.1–2.0 m | Radius of the circular protection area on the floor. Set to approximately half the width of the item you are protecting. |
 
-> **Stable units (≤ v2.18.1):** all values above are in **centimetres** — defaults are Window Width 100 cm, Zone Y 100 cm, Zone Radius 30 cm, and ranges are −500 to 500 cm for X, 0–1000 cm for Y, 10–200 cm for radius.
+> **Stable units (≤ v2.18.1):** all values above are in **centimetres**: defaults are Window Width 100 cm, Zone Y 100 cm, Zone Radius 30 cm, and ranges are −500 to 500 cm for X, 0–1000 cm for Y, 10–200 cm for radius.
 
 ---
 
@@ -138,5 +138,5 @@ The `active_zone_names` attribute on `sensor.{device}_cover_position` lists whic
 - Requires the sun to be in the field of view and a valid direct-sun angle. Outside the time window or on a non-blind cover type, the handler is skipped.
 - **v2.17.5 (#213):** fixed zone selection to pick the zone with the nearest sun-facing edge (most restrictive) rather than the farthest. If you configured zones before v2.17.5 and the blind looked "too open," re-check your zone positions.
 - **v2.18.0 (#231):** glare zones now take effect when climate mode is active and presence is detected. Climate's `GLARE_CONTROL` strategy now defers to the glare zone handler instead of short-circuiting to a solar position.
-- **v2.18.2-beta.1+:** zone coordinates changed from centimetres to metres. Existing configurations are migrated automatically on upgrade — no manual change needed.
+- **v2.18.2-beta.1+:** zone coordinates changed from centimetres to metres. Existing configurations are migrated automatically on upgrade; no manual change needed.
 - The `active_zone_names` attribute on `sensor.{device}_cover_position` lists which zones are contributing, and the `reason` attribute names the winning zone and its effective distance.

@@ -1,8 +1,8 @@
 ## Migrating from Custom Repository to HACS Default Store
 
-> **Not yet available.** Adaptive Cover Pro is currently awaiting approval in the HACS default store. Do not follow these steps until the integration appears in the default store — the custom repository install is the correct method for now.
+> **Not yet available.** Adaptive Cover Pro is currently awaiting approval in the HACS default store. Do not follow these steps until the integration appears in the default store; the custom repository install is the correct method for now.
 
-Once approved, you can migrate from the custom repository install to the official listing. Your configuration, entities, and settings are preserved — this is purely a HACS bookkeeping change.
+Once approved, you can migrate from the custom repository install to the official listing. Your configuration, entities, and settings are preserved; this is purely a HACS bookkeeping change.
 
 ### Steps
 
@@ -12,7 +12,7 @@ Once approved, you can migrate from the custom repository install to the officia
 
 3. **Remove the custom repository entry:**
    - Click the three-dot menu (⋮) next to Adaptive Cover Pro.
-   - Select **Remove** (this removes the HACS entry only — your installed files and configuration are untouched).
+   - Select **Remove** (this removes the HACS entry only; your installed files and configuration are untouched).
 
 4. **Remove the custom repository source:**
    - In HACS, go to the three-dot menu in the top-right corner → **Custom repositories**.

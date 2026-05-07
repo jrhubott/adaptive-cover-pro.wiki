@@ -7,7 +7,7 @@ Up to 4 custom position slots, each pairing a binary sensor with a fixed cover p
 | Custom Position Sensor 1–4 | None | | Binary sensor entity. When `on`, triggers the custom position for that slot. |
 | Custom Position 1–4 | 0 | 0–100 | Cover position (%) to move to when the sensor is active. |
 | Custom Position Priority 1–4 | 77 | 1–99 | Pipeline evaluation priority for this slot. Higher = evaluated before lower-numbered handlers. Multiple slots are evaluated in descending priority order. |
-| Minimum Mode 1–4 | Off | | When enabled, the position acts as a minimum floor — the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. When disabled (default), the cover is always set to exactly the configured position. |
+| Minimum Mode 1–4 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. When disabled (default), the cover is always set to exactly the configured position. |
 | Use My Preset 1–4 | Off | | When enabled, sends the **Somfy My position** command instead of the numeric position value. Requires **My Position Value** to be set in [Position settings](Configuration-Position). See [My Position Support](My-Position-Support-Somfy-RTS). |
 
 **Example use cases:**
@@ -24,7 +24,7 @@ Each slot takes a single binary sensor, but you can encode multi-condition logic
 
 Suppose you want the living room blind to:
 - Close (0%) when the TV is on and sun is hitting the window directly
-- Open fully (100%) when the TV is on but there's no direct sun — as long as it's still daytime
+- Open fully (100%) when the TV is on but there's no direct sun, as long as it's still daytime
 - Do nothing when the TV is on after sunset (let the sunset handler decide)
 
 Create two template binary sensors, either via **Developer Tools → Template** or in `configuration.yaml`:
@@ -44,7 +44,7 @@ template:
              not is_state('sun.sun', 'below_horizon') }}
 ```
 
-`binary_sensor.sun_in_window_living_room` is the sun-in-window sensor the integration creates for your cover — find it in the Entities list under your cover device.
+`binary_sensor.sun_in_window_living_room` is the sun-in-window sensor the integration creates for your cover; find it in the Entities list under your cover device.
 
 Then configure two custom position slots in the integration's options:
 

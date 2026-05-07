@@ -4,7 +4,7 @@ Adjust `temp_low`, `temp_high`, and `outside_threshold` from a dashboard slider 
 
 ---
 
-### Step 1 — Create the helpers
+### Step 1: Create the helpers
 
 In **Settings → Helpers → Create Helper → Number**, add:
 
@@ -34,7 +34,7 @@ input_number:
     initial: 25
 ```
 
-### Step 2 — Wire the automation
+### Step 2: Wire the automation
 
 ```yaml
 automation:
@@ -83,6 +83,6 @@ Once the helpers exist, add a standard Entities card or a [custom button card](h
 
 ## Related pages
 
-- [Runtime Configuration Services](Runtime-Configuration-Services) — full `set_climate` field reference
-- [Configuration — Climate](Configuration-Climate) — climate mode options UI
-- [Advanced Use Cases](Advanced-Use-Cases) — all advanced use case recipes
+- [Runtime Configuration Services](Runtime-Configuration-Services): full `set_climate` field reference
+- [Configuration — Climate](Configuration-Climate): climate mode options UI
+- [Advanced Use Cases](Advanced-Use-Cases): all advanced use case recipes

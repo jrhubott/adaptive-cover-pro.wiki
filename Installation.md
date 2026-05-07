@@ -6,7 +6,7 @@ HACS default store approval is pending. In the meantime, add <https://github.com
 
 Restart Home Assistant and add the integration.
 
-Once the integration is available in the HACS default store, you can migrate without losing any configuration — see [Migrating from Custom Repository](Migrating-from-Custom-Repository).
+Once the integration is available in the HACS default store, you can migrate without losing any configuration; see [Migrating from Custom Repository](Migrating-from-Custom-Repository).
 
 ### Manual
 

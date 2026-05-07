@@ -1,6 +1,6 @@
 ## Position Verification
 
-Adaptive Cover Pro runs a background **reconciliation loop** that checks every configured cover once per minute and resends the last target position if the cover hasn't arrived. This is the mechanism that makes the integration resilient to dropped commands, Z-Wave/Zigbee flakiness, and momentary motor stalls — it's also the mechanism that decides when to *stop* retrying so the integration doesn't fight a physically blocked cover forever.
+Adaptive Cover Pro runs a background **reconciliation loop** that checks every configured cover once per minute and resends the last target position if the cover hasn't arrived. This is the mechanism that makes the integration resilient to dropped commands, Z-Wave/Zigbee flakiness, and momentary motor stalls; it's also the mechanism that decides when to *stop* retrying so the integration doesn't fight a physically blocked cover forever.
 
 **How the loop works**
 
@@ -31,7 +31,7 @@ With `max_retries = 3` and a 1-minute interval, a cover that refuses to reach it
 
 So the integration tries for **~3 minutes maximum** before giving up on a stuck target. The retry count resumes when a new target is calculated (e.g. the sun moves, a new handler fires). No motor hammering, no infinite loops.
 
-**Safety targets** (from Force Override or Weather Override) are tracked separately: reconciliation continues to resend them even when Automatic Control is OFF or the time window has closed — but they too are halted by Integration Enabled OFF.
+**Safety targets** (from Force Override or Weather Override) are tracked separately: reconciliation continues to resend them even when Automatic Control is OFF or the time window has closed, but they too are halted by Integration Enabled OFF.
 
 **Diagnostic visibility**
 

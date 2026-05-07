@@ -20,7 +20,7 @@ These settings control how the integration detects overcast or low-light conditi
 | Cloud Coverage Threshold | None | % | Cloud coverage percentage above which cloud suppression fires. |
 | Cloud Suppression | False | | **Master toggle for cloud suppression.** When OFF (default): lux, irradiance, and cloud coverage entities are read and exposed as sensors but do not affect cover positions. When ON: if any configured light sensor falls below its threshold (or cloud coverage exceeds its threshold, or the weather state matches), solar tracking is suppressed and the cover moves to the default position. |
 
-> **Note:** Weather Entity, Lux, Irradiance, and Cloud Coverage are independent inputs — any one can trigger suppression on its own when Cloud Suppression is ON. Configure only the sensors you have available.
+> **Note:** Weather Entity, Lux, Irradiance, and Cloud Coverage are independent inputs; any one can trigger suppression on its own when Cloud Suppression is ON. Configure only the sensors you have available.
 
 ---
 

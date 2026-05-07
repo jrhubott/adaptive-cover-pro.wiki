@@ -1,6 +1,6 @@
 ## Debug & Diagnostics
 
-The **Debug & Diagnostics** screen gives you targeted tools for troubleshooting cover behavior — from promoting specific log messages to INFO level, to running the full automation pipeline without ever moving your covers.
+The **Debug & Diagnostics** screen gives you targeted tools for troubleshooting cover behavior, from promoting specific log messages to INFO level to running the full automation pipeline without ever moving your covers.
 
 ### Where to find it
 
@@ -8,7 +8,7 @@ Open a cover's options (Settings → Devices & Services → Adaptive Cover Pro �
 
 ### Cover Capabilities
 
-At the top of the screen, the integration displays a read-only summary of what each bound cover entity supports — whether it can report position, stop mid-travel, and receive open/close commands. This is detected directly from Home Assistant's entity registry, not from your configuration. Use it to confirm why a cover behaves differently from others (for example, why one cover can be sent to a specific percentage but another only receives open/close commands).
+At the top of the screen, the integration displays a read-only summary of what each bound cover entity supports: whether it can report position, stop mid-travel, and receive open/close commands. This is detected directly from Home Assistant's entity registry, not from your configuration. Use it to confirm why a cover behaves differently from others (for example, why one cover can be sent to a specific percentage but another only receives open/close commands).
 
 ### Settings
 
@@ -18,14 +18,14 @@ At the top of the screen, the integration displays a read-only summary of what e
 |--------|---------|
 | `dry_run` | Off |
 
-When enabled, the integration runs the full update cycle — pipeline evaluation, sensor updates, diagnostics — but does **not** send any movement commands to your covers. Every sensor updates normally: the Decision Trace shows the handler that won, and Last Skipped Action records what would have been sent and why.
+When enabled, the integration runs the full update cycle, pipeline evaluation, sensor updates, diagnostics, but does **not** send any movement commands to your covers. Every sensor updates normally: the Decision Trace shows the handler that won, and Last Skipped Action records what would have been sent and why.
 
 Use Dry Run to:
 - Validate a new configuration before going live
 - Confirm that the right pipeline handler fires for a given sun position or sensor state
 - Test automation logic in the middle of the day without disturbing your home
 
-> ⚠️ All other automations and manual commands still work normally — only the commands *from this integration* are suppressed.
+> ⚠️ All other automations and manual commands still work normally; only the commands *from this integration* are suppressed.
 
 #### Debug Mode
 
@@ -49,7 +49,7 @@ Multi-select. Only active when **Debug Mode** is on. Selecting a category promot
 |----------|---------------|----------------|
 | **Manual Override** | Override detection decisions, grace period, wait-for-target logic | A cover won't stop detecting manual control, or it clears the override too early |
 | **Reconciliation** | The 1-minute position retry loop | A cover drifts back to an old position after you move it manually |
-| **Pipeline** | Priority handler chain — which handler fired, which returned `None`, what position each proposed | The wrong handler seems to be winning, or a handler isn't firing when expected |
+| **Pipeline** | Priority handler chain: which handler fired, which returned `None`, what position each proposed | The wrong handler seems to be winning, or a handler isn't firing when expected |
 | **Motion** | Motion sensor events, timeout countdown, transition to timeout state | Motion-based control isn't triggering, or the cover doesn't return to the solar position after motion clears |
 
 Select only the categories relevant to the symptom. Running all four at once produces a lot of output and can make it harder to isolate the issue.
@@ -70,7 +70,7 @@ Controls how many recent manual-override detection events are kept in a rolling 
 
 Events appear in the **HA Diagnostics download** for offline analysis. The buffer resets on integration reload.
 
-Increase this value for intermittent issues that require a longer observation window — for example, an override that incorrectly triggers once or twice per day.
+Increase this value for intermittent issues that require a longer observation window, for example, an override that incorrectly triggers once or twice per day.
 
 #### Transit Timeout
 
@@ -78,13 +78,13 @@ Increase this value for intermittent issues that require a longer observation wi
 |--------|---------|-------|
 | `transit_timeout` | 45 s | 15–600 s (step 5) |
 
-How long the integration waits — without seeing forward progress toward the commanded position — before it considers the cover's transit complete and starts watching for manual-override moves again.
+How long the integration waits, without seeing forward progress toward the commanded position, before it considers the cover's transit complete and starts watching for manual-override moves again.
 
 **The clock resets each time the cover reports it moved closer to the target.** A cover that takes 90 seconds to close but sends position updates every few seconds will be protected for the full transit, because each progress report resets the timer. Only if a cover completely stops reporting movement for longer than this value will the protection window end early.
 
 Increase this value if you see the cover incorrectly enter **manual override** shortly after an automatic sunset or default-position move. This typically happens with large motorized blinds, heavy awnings, or any cover whose full traverse takes more than 45 seconds. As a rule of thumb, set the value to at least 1.5× your longest full-traverse time.
 
-> **Covers that don't report intermediate positions** (e.g. radio-protocol covers that only signal their final position) fall back to measuring elapsed time from when the command was sent. The transit timeout still protects them — it just uses the send timestamp as the reference instead of the most recent position update.
+> **Covers that don't report intermediate positions** (e.g. radio-protocol covers that only signal their final position) fall back to measuring elapsed time from when the command was sent. The transit timeout still protects them; it just uses the send timestamp as the reference instead of the most recent position update.
 
 > **If you're unsure what value to use**, start with 120 s for typical slow shades and adjust up or down based on observed behavior.
 

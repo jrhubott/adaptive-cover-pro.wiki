@@ -14,6 +14,6 @@ The Weather Override handler (priority 90) moves covers to a safe retract positi
 | Is Windy Sensor | None | | Binary sensor that activates the override when `on`. |
 | Severe Weather Sensors | None | | List of additional binary sensors (storm, hail, etc.); any `on` triggers the override. |
 | Weather Override Position | 0 | 0–100 | Cover position (%) to move to when any condition is active. Default 0% = fully retracted/closed. |
-| Minimum Position Mode | Off | | When enabled, the override position acts as a minimum floor — the cover won't close below it, but higher positions from solar tracking are still allowed. When disabled (default), the cover is always sent to the exact override position. |
+| Minimum Position Mode | Off | | When enabled, the override position acts as a minimum floor: the cover won't close below it, but higher positions from solar tracking are still allowed. When disabled (default), the cover is always sent to the exact override position. |
 | Recovery Timeout | 0 s | 0–3600 | Seconds to wait after all conditions clear before resuming automatic control. Prevents covers from rapidly cycling when conditions are borderline. |
 | Bypass Automatic Control | True | | When `on`, weather override fires even if Automatic Control is disabled. Ensures safety-critical retraction always happens. |

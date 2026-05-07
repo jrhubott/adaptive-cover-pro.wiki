@@ -1,6 +1,6 @@
 ## Basic mode
 
-Basic mode is the pipeline with Climate mode disabled. All override handlers still run — the Climate handler (priority 50) skips and the pipeline falls through directly to Glare Zone (priority 45) and Solar (priority 40) for sun-position control.
+Basic mode is the pipeline with Climate mode disabled. All override handlers still run; the Climate handler (priority 50) skips and the pipeline falls through directly to Glare Zone (priority 45) and Solar (priority 40) for sun-position control.
 
 ```mermaid
 graph TD

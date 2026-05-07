@@ -89,7 +89,7 @@ At angled sun positions (gamma > 10°), the window depth effectively extends the
 
 #### Backward Compatibility
 
-- **Existing installations:** Unaffected — window_depth defaults to 0.0
+- **Existing installations:** Unaffected; window_depth defaults to 0.0
 - **Optional enhancement:** Set window_depth > 0 only if needed
 - **No performance impact:** Adds minimal computational cost
 
@@ -160,4 +160,4 @@ A: Only if you notice sun leaking at extreme angles or have deep window reveals 
 A: No, safety margins are automatic and cannot be disabled. They're essential for reliable sun blocking at extreme angles. However, margins are zero at normal angles (gamma < 45°, 10° < elevation < 75°).
 
 **Q: How do I measure window depth accurately?**
-A: Use a tape measure or ruler to measure from the outer wall surface (outside your home) to the inner edge of the window frame. If you're unsure, leave at the default (0.0) — the automatic safety margins work well without it.
+A: Use a tape measure or ruler to measure from the outer wall surface (outside your home) to the inner edge of the window frame. If you're unsure, leave at the default (0.0); the automatic safety margins work well without it.

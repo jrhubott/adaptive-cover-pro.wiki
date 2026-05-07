@@ -70,7 +70,7 @@ Manual override is evaluated **per-axis** for venetian:
   manual override and pauses automation as usual.
 - **Tilt-axis drift** is suppressed for **90 seconds** after each
   `set_cover_position` command. The motor's back-rotate runs inside that window
-  and is intentionally ignored — that drift is not a user touch. After the
+  and is intentionally ignored; that drift is not a user touch. After the
   window elapses, a tilt delta still trips manual override (e.g. you grab the
   wand and rotate the slats yourself).
 
@@ -128,7 +128,7 @@ should consolidate to a single venetian instance:
    Adaptive Cover Pro**.
 3. Add a new instance and pick **Venetian Blind (Dual-Axis)** as the cover type.
 4. Re-enter your geometry and any overrides. Most non-geometry options can be
-   copied over verbatim from the `cover_blind` instance — the venetian engine
+   copied over verbatim from the `cover_blind` instance; the venetian engine
    makes its own slat decisions, so the `cover_tilt` instance's override config
    is no longer needed.
 5. Use the **Decision Trace** sensor to sanity-check the first few cycles.
@@ -141,7 +141,7 @@ this manual migration is the recommended path.
 These integrations have been confirmed compatible during the v2.20.0 beta cycle:
 
 - **KNX** (single cover entity exposing both services)
-- **Somfy IO / Tahoma Switch (local API)** — single-motor blinds that close
+- **Somfy IO / Tahoma Switch (local API)**: single-motor blinds that close
   vertically then back-rotate to set tilt
 - **Shelly 2PM**
 

@@ -6,7 +6,7 @@ Drive the start and end of the sun-tracking window from `input_datetime` helpers
 
 ---
 
-### Step 1 — Create the helpers
+### Step 1: Create the helpers
 
 In **Settings → Helpers → Create Helper → Date and/or time**, add two helpers with **Time only** enabled:
 
@@ -27,7 +27,7 @@ input_datetime:
     has_time: true
 ```
 
-### Step 2 — Wire the automation
+### Step 2: Wire the automation
 
 ```yaml
 automation:
@@ -67,6 +67,6 @@ data:
 
 ## Related pages
 
-- [Runtime Configuration Services](Runtime-Configuration-Services) — full `set_automation_timing` field reference
-- [Configuration — Automation](Configuration-Automation) — tracking window and delta options UI
-- [Advanced Use Cases](Advanced-Use-Cases) — all advanced use case recipes
+- [Runtime Configuration Services](Runtime-Configuration-Services): full `set_automation_timing` field reference
+- [Configuration — Automation](Configuration-Automation): tracking window and delta options UI
+- [Advanced Use Cases](Advanced-Use-Cases): all advanced use case recipes

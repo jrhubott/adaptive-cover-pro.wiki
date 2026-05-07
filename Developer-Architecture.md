@@ -106,9 +106,9 @@ Focused classes extracted from the coordinator, each owning one responsibility:
 A pluggable priority chain replaces the previous `if/elif` override logic.
 
 **Core types** (`pipeline/types.py`):
-- `PipelineSnapshot` — frozen snapshot of current state passed to all handlers
-- `PipelineResult` — winning handler's decision + full decision trace
-- `DecisionStep` — one handler's evaluation record
+- `PipelineSnapshot`: frozen snapshot of current state passed to all handlers
+- `PipelineResult`: winning handler's decision + full decision trace
+- `DecisionStep`: one handler's evaluation record
 
 **Pipeline helpers** (`pipeline/helpers.py`):
 - Canonical shared utilities: `compute_solar_position()`, `compute_default_position()`, `apply_snapshot_limits()`, `compute_raw_calculated_position()`
@@ -127,17 +127,17 @@ A pluggable priority chain replaces the previous `if/elif` override logic.
 | `manual_override.py` | 80 | User manually moved the cover |
 | `custom_position.py` | 1–99 (default 77, configurable) | Sensor-driven fixed position; up to 4 slots configured in `_build_pipeline()` |
 | `motion_timeout.py` | 75 | No motion detected within configured timeout |
-| `cloud_suppression.py` | 60 | Low light / cloud coverage — no direct sun present |
+| `cloud_suppression.py` | 60 | Low light / cloud coverage: no direct sun present |
 | `climate.py` | 50 | Climate mode active and triggered |
 | `glare_zone.py` | 45 | Active glare zone requires additional blind lowering (vertical covers only) |
-| `solar.py` | 40 | Sun in window FOV — pure sun tracking |
+| `solar.py` | 40 | Sun in window FOV: pure sun tracking |
 | `default.py` | 0 | Final fallback (default or sunset position) |
 
 **Adding a new override:** create one file in `pipeline/handlers/`, implement `OverrideHandler` (`pipeline/handler.py`), register in coordinator's `_build_pipeline()`.
 
 ### 6. Diagnostics Builder (`diagnostics/builder.py`)
 
-`DiagnosticsBuilder` with `DiagnosticContext` — extracted from coordinator.
+`DiagnosticsBuilder` with `DiagnosticContext`, extracted from coordinator.
 
 Builds:
 - Solar position diagnostics
@@ -159,7 +159,7 @@ New-generation calculation engine for advanced cover types.
 
 ### 8. Configuration Types (`config_types.py`)
 
-`CoverConfig` — typed dataclass consolidating all cover configuration options. Replaces raw dict lookups throughout the codebase.
+`CoverConfig`: typed dataclass consolidating all cover configuration options. Replaces raw dict lookups throughout the codebase.
 
 ### 9. Utility Modules
 
@@ -174,13 +174,13 @@ New-generation calculation engine for advanced cover types.
 
 ### 10. Entity Base Classes (`entity_base.py`)
 
-- `AdaptiveCoverBaseEntity` — shared `device_info`, coordinator handling
-- `AdaptiveCoverSensorBase` — base for sensors
-- `AdaptiveCoverDiagnosticSensorBase` — base for diagnostic sensors
+- `AdaptiveCoverBaseEntity`: shared `device_info`, coordinator handling
+- `AdaptiveCoverSensorBase`: base for sensors
+- `AdaptiveCoverDiagnosticSensorBase`: base for diagnostic sensors
 
 ### 11. Platform Entities
 
-**Sensor Platform** (`sensor.py`): Cover Position (consolidated — includes position explanation and control method as attributes), Start/End Sun Times, diagnostic sensors (sun azimuth/elevation, control status, decision trace, and more)
+**Sensor Platform** (`sensor.py`): Cover Position (consolidated, includes position explanation and control method as attributes), Start/End Sun Times, diagnostic sensors (sun azimuth/elevation, control status, decision trace, and more)
 
 **Switch Platform** (`switch.py`): Automatic Control, Climate Mode, Manual Override
 
@@ -260,7 +260,7 @@ The integration provides a comprehensive multi-step configuration UI (`config_fl
 **Translation support:**
 - English is the single source of truth: `translations/en.json`
 - Shipped languages: English (en), German (de), French (fr)
-- Additional languages are added via the `acp-translate` skill on maintainer request — see the [Translations](Developer-Translations) wiki page
+- Additional languages are added via the `acp-translate` skill on maintainer request; see the [Translations](Developer-Translations) wiki page
 
 **Configuration steps:**
 1. Initial setup: choose cover type (vertical/horizontal/tilt)
