@@ -1,6 +1,6 @@
 # Sky Compass Card
 
-The **Sky Compass Card** is the second custom element shipped in the same bundle as the [Lovelace Card](Lovelace-Card). It renders only the polar sun-vs-FOV compass — *and* it accepts **multiple** Adaptive Cover Pro config entries at once, overlaying each window's field of view, blind spot, window-normal arrow, and cover-closure wedge onto a single compass that shares one sun dot.
+The **Sky Compass Card** is the second custom element shipped in the same bundle as the [Lovelace Card](Lovelace-Card). It renders only the polar sun-vs-FOV compass, and it accepts **multiple** Adaptive Cover Pro config entries at once, overlaying each window's field of view, blind spot, window-normal arrow, and cover-closure wedge onto a single compass that shares one sun dot.
 
 Useful when you have several ACP instances facing different directions and want a single dashboard tile that tells you at a glance *which windows currently see the sun*.
 
@@ -9,7 +9,7 @@ Useful when you have several ACP instances facing different directions and want 
 ## When to use it
 
 - You have 2+ ACP config entries (e.g. one per window or one per façade) and want a compact "which window is active right now" overview.
-- You want the sky compass on its own — without the decision strip, cover bars, or overrides panel that come with the [full card](Lovelace-Card).
+- You want the sky compass on its own, without the decision strip, cover bars, or overrides panel that come with the [full card](Lovelace-Card).
 - You're building a custom layout and need the compass as a standalone, fine-grained tile.
 
 If you only have one ACP instance and want everything at a glance, the full [Lovelace Card](Lovelace-Card) is usually a better fit.
@@ -18,13 +18,13 @@ If you only have one ACP instance and want everything at a glance, the full [Lov
 
 ## What you see
 
-- **Single sun dot** — azimuth and elevation are global, so one dot is accurate regardless of how many entries you overlay. The dot glows gold when *any* entry reports the sun in front of its window.
-- **One FOV wedge per entry**, color-coded from a fixed palette (blue, orange, green, red, purple, teal, pink, wrapping at 8). Wedges are translucent so overlapping areas darken — a useful visual cue when two windows share a direction.
+- **Single sun dot**: azimuth and elevation are global, so one dot is accurate regardless of how many entries you overlay. The dot glows gold when *any* entry reports the sun in front of its window.
+- **One FOV wedge per entry**, color-coded from a fixed palette (blue, orange, green, red, purple, teal, pink, wrapping at 8). Wedges are translucent so overlapping areas darken, a useful visual cue when two windows share a direction.
 - **One window-normal arrow per entry** in the matching color.
 - **One blind-spot wedge per entry** (hatched, matching color).
-- **One cover-closure wedge per entry** — an inner fill showing how closed each cover currently is.
+- **One cover-closure wedge per entry**: an inner fill showing how closed each cover currently is.
 - **Shared layers** (drawn once): today's sun path, sunrise / sunset markers, cardinal labels, moon (opt-in), concentric grid rings.
-- **Legend + stats** — in multi-entry mode, the legend lists each entry's title with its color swatch and live FOV status; the stats block shows one compact row per window with γ (gamma) and window azimuth.
+- **Legend + stats**: in multi-entry mode, the legend lists each entry's title with its color swatch and live FOV status; the stats block shows one compact row per window with γ (gamma) and window azimuth.
 
 ---
 
@@ -53,7 +53,7 @@ show_sunrise_sunset: true
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `entry_ids` | `string[]` | — (required) | One or more ACP config entry IDs. Each adds an overlay. |
+| `entry_ids` | `string[]` | (required) | One or more ACP config entry IDs. Each adds an overlay. |
 | `title` | `string` | unset | Optional header text above the compass. |
 | `compact` | `bool` | `false` | Smaller SVG; hides the legend. |
 | `show_legend` | `bool` | `true` | Color-swatch rows below the compass. |
@@ -66,7 +66,7 @@ show_sunrise_sunset: true
 | `show_sun_path` | `bool` | `true` | Today's sun arc. |
 | `show_sunrise_sunset` | `bool` | `true` | Rise and set dot markers. |
 
-Every one of these has a checkbox in the visual editor — dropping the card onto a dashboard walks you through selecting entries and picking which layers to show.
+Every one of these has a checkbox in the visual editor; dropping the card onto a dashboard walks you through selecting entries and picking which layers to show.
 
 ### Finding `entry_ids`
 
@@ -78,7 +78,7 @@ Open **Settings → Devices & Services**, click each Adaptive Cover Pro instance
 
 The card detects how many valid entries you gave it and adjusts the legend and stats:
 
-- **Single entry**: legend shows generic labels ("Sun (in FOV)", "Window FOV", "Cover closed", etc.) — effectively the same presentation as the sky compass inside the full [Lovelace Card](Lovelace-Card).
+- **Single entry**: legend shows generic labels ("Sun (in FOV)", "Window FOV", "Cover closed", etc.), effectively the same presentation as the sky compass inside the full [Lovelace Card](Lovelace-Card).
 - **Multiple entries**: legend shows one row per entry with its color swatch, entry title, and a live "in FOV" chip. Stats show one row per entry with γ and window azimuth.
 
 Entries whose `sun_sensor` hasn't populated yet (integration still warming up, or the entry was deleted) are silently skipped from the overlay and the legend. If *every* entry is missing, the card renders a placeholder.
@@ -89,7 +89,7 @@ Entries whose `sun_sensor` hasn't populated yet (integration still warming up, o
 
 - **Home Assistant:** 2024.5.0+
 - **Adaptive Cover Pro:** v2.14.0+
-- **Card bundle:** ships in the same JS file as the full [Lovelace Card](Lovelace-Card) — installing one installs both.
+- **Card bundle:** ships in the same JS file as the full [Lovelace Card](Lovelace-Card); installing one installs both.
 
 ---
 

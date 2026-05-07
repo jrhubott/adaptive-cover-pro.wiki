@@ -1,8 +1,8 @@
 # Lovelace Card
 
-The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a companion Lovelace card that turns one instance of this integration into a single glanceable dashboard tile — showing *what* the integration is doing, *why* it decided that, and giving you inline controls to override it.
+The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a companion Lovelace card that turns one instance of this integration into a single glanceable dashboard tile, showing *what* the integration is doing, *why* it decided that, and giving you inline controls to override it.
 
-It reads the integration's existing entities via websocket and calls the integration's existing services. **Zero integration-side changes required** — the card is a pure frontend consumer and works against any Adaptive Cover Pro version ≥ v2.14.0.
+It reads the integration's existing entities via websocket and calls the integration's existing services. **Zero integration-side changes required**: the card is a pure frontend consumer and works against any Adaptive Cover Pro version ≥ v2.14.0.
 
 ---
 
@@ -12,7 +12,7 @@ The same JS file registers **two** custom elements in the Lovelace picker:
 
 | Card | Type | Use when |
 |------|------|----------|
-| **Adaptive Cover Pro** | `custom:adaptive-cover-pro-card` | You want the full dashboard tile for a single ACP instance — all sections below. |
+| **Adaptive Cover Pro** | `custom:adaptive-cover-pro-card` | You want the full dashboard tile for a single ACP instance: all sections below. |
 | **Adaptive Cover Pro — Sky Compass** | `custom:adaptive-cover-pro-sky-compass-card` | You want only the polar sun/FOV compass, optionally overlaying multiple ACP instances on one plot. See the dedicated [Sky Compass Card](Sky-Compass-Card) page. |
 
 The rest of this page documents the full card.
@@ -45,15 +45,15 @@ The Sky Compass is a polar (top-down) plot of the sky above your home. North is 
 
 | Element | Description |
 |---|---|
-| **Gold/orange wedge** | Your window's field of view — the arc of sky the window actually faces. Bounded by the window's normal azimuth ± its left and right FOV angles. Any sun that falls inside this wedge can shine directly through the glass. |
+| **Gold/orange wedge** | Your window's field of view: the arc of sky the window actually faces. Bounded by the window's normal azimuth ± its left and right FOV angles. Any sun that falls inside this wedge can shine directly through the glass. |
 | **Hatched red wedge** | Blind-spot zone (if configured). The integration cannot block glare here regardless of cover position. |
-| **Blue arrow** | Window normal — the direction perpendicular to the glass, pointing outward. The arrow's azimuth is shown in the stats line as **Window**. |
+| **Blue arrow** | Window normal: the direction perpendicular to the glass, pointing outward. The arrow's azimuth is shown in the stats line as **Window**. |
 | **Gold dot** | The sun, when it is above the horizon **and** inside the window FOV (direct sun shining through). |
 | **Grey dot** | The sun when it is outside the FOV or below the horizon. |
 | **Dashed arc** | Today's full solar path from sunrise to sunset. The arc traces where the sun travels across the sky during daylight hours so you can see at a glance when it will enter or leave your window's FOV. |
-| **Gold dot on the arc (edge)** | Sunrise direction — where the sun rises above the horizon today. |
-| **Grey dot on the arc (edge)** | Sunset direction — where the sun drops below the horizon today. |
-| **Blue inner wedge fill** | Cover closure indicator — a filled wedge inside the FOV using the card's primary color. Its radius represents how closed the cover currently is: a fully closed cover (0 % open) fills the wedge all the way to the outer FOV ring; a fully open cover (100 % open) shows no fill. The value tracked is the integration's calculated **target position**, not the instantaneous physical position. |
+| **Gold dot on the arc (edge)** | Sunrise direction: where the sun rises above the horizon today. |
+| **Grey dot on the arc (edge)** | Sunset direction: where the sun drops below the horizon today. |
+| **Blue inner wedge fill** | Cover closure indicator: a filled wedge inside the FOV using the card's primary color. Its radius represents how closed the cover currently is: a fully closed cover (0 % open) fills the wedge all the way to the outer FOV ring; a fully open cover (100 % open) shows no fill. The value tracked is the integration's calculated **target position**, not the instantaneous physical position. |
 | **Moon dot** *(optional)* | When **Show moon on compass** is enabled, the moon's current position is plotted as a small circle using the same azimuth/elevation projection as the sun. The circle shows the moon's current phase as a crescent: a dim outline only at new moon, a filled half-circle at first/last quarter, and a fully filled circle at full moon. The moon dot is only shown when the moon is above the horizon. |
 
 ### Compass orientation (`north_offset`)
@@ -67,7 +67,7 @@ By default North is at the top of the compass (12 o'clock). If your floor plan o
 | `180` | South at top |
 | `270` | West at top |
 
-All compass layers rotate together — the sun dot, window FOV wedge, blind-spot wedge, window-normal arrow, sun path, and N/E/S/W labels all shift by the same amount. The **Azi**, **Window**, and **Elev** values in the stats line always show true azimuth (unaffected by the rotation) so your numbers stay meaningful.
+All compass layers rotate together: the sun dot, window FOV wedge, blind-spot wedge, window-normal arrow, sun path, and N/E/S/W labels all shift by the same amount. The **Azi**, **Window**, and **Elev** values in the stats line always show true azimuth (unaffected by the rotation) so your numbers stay meaningful.
 
 ```yaml
 north_offset: 90   # East at the top
@@ -83,7 +83,7 @@ Below the compass (when stats are enabled) a row of four values updates live:
 |---|---|
 | **Azi** | Current sun azimuth in degrees (0 = North, 90 = East, 180 = South, 270 = West) |
 | **Elev** | Current sun elevation in degrees above the horizon (negative = below horizon) |
-| **∠** | Gamma — the horizontal angle between the sun and the window normal. 0° means the sun is directly in front of the window; ±90° means it is at the very edge of any possible FOV. |
+| **∠** | Gamma: the horizontal angle between the sun and the window normal. 0° means the sun is directly in front of the window; ±90° means it is at the very edge of any possible FOV. |
 | **Window** | The azimuth the window faces (the direction the blue arrow points) |
 | **Phase** *(optional)* | When moon overlay is enabled, the moon's current phase name (e.g. "Waxing Crescent") and illuminated fraction percentage are appended to the stats line. |
 
@@ -123,7 +123,7 @@ url: /local/community/adaptive-cover-pro-card/adaptive-cover-pro-card.js?v=1.0.0
 type: module
 ```
 
-Bump the `?v=` query string every time you update — Home Assistant caches Lovelace modules aggressively and a hard refresh alone does not invalidate them.
+Bump the `?v=` query string every time you update: Home Assistant caches Lovelace modules aggressively and a hard refresh alone does not invalidate them.
 
 ### After any install or upgrade
 
@@ -179,7 +179,7 @@ The card uses the `unique_id` of each ACP entity (via Home Assistant's entity re
 Card issues → <https://github.com/jrhubott/adaptive-cover-pro-card/issues>
 Integration issues → <https://github.com/jrhubott/adaptive-cover-pro/issues>
 
-When filing a card issue, a browser devtools console screenshot is almost always the fastest path to a fix — the card logs its version and detailed diagnostics on every render.
+When filing a card issue, a browser devtools console screenshot is almost always the fastest path to a fix; the card logs its version and detailed diagnostics on every render.
 
 ---
 
