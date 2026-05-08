@@ -38,6 +38,7 @@ their single-axis counterparts.
 | Slat Depth | 3 cm | 0.1–15 cm | Width of each slat (front to back) |
 | Slat Distance | 2 cm | 0.1–15 cm | Vertical centre-to-centre between slats |
 | Tilt Mode | Bi-directional | mode1 / mode2 | mode1 = 0–90°, mode2 = 0–180° |
+| Skip Tilt Above Position | 95 % | 50–100 % | Skip the tilt command when the commanded position exceeds this value. At high positions the slats are retracted into the housing — tilting is physically meaningless and causes an unnecessary motor back-drive. Increase this threshold if your blind can still tilt near the top; decrease it if the motor tries to tilt when fully raised. |
 
 See [Configuration-Vertical](Configuration-Vertical) and
 [Configuration-Tilt](Configuration-Tilt) for diagrams of how each value is
@@ -54,7 +55,9 @@ When the engine resolves a new position for a venetian instance, the integration
      that overshoot and back-track), OR
    - the 60-second timeout fires.
 3. Sends `cover.set_cover_tilt_position` with the slat angle the engine derives
-   for that resolved position.
+   for that resolved position — unless the commanded position exceeds the
+   **Skip Tilt Above Position** threshold (default 95 %), in which case step 3
+   is skipped entirely.
 
 Real-motor venetians (KNX, Somfy IO, Shelly 2PM) back-rotate the slats as a
 side-effect of vertical motion. Sequencing the commands lets the motor finish
@@ -65,18 +68,17 @@ two commands do not fight.
 
 Manual override is evaluated **per-axis** for venetian:
 
-- **Position-axis drift** behaves exactly as it does for a `cover_blind`. A
-  user-initiated change to `current_position` beyond the threshold still trips
-  manual override and pauses automation as usual.
-- **Tilt-axis drift** is suppressed for **90 seconds** after each
-  `set_cover_position` command. The motor's back-rotate runs inside that window
-  and is intentionally ignored; that drift is not a user touch. After the
-  window elapses, a tilt delta still trips manual override (e.g. you grab the
-  wand and rotate the slats yourself).
+- **Both axes are suppressed** for **90 seconds** after each
+  `set_cover_position` command. The motor's back-rotate causes position drift as
+  well as tilt drift while it runs — both are intentionally ignored inside that
+  window so neither axis triggers a false manual override. After the window
+  elapses, drift on either axis trips manual override as usual (e.g. you grab
+  the wand and rotate the slats, or physically move the cover to a different
+  position).
 
-This mirrors the OPs' real-world expectation in #33: moving the cover up/down
-should not be misread as a tilt override, but actually touching the slats
-should still be respected.
+This means moving the cover up/down is not misread as a manual override while
+the motor is settling, but actually touching the slats or pulling the cover
+after the window closes is still respected.
 
 ### Decision Trace and diagnostics
 
