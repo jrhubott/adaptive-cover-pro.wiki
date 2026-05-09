@@ -9,7 +9,7 @@ Cover Pro instance. It is the right pick when your blind exposes both
 typical for KNX, Somfy IO/Tahoma, Shelly 2PM, and similar dual-axis hardware.
 
 > Closes [#33](https://github.com/jrhubott/adaptive-cover-pro/issues/33). Shipped
-> in v2.20.0.
+> in v2.20.0; enhanced with **tilt-only mode** and **continuous tilt tracking** in v2.21.0.
 
 ### When to use this cover type
 
@@ -39,10 +39,33 @@ their single-axis counterparts.
 | Slat Distance | 2 cm | 0.1–15 cm | Vertical centre-to-centre between slats |
 | Tilt Mode | Bi-directional | mode1 / mode2 | mode1 = 0–90°, mode2 = 0–180° |
 | Skip Tilt Above Position | 95 % | 50–100 % | Skip the tilt command when the commanded position exceeds this value. At high positions the slats are retracted into the housing — tilting is physically meaningless and causes an unnecessary motor back-drive. Increase this threshold if your blind can still tilt near the top; decrease it if the motor tries to tilt when fully raised. |
+| **Operating Mode** | position and tilt | position_and_tilt / tilt_only | See [Operating modes](#operating-modes) below. |
 
 See [Configuration-Vertical](Configuration-Vertical) and
 [Configuration-Tilt](Configuration-Tilt) for diagrams of how each value is
 measured.
+
+### Operating modes
+
+Two modes control how the position and tilt axes interact. Select one in the Geometry step under **Operating Mode**.
+
+#### Position and tilt (default)
+
+The cover lowers to the engine-calculated position and the slats tilt to the optimal angle for that position. Both axes move in sequence on each update cycle. Best for blinds where you want the position to track the sun's elevation while the slats fine-tune the angle.
+
+- Position tracks sun elevation (same as `cover_blind`)
+- Slat angle is derived from the position the engine chose
+- Tilt updates continuously even when the position has not changed (e.g. when sun azimuth shifts but elevation holds steady)
+
+#### Tilt only
+
+The cover closes completely to position 0% whenever the sun is in the tracking window. Only the slat angle tracks the sun. Best when you always want full coverage and want maximum glare control through tilt alone.
+
+- Position is forced to 0% (closed) while the sun is in the FOV
+- Slat angle tracks the sun continuously on every update cycle
+- Non-solar pipeline decisions (weather, manual override, force override, custom position) still work normally — the position rewrite only applies when the solar handler drives the result
+
+> **Tilt is SOLAR-only**: the tilt angle is only calculated and sent when the solar handler wins the pipeline. For all other control methods (default position, weather safety, manual override, force override, climate, etc.) no tilt command is issued — the slats remain at whatever angle the last solar cycle set them to.
 
 ### How dual-axis sequencing works
 
@@ -58,6 +81,8 @@ When the engine resolves a new position for a venetian instance, the integration
    for that resolved position — unless the commanded position exceeds the
    **Skip Tilt Above Position** threshold (default 95 %), in which case step 3
    is skipped entirely.
+
+**Continuous tilt tracking**: when the sun azimuth shifts but the engine's calculated position is the same as the cover's current position, no `set_cover_position` command is sent. In that case the integration still sends a `set_cover_tilt_position` command to update the slat angle. This ensures the slats track the sun even when the blind's height stays constant throughout a portion of the day.
 
 Real-motor venetians (KNX, Somfy IO, Shelly 2PM) back-rotate the slats as a
 side-effect of vertical motion. Sequencing the commands lets the motor finish
@@ -87,6 +112,8 @@ step labelled `venetian_engine` after the normal handler chain. Its
 `reason` field shows the slat-angle calculation, and a new `tilt` attribute
 appears alongside the position the pipeline resolved:
 
+For **position and tilt** mode:
+
 ```yaml
 trace:
   - handler: solar
@@ -100,13 +127,32 @@ trace:
     tilt: 80
 ```
 
+For **tilt only** mode, an extra `venetian_mode` step appears before `venetian_engine` showing the position rewrite:
+
+```yaml
+trace:
+  - handler: solar
+    matched: true
+    reason: "sun in FOV — position 60%"
+    position: 60
+  - handler: venetian_mode
+    matched: true
+    reason: "tilt-only mode: position 60% → 0% (closed); tilt drives the slats"
+    position: 0
+    tilt: 80
+  - handler: venetian_engine
+    matched: true
+    reason: "slat angle for position 0% — tilt 80%"
+    position: 0
+    tilt: 80
+```
+
 The diagnostics download includes a `tilt` field on the same level as
 `position` whenever the cover type is `cover_venetian`.
 
-### Out of scope (v2.20.0)
+### Out of scope
 
-These were intentionally deferred to keep the first dual-axis release focused.
-Each is tracked in `todo.md` and will land in a later release:
+These are still deferred; each is tracked and will land in a later release:
 
 - **Auto-suspend on physical switch open/close**: fully opening the cover via
   a wall switch suspending auto-control until you fully close it. Raised in
