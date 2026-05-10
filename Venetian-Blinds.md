@@ -40,6 +40,7 @@ their single-axis counterparts.
 | Tilt Mode | Bi-directional | mode1 / mode2 | mode1 = 0–90°, mode2 = 0–180° |
 | Skip Tilt Above Position | 95 % | 50–100 % | Skip the tilt command when the commanded position exceeds this value. At high positions the slats are retracted into the housing — tilting is physically meaningless and causes an unnecessary motor back-drive. Increase this threshold if your blind can still tilt near the top; decrease it if the motor tries to tilt when fully raised. |
 | **Operating Mode** | position and tilt | position_and_tilt / tilt_only | See [Operating modes](#operating-modes) below. |
+| **Inverse Tilt** | off | on / off | Inverts the tilt axis only. Enable when your hardware's tilt 0 means slats-open and 100 means slats-closed (opposite of the HA convention). This is separate from the position-axis "Inverse state" toggle. Most covers do not need this — only enable if the slats move the wrong way. |
 
 See [Configuration-Vertical](Configuration-Vertical) and
 [Configuration-Tilt](Configuration-Tilt) for diagrams of how each value is
@@ -149,6 +150,14 @@ trace:
 
 The diagnostics download includes a `tilt` field on the same level as
 `position` whenever the cover type is `cover_venetian`.
+
+### Position limits
+
+The **Maximum Position** and **Minimum Position** options (in the Position Settings step) constrain the **carriage (vertical) axis** only. They set a floor and ceiling on how far the cover raises or lowers. They do not cap the slat tilt angle — tilt is computed from sun geometry and is not bounded by these values.
+
+If you want to prevent the cover from opening above a certain point, set `max_position`. If you want to prevent it from closing below a certain point, set `min_position`. The slat angle will still track the sun freely within those carriage bounds.
+
+Dedicated tilt-axis min/max limits are planned as a future enhancement; until then, the **Skip Tilt Above Position** threshold (Geometry step) is the closest equivalent — it suppresses the tilt command entirely when the cover is raised above that point.
 
 ### Out of scope
 
