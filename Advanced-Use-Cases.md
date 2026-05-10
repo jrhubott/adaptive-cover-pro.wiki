@@ -7,3 +7,4 @@ Recipes for wiring Adaptive Cover Pro to other Home Assistant entities and autom
 - [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds): adjust `temp_low`, `temp_high`, and `outside_threshold` from dashboard sliders
 - [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window): drive the start and end of the tracking window from `input_datetime` helpers
 - [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode): keep blinds closed from bedtime until just before your alarm, overriding sunrise
+- [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days): reduce yo-yo behavior when lux sensors react to passing clouds

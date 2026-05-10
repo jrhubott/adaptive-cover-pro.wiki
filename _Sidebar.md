@@ -48,10 +48,12 @@
 - [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds)
 - [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window)
 - [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode)
+- [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days)
 
 **🛠️ Operations**
 - [Known Limitations](Known-Limitations)
 - [Troubleshooting](Troubleshooting)
+- [Tips and Tricks](Tips-and-Tricks)
 
 **🧪 Testing & Simulation**
 - [Testing the Algorithms](Testing-the-Algorithms)
