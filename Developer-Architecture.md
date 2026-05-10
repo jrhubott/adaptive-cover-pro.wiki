@@ -18,10 +18,11 @@ Adaptive Cover Pro is a Home Assistant custom integration that automatically con
 └─────────────────────────┬───────────────────────────────────────┘
                           │
 ┌─────────────────────────▼───────────────────────────────────────┐
-│              AdaptiveDataUpdateCoordinator  (~2,180 lines)      │
+│              AdaptiveDataUpdateCoordinator                      │
 │  - Thin orchestrator: runs update cycle, routes events          │
 │  - Schedules refreshes (end-time, timed)                        │
 │  - Manages toggle properties (automatic_control, etc.)          │
+│  - Reads options once per cycle into a typed RuntimeConfig      │
 │  - Delegates to managers, providers, pipeline, diagnostics      │
 └──┬──────────┬───────────┬────────────┬──────────────────────────┘
    │          │           │            │
@@ -56,33 +57,34 @@ All Home Assistant state reads are isolated here. The rest of the codebase has z
 
 **Benefit:** Calculation engine and pipeline handlers are fully testable without HA mocks.
 
-### 3. Pure Calculation Engine (`calculation.py`, `sun.py`)
+### 3. Pure Calculation Engine (`engine/covers/`, `sun.py`)
 
 **Zero `homeassistant` imports.** Receives pre-computed data from providers.
 
-#### AdaptiveGeneralCover (Base Class)
+> **Note:** `calculation.py` is now a thin re-export shim — the real classes live in `engine/covers/`. New code should import from there directly. The shim exists for backward compatibility with consumers that still reference `from .calculation import AdaptiveVerticalCover`.
+
+#### AdaptiveGeneralCover (Base Class — `engine/covers/base.py`)
 - Receives `SunData` (not `hass`)
 - Shared sun position calculations, FOV validation, elevation limits, blind spot detection
 
-#### AdaptiveVerticalCover
+#### AdaptiveVerticalCover (`engine/covers/vertical.py`)
 - Up/down blinds
 - Projects sun rays to calculate required blind height
 - Enhanced geometric accuracy: safety margins, edge case handling, optional window depth and sill height support
 - Output: blind height in meters → percentage
 
-#### AdaptiveHorizontalCover
+#### AdaptiveHorizontalCover (`engine/covers/horizontal.py`)
 - In/out awnings
 - Uses vertical calculation + trigonometry for horizontal extension
 - Output: extension length → percentage
 
-#### AdaptiveTiltCover
-- Slat rotation for venetian blinds
+#### AdaptiveTiltCover (`engine/covers/tilt.py`)
+- Slat rotation for venetian/tilt covers
 - Calculates optimal slat angle to block sun while allowing light
-- Output: degrees → percentage
+- Output: degrees → percentage clamped to [0, max_degrees]
 
-#### State Classes
-- **NormalCoverState**: basic sun position mode
-- **ClimateCoverState**: receives pre-read `ClimateReadings` from `ClimateProvider` (no direct HA reads)
+#### Climate Strategy
+- **ClimateCoverState** (in `pipeline/handlers/climate.py`): receives pre-read `ClimateReadings` from `ClimateProvider` (no direct HA reads)
   - Winter: open for solar heating
   - Summer: close for heat blocking
   - Presence-aware strategies
@@ -100,6 +102,8 @@ Focused classes extracted from the coordinator, each owning one responsibility:
 | `toggles.py` | `ToggleManager` | Boolean feature toggles (climate mode, motion control) |
 | `weather.py` | `WeatherManager` | Wind/rain/severe weather evaluation with clear-delay timeout |
 | `cover_command.py` | `CoverCommandService` | Cover service calls, capability detection, delta checks |
+| `dual_axis_sequencer.py` | `DualAxisSequencer` | Position→settle→tilt sequencer for venetian dual-axis covers (owned by `VenetianPolicy`) |
+| `position_verification.py` | `PositionVerificationManager` | Detects covers that report a position but never reach it |
 
 ### 5. Override Pipeline (`pipeline/`)
 
@@ -150,35 +154,70 @@ Builds:
 
 ### 7. Engine Modules (`engine/`)
 
-New-generation calculation engine for advanced cover types.
+The home of all pure calculation classes. `calculation.py` re-exports the cover types from here for backward compatibility — new code imports from `engine.covers.*` directly.
 
 | File | Class | Purpose |
 |------|-------|---------|
 | `engine/sun_geometry.py` | `SunGeometry` | Pure sun angle math (gamma, elevation, azimuth relationships) |
+| `engine/covers/base.py` | `AdaptiveGeneralCover` | Common cover-calculation base (SunData injection, FOV, blind spots) |
+| `engine/covers/vertical.py` | `AdaptiveVerticalCover` | Up/down blind calculation with safety margins / window-depth / sill-height |
+| `engine/covers/horizontal.py` | `AdaptiveHorizontalCover` | Awning extension length |
+| `engine/covers/tilt.py` | `AdaptiveTiltCover` | Slat tilt angle (clamped to mode max) |
 | `engine/covers/venetian.py` | `VenetianCoverCalculation` | Dual-axis venetian blind calculations (position + tilt) |
 
-### 8. Configuration Types (`config_types.py`)
+### 8. Cover-Type Polymorphism (`cover_types/`)
 
-`CoverConfig`: typed dataclass consolidating all cover configuration options. Replaces raw dict lookups throughout the codebase.
+The integration supports four cover types today (`cover_blind`, `cover_awning`, `cover_tilt`, `cover_venetian`). All cover-type-specific behaviour lives behind `CoverTypePolicy` — code outside `cover_types/` never branches on the cover-type string.
 
-### 9. Utility Modules
+| File | Purpose |
+|------|---------|
+| `cover_types/base.py` | `CoverTypePolicy` ABC, `CoverAxis` dataclass, `CAP_*` constants, `caps_get()` accessor |
+| `cover_types/blind.py` | `BlindPolicy` (vertical) |
+| `cover_types/awning.py` | `AwningPolicy` (open=blocks-sun) |
+| `cover_types/tilt.py` | `TiltPolicy` (slat-only) |
+| `cover_types/venetian.py` | `VenetianPolicy` (dual-axis, owns `DualAxisSequencer`) |
+
+**Polymorphism boundaries:**
+- HA service to call (`set_cover_position` vs `set_cover_tilt_position`) → `policy.select_default_axis(caps).service`
+- HA state attribute to read → `policy.read_axis_value(...)`
+- "Open lets sun in" semantic (awning differs) → `axis.open_blocks_sun`, exposed via `policy.position_for_intent(sun_through=...)`
+- Glare zones support → `policy.supports_glare_zones` ClassVar
+- Post-position-command settle/tilt sequence → `policy.after_position_command(...)`
+- Capability flag reads (`has_open`, `has_close`, `has_stop`) → `caps_get(caps, CAP_HAS_*)` (named constants in `cover_types/base.py`, no string literals at use sites)
+
+The `tests/test_cover_types/test_axes.py` module includes a regression guard that fails CI if any production file outside `cover_types/` reintroduces a `caps.get("has_*")` literal.
+
+### 9. Configuration Types (`config_types.py`)
+
+Typed dataclasses replacing raw dict lookups throughout the codebase:
+
+| Class | Purpose |
+|-------|---------|
+| `CoverConfig` | Common cover geometry options (window azimuth, FOV, sunset offsets, position limits). Built via `CoverConfig.from_options()`. |
+| `VerticalConfig` / `HorizontalConfig` / `TiltConfig` | Cover-type-specific geometry. |
+| `RuntimeConfig` | All operational options the coordinator reads each cycle (motion, weather, time-window, manual-override, tracking thresholds). Built via `RuntimeConfig.from_options()` — single source of truth for `DEFAULT_*` values consumed by `_update_options`. |
+
+`const.OPTION_RANGES: dict[str, tuple[float, float]]` is the single source of truth for `(min, max)` numeric bounds. Both `services/options_service.FIELD_VALIDATORS` (programmatic validators) and `config_flow.py` (UI selectors) read from it; the contract test in `tests/test_option_ranges.py` enforces drift-free coverage.
+
+### 10. Utility Modules
 
 | File | Purpose |
 |------|---------|
 | `position_utils.py` | `PositionConverter`: percentage conversion and limit application |
 | `geometry.py` | `SafetyMarginCalculator`, `EdgeCaseHandler` for geometric accuracy |
 | `enums.py` | Type-safe enumerations (`CoverType`, `TiltMode`, `ClimateStrategy`, etc.) |
-| `const.py` | Named constants for thresholds, multipliers, and defaults |
-| `helpers.py` | General utility functions |
+| `const.py` | Named constants for thresholds, multipliers, defaults; `OPTION_RANGES` (numeric option bounds) |
+| `helpers.py` | General utility functions; `should_use_tilt`, `check_cover_features`, `state_attr` |
 | `services/configuration_service.py` | Config entry parsing, parameter extraction |
+| `services/options_service.py` | Programmatic option mutation; `FIELD_VALIDATORS` consume `const.OPTION_RANGES` |
 
-### 10. Entity Base Classes (`entity_base.py`)
+### 11. Entity Base Classes (`entity_base.py`)
 
 - `AdaptiveCoverBaseEntity`: shared `device_info`, coordinator handling
 - `AdaptiveCoverSensorBase`: base for sensors
 - `AdaptiveCoverDiagnosticSensorBase`: base for diagnostic sensors
 
-### 11. Platform Entities
+### 12. Platform Entities
 
 **Sensor Platform** (`sensor.py`): Cover Position (consolidated, includes position explanation and control method as attributes), Start/End Sun Times, diagnostic sensors (sun azimuth/elevation, control status, decision trace, and more)
 
@@ -299,10 +338,16 @@ The order of inversion and threshold checking must never change.
 3. Register in coordinator
 
 ### New cover type
-1. Create class extending `AdaptiveGeneralCover` in `calculation.py`
+1. Create a calculation class extending `AdaptiveGeneralCover` under `engine/covers/`
 2. Implement `calculate_position()` and `calculate_percentage()`
-3. Add `CoverType` enum value
-4. Update coordinator to handle new type
+3. Create a `CoverTypePolicy` subclass under `cover_types/`
+4. Declare `axes: ClassVar[tuple[CoverAxis, ...]]` (use `POSITION_AXIS`, `POSITION_AXIS_OPEN_BLOCKS_SUN`, `TILT_AXIS`, or compose a new `CoverAxis`)
+5. Implement `build_calc_engine`; override `position_for_intent` / `select_default_axis` only when defaults don't fit
+6. Register the policy in `cover_types/POLICY_REGISTRY`
+7. Add `CoverType` enum value
+8. Add tests under `tests/test_cover_types/` mirroring `test_axes.py`
+
+If you find yourself wanting to add `if cover_type == "<new_type>"` anywhere outside `cover_types/`, push the branch into the policy as a method or `ClassVar` instead.
 
 ### New state source
 1. Create provider in `state/` returning a frozen dataclass
@@ -310,30 +355,37 @@ The order of inversion and threshold checking must never change.
 
 ## Testing
 
-- **2,239 tests**
-- Calculation engine tests require no HA mocks (zero HA imports in `calculation.py` and `sun.py`)
+- ~2,876 tests (run `venv/bin/python -m pytest tests/ -n auto -q` for the current count)
+- Calculation engine tests require no HA mocks (zero HA imports in `engine/covers/`, `sun.py`)
 - Each manager, pipeline handler, state provider, and engine module has dedicated test coverage
-- Key test files: `tests/test_calculation.py`, `tests/test_geometric_accuracy.py`, `tests/test_motion_control.py`, `tests/test_force_override_sensors.py`, `tests/test_control_state_reason.py`, `tests/test_engine/`
+- Key test files: `tests/test_property_based.py`, `tests/test_geometric_accuracy.py`, `tests/test_motion_control.py`, `tests/test_force_override_sensors.py`, `tests/test_engine/`, `tests/test_cover_types/test_axes.py`, `tests/test_runtime_config.py`, `tests/test_option_ranges.py`
 
 ## File Organization
 
 ```
 custom_components/adaptive_cover_pro/
   __init__.py                        # Integration entry point
-  coordinator.py                     # Thin orchestrator (~2,180 lines)
-  calculation.py                     # Pure calculation engine (0 HA imports)
+  coordinator.py                     # Thin orchestrator
+  calculation.py                     # Backward-compat re-export shim for engine.covers.*
   sun.py                             # Pure solar calculations (0 HA imports)
   config_flow.py                     # Configuration UI
-  config_types.py                    # CoverConfig typed dataclass
+  config_types.py                    # CoverConfig + RuntimeConfig typed dataclasses
 
-  engine/                            # Next-gen calculation engine
+  engine/                            # Pure calculation engine (0 HA imports)
     sun_geometry.py                  # SunGeometry dataclass
     covers/
       base.py                        # AdaptiveGeneralCover base
       vertical.py                    # AdaptiveVerticalCover
       horizontal.py                  # AdaptiveHorizontalCover
       tilt.py                        # AdaptiveTiltCover
-      venetian.py                    # VenetianCoverCalculation (legacy dual-axis)
+      venetian.py                    # VenetianCoverCalculation
+
+  cover_types/                       # CoverTypePolicy hierarchy (cover-type-specific behaviour)
+    base.py                          # CoverTypePolicy ABC, CoverAxis, CAP_* constants, caps_get
+    blind.py                         # BlindPolicy
+    awning.py                        # AwningPolicy (open=blocks-sun)
+    tilt.py                          # TiltPolicy
+    venetian.py                      # VenetianPolicy (owns DualAxisSequencer)
 
   managers/                          # Focused coordinator responsibilities
     manual_override.py               # AdaptiveCoverManager
@@ -343,11 +395,13 @@ custom_components/adaptive_cover_pro/
     toggles.py                       # ToggleManager
     weather.py                       # WeatherManager
     cover_command.py                 # CoverCommandService
+    dual_axis_sequencer.py           # DualAxisSequencer (venetian only)
+    position_verification.py         # PositionVerificationManager
 
   state/                             # HA boundary layer (all HA reads)
     climate_provider.py              # ClimateProvider → ClimateReadings
     cover_provider.py                # CoverProvider → cover entity state
-    snapshot.py                      # SunSnapshot, CoverStateSnapshot
+    snapshot.py                      # SunSnapshot, CoverStateSnapshot, CoverCapabilities
     sun_provider.py                  # SunProvider → SunData
 
   pipeline/                          # Override priority chain
@@ -369,6 +423,7 @@ custom_components/adaptive_cover_pro/
 
   diagnostics/
     builder.py                       # DiagnosticsBuilder, DiagnosticContext
+    event_buffer.py                  # EventBuffer (shared diagnostic ring)
 
   entity_base.py                     # Base entity classes
   sensor.py                          # Sensor platform
@@ -376,12 +431,15 @@ custom_components/adaptive_cover_pro/
   binary_sensor.py                   # Binary sensor platform
   button.py                          # Button platform
   helpers.py                         # Utility functions
-  const.py                           # Constants
+  const.py                           # Constants + OPTION_RANGES (single source of numeric bounds)
   enums.py                           # Type-safe enumerations
   geometry.py                        # Geometric utilities
   position_utils.py                  # Position conversion utilities
   services/
     configuration_service.py         # Config entry parsing
+    options_service.py               # Programmatic option mutation; FIELD_VALIDATORS
+    diagnostics_service.py           # Diagnostics entry-point
+    export_service.py                # YAML export
 ```
 
 ## Additional Resources
