@@ -40,9 +40,10 @@
 - [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS)
 - [Runtime Configuration Services](Runtime-Configuration-Services)
 
-**🎨 Dashboard**
-- [Lovelace Card](Lovelace-Card)
-- [Sky Compass Card](Sky-Compass-Card)
+**🛠️ Operations**
+- [Known Limitations](Known-Limitations)
+- [Troubleshooting](Troubleshooting)
+- [Tips and Tricks](Tips-and-Tricks)
 
 **🔧 Advanced Use Cases**
 - [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds)
@@ -50,10 +51,9 @@
 - [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode)
 - [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days)
 
-**🛠️ Operations**
-- [Known Limitations](Known-Limitations)
-- [Troubleshooting](Troubleshooting)
-- [Tips and Tricks](Tips-and-Tricks)
+**🎨 Dashboard**
+- [Lovelace Card](Lovelace-Card)
+- [Sky Compass Card](Sky-Compass-Card)
 
 **🧪 Testing & Simulation**
 - [Testing the Algorithms](Testing-the-Algorithms)
