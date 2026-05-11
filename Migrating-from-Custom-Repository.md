@@ -1,8 +1,6 @@
 ## Migrating from Custom Repository to HACS Default Store
 
-> **Not yet available.** Adaptive Cover Pro is currently awaiting approval in the HACS default store. Do not follow these steps until the integration appears in the default store; the custom repository install is the correct method for now.
-
-Once approved, you can migrate from the custom repository install to the official listing. Your configuration, entities, and settings are preserved; this is purely a HACS bookkeeping change.
+> **Available as of 2026-05-11.** Adaptive Cover Pro is now in the HACS default store ([hacs/default#6130](https://github.com/hacs/default/pull/6130)). If you previously installed via the custom repository, follow these steps to switch to the default-store listing. Your configuration, entities, and settings are preserved.
 
 ### Steps
 

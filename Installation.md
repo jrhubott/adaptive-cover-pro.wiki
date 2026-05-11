@@ -2,11 +2,9 @@
 
 ### HACS (Recommended)
 
-HACS default store approval is pending. In the meantime, add <https://github.com/jrhubott/adaptive-cover-pro> as a custom repository in HACS, then search and download **Adaptive Cover Pro**.
+In HACS, search for **Adaptive Cover Pro**, download, and restart Home Assistant. Then add the integration from **Settings → Devices & Services → Add Integration**.
 
-Restart Home Assistant and add the integration.
-
-Once the integration is available in the HACS default store, you can migrate without losing any configuration; see [Migrating from Custom Repository](Migrating-from-Custom-Repository).
+> Already installed via custom repository? Follow [Migrating from Custom Repository](Migrating-from-Custom-Repository) to switch to the default-store listing without losing any configuration.
 
 ### Manual
 
