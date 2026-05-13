@@ -6,7 +6,9 @@ On days with passing clouds, lux sensors can cause covers to yo-yo: lux drops be
 
 ### Why it happens
 
-Cloud suppression runs at priority 60 in the pipeline. When any configured cloud-suppression input (lux, irradiance, cloud coverage, weather state) indicates it isn't sunny enough, solar tracking is skipped and the cover returns to the default position. Because lux sensors respond immediately to lighting changes, a cloud passing for two or three minutes is enough to trigger the full open-then-close cycle.
+Cloud suppression runs at priority 60 in the pipeline. When **any** configured cloud-suppression input (lux, irradiance, cloud coverage, weather state) indicates it isn't sunny enough, solar tracking is skipped and the cover returns to the default position. Because lux sensors respond immediately to lighting changes, a cloud passing for two or three minutes is enough to trigger the full open-then-close cycle.
+
+> **Weather entity caveat:** The inputs are combined with OR logic — if you've configured a weather entity, a forecast of `cloudy` will trigger suppression even when your lux sensor is reading bright sun. Forecasts are coarse and slow to update, so if you have a reliable lux sensor it's usually best to leave the weather entity unset and let lux drive cloud suppression alone.
 
 ---
 
@@ -57,21 +59,34 @@ Then configure a Custom Position slot:
 ... → Custom(65: partial open) → Cloud Suppression(60: bypassed) → Solar(40) → ...
 ```
 
-#### Variant B: keep cloud suppression, add hold time
+#### Variant B: keep cloud suppression, add hold time with hysteresis
 
-Keep the lux entity in cloud suppression but feed it a debounced numeric sensor. It reports 10000lx until lux has been below threshold for 5 continuous minutes, then reports 0lx:
+Keep the lux entity in cloud suppression but feed it a debounced numeric sensor. The binary sensor uses **two thresholds with hysteresis** — it switches on after lux is below 2500lx for 5 minutes, and only switches off after lux is above 3500lx for 5 minutes. This Schmitt-trigger pattern prevents flapping when readings hover near a single threshold.
 
 ```yaml
 template:
   - binary_sensor:
       - name: "Lux Below Threshold"
-        state: "{{ states('sensor.your_lux_sensor') | int < 3500 }}"
+        unique_id: lux_below_threshold
         delay_on:
           minutes: 5
+        delay_off:
+          minutes: 5
+        state: >
+          {% set lux = states('sensor.your_lux_sensor') | float(0) %}
+          {% if lux < 2500 %}
+            true
+          {% elif lux > 3500 %}
+            false
+          {% else %}
+            {{ this.state == 'on' }}
+          {% endif %}
 
   - sensor:
       - name: "Debounced Lux"
+        unique_id: debounced_lux
         unit_of_measurement: lx
+        device_class: illuminance
         state: >
           {% if is_state('binary_sensor.lux_below_threshold', 'on') %}
             0
@@ -82,11 +97,13 @@ template:
 
 Use `sensor.debounced_lux` as the lux entity in cloud suppression with threshold 3500lx.
 
-**Behavior:** for the first 5 minutes below threshold, the debounced sensor reports 10000lx and cloud suppression doesn't fire. After 5 minutes it reports 0lx and suppression fires normally, sending the cover to the default position.
+**Behavior:** Brief dips below 2500lx are ignored; cloud suppression only fires once it's been genuinely dim for 5 minutes. Once active, it stays active until lux climbs back above 3500lx for 5 minutes — so a momentary patch of sun during an overcast doesn't bounce the cover. The two-threshold band (2500 / 3500) plus the symmetric delays gives smooth, predictable behavior in mixed conditions.
 
 ```
-... → Cloud Suppression(60: fires after 5 min) → Solar(40) → ...
+... → Cloud Suppression(60: fires after 5 min below 2500lx, releases after 5 min above 3500lx) → Solar(40) → ...
 ```
+
+> **Thanks to [@MSL-DA](https://github.com/MSL-DA) for contributing this hysteresis pattern.**
 
 ---
 
