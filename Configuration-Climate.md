@@ -12,6 +12,7 @@ These settings control how the integration detects overcast or low-light conditi
 | -------- | ------- | ----- | ----------- |
 | Weather Entity | None | | HA weather entity (e.g. `weather.home`). Used as a cloud suppression trigger via state matching and optionally as an outdoor temperature source. |
 | Cloudy Weather States | [] | | Which HA weather states count as "cloudy" for cloud suppression. Multi-select: e.g. `cloudy`, `partlycloudy`, `rainy`, `snowy`. When the weather entity matches any selected state, cloud suppression fires. |
+| Is Sunny Sensor | None | | Optional `binary_sensor` / `input_boolean` / `switch` / `schedule` that **authoritatively** sets the is-sunny flag. ON → sun is present; OFF → sun is absent and cloud suppression fires regardless of weather state. Unavailable / unknown falls back to the Weather Entity / Cloudy Weather States logic above. Use this when you compute sun-on-window upstream (e.g. azimuth-gated irradiance) and want to feed Adaptive Cover Pro a clean boolean. |
 | Lux Entity | None | | Sensor returning measured lux (e.g. `sensor.lux`). |
 | Lux Threshold | 1000 | | Lux value below which cloud suppression fires. In non-summer climate mode, above threshold: use optimal position; below threshold: use default position or fully open in winter. |
 | Irradiance Entity | None | | Sensor returning measured irradiance (W/m²) (e.g. `sensor.irradiance`). |
@@ -21,6 +22,8 @@ These settings control how the integration detects overcast or low-light conditi
 | Cloud Suppression | False | | **Master toggle for cloud suppression.** When OFF (default): lux, irradiance, and cloud coverage entities are read and exposed as sensors but do not affect cover positions. When ON: if any configured light sensor falls below its threshold (or cloud coverage exceeds its threshold, or the weather state matches), solar tracking is suppressed and the cover moves to the default position. |
 
 > **Note:** Weather Entity, Lux, Irradiance, and Cloud Coverage are independent inputs; any one can trigger suppression on its own when Cloud Suppression is ON. Configure only the sensors you have available.
+>
+> When **Is Sunny Sensor** is set, its ON/OFF reading is authoritative over Weather Entity / Cloudy Weather States. Weather state is consulted only as a fallback when the sensor is unavailable.
 
 ---
 
