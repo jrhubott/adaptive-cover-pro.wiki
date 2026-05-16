@@ -39,6 +39,7 @@ their single-axis counterparts.
 | Slat Distance | 2 cm | 0.1–15 cm | Vertical centre-to-centre between slats |
 | Tilt Mode | Bi-directional | mode1 / mode2 | mode1 = 0–90°, mode2 = 0–180° |
 | Skip Tilt Above Position | 95 % | 50–100 % | Skip the tilt command when the commanded position exceeds this value. At high positions the slats are retracted into the housing — tilting is physically meaningless and causes an unnecessary motor back-drive. Increase this threshold if your blind can still tilt near the top; decrease it if the motor tries to tilt when fully raised. |
+| **Post-settle Hold** | 2.0 s | 0.0–10.0 s | How long to wait after the carriage reports it has settled before sending the tilt command. Most motors (KNX, Somfy IO, Shelly 2PM) back-rotate the slats for ~1–2 s after vertical motion stops; the hold lets that firmware reassert finish so the tilt command lands *after* it instead of being overwritten. Raise this if you observe the slats snapping back to a stale angle a second or two after a position change (FGR223 with slower actuator firmware has been seen needing 3–4 s). Lower it toward 0 if your actuator commits to its final position instantly. |
 | **Operating Mode** | position and tilt | position_and_tilt / tilt_only | See [Operating modes](#operating-modes) below. |
 | **Inverse Tilt** | off | on / off | Inverts the tilt axis only. Enable when your hardware's tilt 0 means slats-open and 100 means slats-closed (opposite of the HA convention). This is separate from the position-axis "Inverse state" toggle. Most covers do not need this — only enable if the slats move the wrong way. |
 
@@ -78,9 +79,10 @@ When the engine resolves a new position for a venetian instance, the integration
    - the position stops changing for 3 consecutive samples (handles motors
      that overshoot and back-track), OR
    - the 60-second timeout fires.
-3. Sends `cover.set_cover_tilt_position` with the slat angle the engine derives
+3. Waits **Post-settle Hold** seconds (default 2.0 s) after settle is reported. This lets the motor finish its back-rotate / firmware reassert before the next command lands.
+4. Sends `cover.set_cover_tilt_position` with the slat angle the engine derives
    for that resolved position — unless the commanded position exceeds the
-   **Skip Tilt Above Position** threshold (default 95 %), in which case step 3
+   **Skip Tilt Above Position** threshold (default 95 %), in which case step 4
    is skipped entirely.
 
 **Continuous tilt tracking**: when the sun azimuth shifts but the engine's calculated position is the same as the cover's current position, no `set_cover_position` command is sent. In that case the integration still sends a `set_cover_tilt_position` command to update the slat angle. This ensures the slats track the sun even when the blind's height stays constant throughout a portion of the day.
