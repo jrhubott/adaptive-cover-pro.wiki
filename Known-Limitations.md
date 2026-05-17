@@ -59,6 +59,12 @@ The "Inverse the state" option inverts the calculated position **before** compar
 
 Enable this if your cover's OPEN and CLOSE commands appear to work backwards.
 
+### Minimum-mode floor is not enforced on external service calls
+
+Custom-position [Minimum Mode](Configuration-Custom-Position) is a pipeline-layer floor. It constrains the position ACP itself sends to a cover, but it cannot intercept direct `cover.set_cover_position` calls made from dashboards, scripts, or external automations — those calls reach the cover unchanged and also mark the cover as manually overridden, pausing ACP automation.
+
+If you need automations to honour the active floor, call `adaptive_cover_pro.set_position` instead. It clamps the requested position up to the highest active minimum-mode floor before sending the command. Tilt is not affected.
+
 ### Response Time and Control Delays
 
 **Time window transitions (start/end times):** covers respond within 1 minute. Log messages show `"Time window state changed: inactive → active"` when transitions occur.

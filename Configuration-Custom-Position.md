@@ -7,8 +7,24 @@ Up to 4 custom position slots, each pairing a binary sensor with a fixed cover p
 | Custom Position Sensor 1–4 | None | | Binary sensor entity. When `on`, triggers the custom position for that slot. |
 | Custom Position 1–4 | 0 | 0–100 | Cover position (%) to move to when the sensor is active. |
 | Custom Position Priority 1–4 | 77 | 1–99 | Pipeline evaluation priority for this slot. Higher = evaluated before lower-numbered handlers. Multiple slots are evaluated in descending priority order. |
-| Minimum Mode 1–4 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. When disabled (default), the cover is always set to exactly the configured position. |
+| Minimum Mode 1–4 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. When disabled (default), the cover is always set to exactly the configured position. **Floor applies to ACP-issued commands only** — see note below. |
 | Use My Preset 1–4 | Off | | When enabled, sends the **Somfy My position** command instead of the numeric position value. Requires **My Position Value** to be set in [Position settings](Configuration-Position). See [My Position Support](My-Position-Support-Somfy-RTS). |
+
+### Minimum Mode and external commands
+
+Minimum mode is enforced inside ACP's pipeline — it constrains the position ACP itself sends to the cover. It does **not** intercept direct `cover.set_cover_position` calls from a dashboard, script, or other automation. A direct call to `cover.set_cover_position` reaches the cover unchanged and also marks the cover as manually overridden, pausing ACP automation.
+
+To enforce the active minimum-mode floor from automations and dashboards, call the integration's own service:
+
+```yaml
+service: adaptive_cover_pro.set_position
+target:
+  entity_id: cover.living_room_blind
+data:
+  position: 30
+```
+
+The service clamps the requested position up to the highest active minimum-mode floor before sending the command. If no slot is active, the call is a pass-through. Tilt is not affected. See [Known Limitations](Known-Limitations#minimum-mode-floor-is-not-enforced-on-external-service-calls).
 
 **Example use cases:**
 - A bedroom schedule sensor forces blinds closed (0%) for an afternoon nap
