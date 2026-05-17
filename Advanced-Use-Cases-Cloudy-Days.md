@@ -105,18 +105,53 @@ Use `sensor.debounced_lux` as the lux entity in cloud suppression with threshold
 
 > **Thanks to [@MSL-DA](https://github.com/MSL-DA) for contributing this hysteresis pattern.**
 
+#### Variant C: direct binary sensor (cloud suppression only)
+
+If you only need the hold time for cloud suppression and have no other use for a numeric debounced lux value, you can skip the second template sensor entirely. Create a single **"Is Sunny"** binary sensor with inverted Schmitt logic — ON when bright, OFF when dim — and wire it straight to the integration's **Is Sunny binary sensor** field.
+
+```yaml
+template:
+  - binary_sensor:
+      - name: "Is Sunny"
+        unique_id: is_sunny_debounced
+        delay_on:
+          minutes: 5
+        delay_off:
+          minutes: 5
+        state: >
+          {% set lux = states('sensor.your_lux_sensor') | float(0) %}
+          {% if lux > 3500 %}
+            true
+          {% elif lux < 2500 %}
+            false
+          {% else %}
+            {{ this.state == 'on' }}
+          {% endif %}
+```
+
+In the integration options, open **Light Sensors & Cloud Suppression**, turn on **Enable cloud suppression** (the master switch), and set **Is Sunny binary sensor** to `binary_sensor.is_sunny_debounced`. Leave the **Lux sensor** entity unset — this binary sensor is doing the work. When it reads OFF, cloud suppression fires regardless of weather state; when ON or unavailable, the integration tracks the sun normally (falling back to weather logic if the sensor is unknown).
+
+**Behavior:** same Schmitt-trigger and hold-time characteristics as Variant B. Cloud suppression fires when the sensor has been OFF (lux < 2500) for 5 minutes and releases once it has been ON (lux > 3500) for 5 minutes.
+
+```
+... → Cloud Suppression(60: fires after 5 min below 2500lx, releases after 5 min above 3500lx) → Solar(40) → ...
+```
+
+> Prefer **Variant B** if you want to reuse a numeric debounced lux value elsewhere in HA (e.g., dashboard cards, other automations). Prefer **Variant C** if cloud suppression is the only goal — one sensor is sufficient.
+
 ---
 
 ### Choosing between the variants
 
-| | Variant A | Variant B |
-|---|---|---|
-| Brief cloud (< 5 min) | Cover stays at solar-tracked position | Cover stays at solar-tracked position |
-| Extended cloud (> 5 min) | Cover moves to configured partial position | Cover moves to default position |
-| Cloud suppression handler fires | No | Yes |
-| Decision trace during cloud | `solar` or `custom_position` | `cloud_suppression` |
+| | Variant A | Variant B | Variant C |
+|---|---|---|---|
+| Brief cloud (< 5 min) | Cover stays at solar-tracked position | Cover stays at solar-tracked position | Cover stays at solar-tracked position |
+| Extended cloud (> 5 min) | Cover moves to configured partial position | Cover moves to default position | Cover moves to default position |
+| Cloud suppression handler fires | No | Yes | Yes |
+| Template sensors needed | 1 binary | 1 binary + 1 numeric | 1 binary |
+| Decision trace during cloud | `solar` or `custom_position` | `cloud_suppression` | `cloud_suppression` |
 
-Use Variant A when you want the cover to hold at a specific partial position during overcast. Use Variant B when you want the standard cloud-suppression fallback but delayed.
+Use Variant A when you want the cover to hold at a specific partial position during overcast. Use Variant B when you want the standard cloud-suppression fallback delayed *and* you want a debounced numeric lux value reusable elsewhere in HA. Use Variant C when you only need the cloud-suppression hold time — one binary sensor wired to **Is Sunny binary sensor** is enough.
 
 ---
 
