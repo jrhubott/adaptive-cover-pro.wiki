@@ -36,6 +36,7 @@
 
 **🔌 Entities & Services**
 - [Entities](Entities)
+- [Proxy Cover Entity](Proxy-Cover-Entity)
 - [Position Verification](Position-Verification)
 - [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS)
 - [Runtime Configuration Services](Runtime-Configuration-Services)
