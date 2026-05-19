@@ -338,16 +338,14 @@ The order of inversion and threshold checking must never change.
 3. Register in coordinator
 
 ### New cover type
-1. Create a calculation class extending `AdaptiveGeneralCover` under `engine/covers/`
-2. Implement `calculate_position()` and `calculate_percentage()`
-3. Create a `CoverTypePolicy` subclass under `cover_types/`
-4. Declare `axes: ClassVar[tuple[CoverAxis, ...]]` (use `POSITION_AXIS`, `POSITION_AXIS_OPEN_BLOCKS_SUN`, `TILT_AXIS`, or compose a new `CoverAxis`)
-5. Implement `build_calc_engine`; override `position_for_intent` / `select_default_axis` only when defaults don't fit
-6. Register the policy in `cover_types/POLICY_REGISTRY`
-7. Add `CoverType` enum value
-8. Add tests under `tests/test_cover_types/` mirroring `test_axes.py`
 
-If you find yourself wanting to add `if cover_type == "<new_type>"` anywhere outside `cover_types/`, push the branch into the policy as a method or `ClassVar` instead.
+Full checklist lives in [CODING_GUIDELINES.md › When Adding a New Cover Type](https://github.com/jrhubott/adaptive-cover-pro/blob/main/CODING_GUIDELINES.md#when-adding-a-new-cover-type) — kept canonical there so the wiki and repo don't drift. Short version:
+
+1. (Optional) Add a calculation class under `engine/covers/` — reuse an existing one if the geometry matches (`VenetianPolicy` reuses `AdaptiveVerticalCover`).
+2. Create a `CoverTypePolicy` subclass under `cover_types/`. Declare `axes`, set the `supports_*` / `exposes_*` / `custom_position_*` `ClassVar` flags relevant to the new type, override `wiki_anchor()` and `display_label()`, implement `build_calc_engine`.
+3. Register in `cover_types/POLICY_REGISTRY` and add a row to `tests/test_cover_types/test_axes.py:ALL_COVER_TYPES`.
+
+The parametrised invariant tests in `tests/test_cover_types/test_invariants.py` and the regression scan in `test_axes.py` pick up the new type automatically. If you find yourself editing `coordinator.py`, `managers/*`, `sensor.py`, `switch.py`, `binary_sensor.py`, or any pipeline handler, stop — the file is missing a hook on `CoverTypePolicy` and that's where the change belongs.
 
 ### New state source
 1. Create provider in `state/` returning a frozen dataclass
