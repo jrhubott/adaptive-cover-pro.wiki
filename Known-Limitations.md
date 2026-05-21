@@ -4,7 +4,7 @@
 
 All temperature sensors in Climate mode must use the same unit. If your `Indoor Temperature Entity` reports Celsius, the `Outdoor Temperature Entity` and both comfort thresholds must also be Celsius. The integration does not convert between units, and mixing °F and °C produces incorrect results.
 
-To fix a mismatch, point all sensors at a source using the same unit, or use template sensors to convert.
+To fix a mismatch, point all sensors at a source using the same unit, or use template sensors to convert. See [Climate configuration](Configuration-Climate) for where to point the entities.
 
 ### Start with Basic Mode
 
@@ -19,6 +19,8 @@ Home Assistant cover entities control only one dimension at a time, position or 
 
 **Example:** "Adaptive Office Blind Vertical" and "Adaptive Office Blind Tilt" both target `cover.office_blind`. Each monitors the sun independently and sends its own commands to the same physical device.
 
+For the full venetian dual-axis sequencer, manual-override timing, and tilt back-rotation behaviour, see [Venetian Blinds](Venetian-Blinds).
+
 ### Weather Entity Reliability
 
 Weather entities may lag actual conditions by an hour or more and don't always distinguish cloud types accurately. Lux and irradiance sensors give better real-time signal for cloud suppression. If you rely on a weather entity, verify it updates at least every 5–15 minutes.
@@ -31,6 +33,8 @@ Sensors unavailable at startup (common with Zigbee2MQTT and Z-Wave, which often 
 - Missing temperature sensors: defaults to the comfortable range, uses basic glare calculations
 - Missing weather sensors: uses sun position only
 
+If a sensor stays unavailable and behavior looks wrong after startup, see [Troubleshooting Step 7](Troubleshooting#step-7-position-doesnt-match-the-calculation).
+
 ### Open/Close-Only Covers
 
 Covers that support only OPEN and CLOSE commands are handled with threshold-based control:
@@ -38,7 +42,7 @@ Covers that support only OPEN and CLOSE commands are handled with threshold-base
 - The integration calculates position as normal (0-100%)
 - If calculated position ≥ threshold → cover opens
 - If calculated position < threshold → cover closes
-- Default threshold is 50% (adjustable in Automation settings, 1-99%)
+- Default threshold is 50% (adjustable in [Automation configuration](Configuration-Automation), 1-99%)
 
 **Limitations:**
 - Granular position control is not possible
@@ -76,3 +80,5 @@ If you need automations to honour the active floor, call `adaptive_cover_pro.set
 **Position verification:** every minute the integration confirms covers reached their target position and retries up to 3 times if not.
 
 Start/end times define a daily operational window, not a precision timer. For time-critical events, use a Home Assistant automation with a time trigger instead.
+
+If a cover is unresponsive within the expected window, see [Troubleshooting Step 3](Troubleshooting#step-3-cover-isnt-moving-when-you-expect-it-to).

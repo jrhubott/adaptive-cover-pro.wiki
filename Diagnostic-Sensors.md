@@ -85,12 +85,26 @@ Standalone sensor whose state mirrors `decision_trace`'s state. Useful when you 
 
 #### sensor.{device}_last_skipped_action
 
-**State:** the reason the most recent commanded move was suppressed — e.g. `position delta 2% below threshold 5%`, `time delta 0.4min below threshold 1.0min`, `dry-run mode`, `automatic control disabled`. `No action skipped` when nothing has been suppressed yet.
+**State:** the machine-readable reason the most recent commanded move was suppressed. `No action skipped` when nothing has been suppressed yet.
+
+| State | Meaning |
+| ----- | ------- |
+| `delta_too_small` | Change less than the configured minimum delta. Check `position_delta` vs. `min_delta_required` attributes. |
+| `time_delta_too_small` | Not enough time since the last move. Check `elapsed_minutes` vs. `time_threshold_minutes` attributes. |
+| `manual_override` | Automatic control is paused because a manual move was detected. |
+| `auto_control_off` | The Automatic Control switch is off. |
+| `no_capable_service` | No usable HA service found for this cover entity. |
+| `service_call_failed` | HA service call was sent but threw an error. Check the HA logs. |
+| `integration_disabled` | The integration is disabled in HA. Re-enable it under Settings → Devices & Services. |
+| `dry_run` | Dry-run mode is active; commands are logged but not sent. Disable in the integration options. |
+| `cover_unavailable` | The underlying cover entity is not yet registered or is reporting `unavailable`. Common right after HA restart on platforms that load late (e.g. Homematic IP); the integration retries automatically once the entity comes online. |
 
 | Attribute | Meaning |
 | --------- | ------- |
 | `entity_id`, `current_position`, `calculated_position` | The candidate move that was skipped. |
 | `position_delta`, `elapsed_minutes` | How far below threshold the move was. |
+| `min_delta_required`, `time_threshold_minutes` | The thresholds the move had to clear. |
+| `trigger` | What initiated the attempt (`solar`, `startup`, `sunset`, etc.). |
 | `timestamp` | When the skip happened. |
 
 ### Geometry & sun
@@ -202,6 +216,8 @@ See [Position Verification](Position-Verification) for the reconcile loop's full
 
 ### Symptom → sensor lookup
 
+For step-by-step diagnosis, start at [Troubleshooting](Troubleshooting). The table below is the quick index when you already know what symptom you're chasing.
+
 | Symptom | First sensor to check |
 | ------- | --------------------- |
 | Cover moved unexpectedly | `decision_trace.state` then `decision_trace.trace` |
@@ -217,7 +233,9 @@ See [Position Verification](Position-Verification) for the reconcile loop's full
 
 ### Download Diagnostics (JSON snapshot)
 
-When you need to attach a snapshot to a GitHub issue, go to **Settings → Devices & Services → Adaptive Cover Pro → ⋮ → Download Diagnostics**. The JSON contains:
+Download path: **Settings → Devices & Services → Adaptive Cover Pro → ⋮ → Download Diagnostics**. For the Dry Run / Debug Mode workflow around reproducing issues without moving covers, see [Debug & Diagnostics](Configuration-Debug-Diagnostics).
+
+The JSON contains:
 
 - `meta` — integration version, cover type, coordinator health
 - `solar` — sun azimuth/elevation, gamma
@@ -231,8 +249,6 @@ When you need to attach a snapshot to a GitHub issue, go to **Settings → Devic
 - `manual_override_state` — per-entity manual override state
 - `configuration` — every option value the entry currently uses
 - `debug_info` — event timeline, manual override history, cover-command states
-
-For the *workflow* around using Dry Run mode, Debug Mode log categories, and reproducing issues without moving covers, see [Debug & Diagnostics](Configuration-Debug-Diagnostics).
 
 **Privacy:** the snapshot contains entity IDs and position history but no credentials or location data, so it's safe to attach to public GitHub issues.
 

@@ -88,6 +88,13 @@ Increase this value if you see the cover incorrectly enter **manual override** s
 
 > **If you're unsure what value to use**, start with 120 s for typical slow shades and adjust up or down based on observed behavior.
 
+**How to measure traverse time:**
+
+1. Enable **Dry Run** (above) so no automatic commands fire.
+2. Note the current time and manually close the cover fully.
+3. Note when it stops and calculate the elapsed seconds.
+4. Set **Transit Timeout** to that value plus a 20–30 s buffer, then disable Dry Run.
+
 ---
 
 ### Quick Reference
