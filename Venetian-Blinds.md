@@ -97,12 +97,13 @@ two commands do not fight.
 #### The detection problem
 
 Manual override on a venetian is hard because two events look identical from
-the outside: "you reached over and twisted the slats" and "the actuator
-back-rotated the slats as a side-effect of finishing a position command."
-Both arrive as a sudden tilt-axis delta with no command in flight. The
-integration uses layered timeouts to bias toward suppressing motor
-side-effects in the moments after a command, then progressively reverts to
-override detection as time passes.
+the outside: a non-ADP tilt change (Home Assistant UI, a physical or virtual
+remote, voice assistant, another automation) and the actuator back-rotating
+the slats as a side-effect of finishing a position command. Both arrive as a
+sudden tilt-axis delta with no ADP-issued command in flight. The integration
+uses layered timeouts to bias toward suppressing motor side-effects in the
+moments after a position command, then progressively reverts to override
+detection as time passes.
 
 #### Three layered timeouts on the tilt axis
 
@@ -143,11 +144,17 @@ wall-clock time have elapsed since the settle loop began.
 #### What you'll see
 
 When the layered timeouts catch a motor side-effect, the Decision Trace
-shows `manual_override_rejected_tilt_suppression`. When a user genuinely
-twists the slats after all three windows close, the trace shows
-`manual_override_set` and the manual-override switch flips. The right
-escape hatch is the **Reset Manual Override** button on the integration's
-device page.
+shows `manual_override_rejected_tilt_suppression`. When a non-ADP tilt
+change arrives **after** all three windows close (you adjusted the tilt
+from Home Assistant, a remote, or another automation), the trace shows
+`manual_override_set` and the manual-override switch flips.
+
+A non-ADP tilt change that lands **during** one of the windows is treated
+as a motor side-effect and won't trip override: the integration can't
+tell the two apart while a command is still settling. If you adjust the
+tilt from outside ADP within ~45 s of an ADP-driven position command, the
+integration will keep tracking. The **Reset Manual Override** button on
+the integration's device page is the escape hatch.
 
 #### Tuning
 
