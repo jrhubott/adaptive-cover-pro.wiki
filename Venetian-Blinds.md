@@ -92,21 +92,69 @@ side-effect of vertical motion. Sequencing the commands lets the motor finish
 its full vertical-then-back-rotate cycle before our tilt command lands, so the
 two commands do not fight.
 
-### Manual override on dual-axis
+### Timeouts and Manual-Override Detection
 
-Manual override is evaluated **per-axis** for venetian:
+#### The detection problem
 
-- **Both axes are suppressed** for **90 seconds** after each
-  `set_cover_position` command. The motor's back-rotate causes position drift as
-  well as tilt drift while it runs — both are intentionally ignored inside that
-  window so neither axis triggers a false manual override. After the window
-  elapses, drift on either axis trips manual override as usual (e.g. you grab
-  the wand and rotate the slats, or physically move the cover to a different
-  position).
+Manual override on a venetian is hard because two events look identical from
+the outside: "you reached over and twisted the slats" and "the actuator
+back-rotated the slats as a side-effect of finishing a position command."
+Both arrive as a sudden tilt-axis delta with no command in flight. The
+integration uses layered timeouts to bias toward suppressing motor
+side-effects in the moments after a command, then progressively reverts to
+override detection as time passes.
 
-This means moving the cover up/down is not misread as a manual override while
-the motor is settling, but actually touching the slats or pulling the cover
-after the window closes is still respected.
+#### Three layered timeouts on the tilt axis
+
+After a `set_cover_position` command lands, the tilt axis is gated by three
+windows that run concurrently. Any one that's still open suppresses the
+manual-override path.
+
+- **Command grace (5 s)**, `COMMAND_GRACE_PERIOD_SECONDS`. Tilt deltas in
+  the first 5 seconds after `set_cover_position` are always suppressed.
+  Catches the immediate hardware-acknowledged back-rotate that fires
+  before `cover.state` even leaves `opening`/`closing`.
+- **Post-settle delta cap (5 s window, delta ≤ 30 %)**,
+  `VENETIAN_POST_SETTLE_CAP_GRACE_SECONDS`. Once `cover.state` reports
+  settled, drift on the tilt axis up to 30 % is suppressed for the next
+  5 seconds. Catches the normal back-rotate burst small actuators publish
+  right after stop.
+- **Post-settle publish lag (45 s, any delta)**,
+  `VENETIAN_BACKROTATE_PUBLISH_LAG_SECONDS`. The clock starts the moment
+  the sequencer **observes** the `moving → settled` transition inside its
+  internal settle loop, not the moment the command was sent. Catches
+  slow-bus republish on integrations like KNX and Somfy IO via Tahoma
+  where the back-rotate tilt value lands tens of seconds after the cover
+  physically settles.
+
+#### Startup grace in the settle detector
+
+`VENETIAN_POSITION_SETTLE_STARTUP_GRACE_SECONDS = 6.0`. Some actuators
+(notably Somfy IO via Tahoma) take 3-5 seconds to begin physical travel
+after the service call. During that pre-motion window `cover.state` still
+reads `open`/`closed` and `current_position` is unchanged. Without this
+grace, the settle detector would mistake the pre-motion same-position
+samples for a stall, declare settle, and start the 45 s publish-lag clock
+20-30 seconds before the cover actually stops moving. The 6 s startup
+grace blocks stall declaration until either (a) the cover has been
+observed in `opening` or `closing` at least once, or (b) 6 seconds of
+wall-clock time have elapsed since the settle loop began.
+
+#### What you'll see
+
+When the layered timeouts catch a motor side-effect, the Decision Trace
+shows `manual_override_rejected_tilt_suppression`. When a user genuinely
+twists the slats after all three windows close, the trace shows
+`manual_override_set` and the manual-override switch flips. The right
+escape hatch is the **Reset Manual Override** button on the integration's
+device page.
+
+#### Tuning
+
+These constants are not exposed in the UI. If your hardware needs different
+values (very slow KNX line, custom Z2M reporting interval), open an issue
+with a diagnostics download. Per-instance overrides are on the roadmap if
+empirically warranted.
 
 ### Decision Trace and diagnostics
 
