@@ -101,6 +101,16 @@ If the cover moved but not to the expected position, check the `sun_position` an
 
 **Debug toggles without the UI.** Most debug-relevant options (enable/disable integration, motion/climate/cloud toggles, delta thresholds, custom position slots) can be flipped from an automation using the [Runtime Configuration Services](Runtime-Configuration-Services) instead of the options flow; useful when reproducing an issue on a live install.
 
+### Step 8: Manual Override Triggered Unexpectedly
+
+If the decision trace shows `manual_override` and you didn't actually touch the cover, the integration is reading a state change that didn't come from its own commands. Common causes:
+
+- **Slow covers or covers that report only a final position.** The transit window expires mid-move and the next intermediate update looks like a manual change. See "Slow Covers and Covers That Don't Report Movement" below for the full fix.
+- **Venetian dual-axis blinds** (Somfy IO via Tahoma, KNX, Shelly 2PM). After a position command the motor back-rotates the slats, which publishes a tilt value the integration has to classify as either a side-effect or a genuine user change. The [Timeouts and Manual-Override Detection](Venetian-Blinds#timeouts-and-manual-override-detection) section on the Venetian Blinds page covers the three layered timeouts, what each one protects against, and the tradeoff during the 45 s publish-lag window.
+- **Anything else.** Enable **Debug Mode → Manual Override category** (see the "Debug Mode (No YAML Required)" section below) and reproduce. The `manual_override_history` block in the diagnostics download shows every decision with position values, threshold, and reason.
+
+In every case, the **Reset Manual Override** button on the integration's device page forces ADP to disengage immediately and resume automatic control.
+
 ### Slow Covers and Covers That Don't Report Movement
 
 Some covers take longer than the default 45-second transit window to complete a full traverse: large motorized blinds, heavy outdoor awnings, or covers on older radio-protocol motors are common examples. Others complete their transit silently, reporting only their final position when they arrive (no intermediate updates). Both can trigger a false manual override if the integration's transit-protection window closes before the cover finishes moving.
