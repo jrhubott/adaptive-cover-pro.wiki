@@ -4,6 +4,8 @@
 
 When a cover is at an unexpected position, use the diagnostic sensors to trace exactly why.
 
+> For a per-sensor / per-attribute reference of everything mentioned below, see [Diagnostic Sensors](Diagnostic-Sensors).
+
 ### Step 1: Check the Decision Trace
 
 The `sensor.{device_name}_decision_trace` sensor is the starting point. Its **state** tells you which pipeline handler won control:

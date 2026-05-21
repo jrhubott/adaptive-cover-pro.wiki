@@ -44,6 +44,7 @@
 **🛠️ Operations**
 - [Known Limitations](Known-Limitations)
 - [Troubleshooting](Troubleshooting)
+- [Diagnostic Sensors](Diagnostic-Sensors)
 - [Tips and Tricks](Tips-and-Tricks)
 
 **🔧 Advanced Use Cases**
