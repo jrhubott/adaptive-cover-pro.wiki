@@ -10,9 +10,33 @@
 | My Position Value | None | 1–99 | Somfy My preset position (%). Used by the sunset toggle and by any Custom Position slot with "Use My Preset" enabled. See [My Position Support](My-Position-Support-Somfy-RTS). |
 | Offset Sunset Time | 0 | -120–120 | Additional minutes before (negative) or after (positive) sunset |
 | Offset Sunrise Time | 0 | -120–120 | Additional minutes before (negative) or after (positive) sunrise |
+| Sunset Time Entity | _none_ | sensor / input_datetime | Optional entity whose state is a datetime. When set, replaces the astral-computed sunset as the window boundary. See [Elevation-defined sunset/sunrise](#elevation-defined-sunsetsunrise-custom-entity-source) below. |
+| Sunrise Time Entity | _none_ | sensor / input_datetime | Optional entity whose state is a datetime. When set, replaces the astral-computed sunrise as the morning window-close boundary. See [Elevation-defined sunset/sunrise](#elevation-defined-sunsetsunrise-custom-entity-source) below. |
 | Inverse State | False | | Inverts position logic: 0% = fully open, 100% = fully closed. Use for covers that report position backwards. Cannot be combined with Position Calibration. |
 | Open/Close Threshold | 50 | 1–99 | For covers that only support open/close (no position control): positions below this value send a "close" command; at or above send "open". |
 | Enable Position Calibration | False | | Enables the Position Calibration step for non-linear or range-limited covers. See [Position Calibration](#position-calibration-range-adjustment) below. |
+
+### Elevation-defined sunset/sunrise (custom entity source)
+
+By default, the sunset/sunrise window is driven by astronomical sunset/sunrise from Home Assistant's sun integration, plus the optional fixed `Offset Sunset Time` / `Offset Sunrise Time` minute offsets. Those offsets are season-invariant: a +30-minute offset is 30 minutes after astronomical sunset whether it's June or December.
+
+If you want the window to track an **elevation-defined** sunset/sunrise (for example, "sunset at -4° elevation" — true dusk after civil twilight) so it adapts naturally across seasons, point the **Sunset Time Entity** and/or **Sunrise Time Entity** fields at a sensor or `input_datetime` whose state is an ISO-8601 datetime.
+
+The [Sun2 integration](https://github.com/pnbruckner/ha-sun2) is the typical source — it exposes per-elevation sunset/sunrise datetime sensors out of the box.
+
+**How it interacts with the existing options:**
+
+- When the entity is set and its state parses as a datetime, that value **replaces** the astral sunset/sunrise inside the position calculation.
+- `Offset Sunset Time` / `Offset Sunrise Time` are **additive on top** of the entity-provided value. Use them to fine-tune (e.g., entity says 21:14, offset +15 → window boundary at 21:29).
+- If the entity is unavailable, unknown, or its state can't be parsed as a datetime, the integration silently falls back to astral — so removing the entity from your system or having it temporarily unavailable doesn't break automation.
+- Either field can be set independently — you can override sunset only, sunrise only, or both.
+
+**Example — Sun2 civil dusk:**
+
+1. In the Sun2 integration, add a sun sensor at elevation `-4°` (civil dusk) and `-4°` again on the rising side (or `0°` for actual sunrise — whatever fits your room).
+2. Sun2 creates `sensor.sun_next_setting_at_minus_4` and `sensor.sun_next_rising_at_minus_4` (names vary by Sun2 config).
+3. In ACP's Position step, set **Sunset Time Entity** to that sensor; same for the sunrise side.
+4. Leave `Offset Sunset Time` at 0 (or add a small fixed offset on top).
 
 ### Position Limits
 
