@@ -2,7 +2,12 @@
 
 Adaptive Cover Pro supports three cover types: `Vertical`, `Horizontal`, and `Venetian (Tilted)`. Each type has its own configuration parameters. To set up a sensor, find the azimuth of your window using [Open Street Map Compass](https://osmcompass.com/).
 
-During setup, the integration automatically suggests a device name based on the first cover entity you select, prefixed with "Adaptive" (e.g., "Living Room Blind" becomes "Adaptive Living Room Blind"). You can modify this name if needed.
+If you leave the name blank in the first step, ACP fills it in after you pick a cover entity:
+
+- If the selected cover belongs to a named HA device, the integration takes the device's name verbatim — e.g. a Zigbee device called "Patio Stairs Shade" produces the title "Patio Stairs Shade". No type prefix is added in this case.
+- Otherwise it falls back to "Adaptive {entity name}" with the cover-type prefix attached at the start — e.g. "Vertical Adaptive Living Room Blind".
+
+You can override either default at any point during the create flow.
 
 Entity selection and device association live on a single combined **Covers & Device** step (v2.17.5). If the selected entities are linked to a physical device, the device picker appears on the same form; the previous two-step flow has been retired.
 

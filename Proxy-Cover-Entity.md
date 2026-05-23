@@ -6,15 +6,17 @@ When the **Expose Proxy Cover Entity** toggle is on, ACP creates one additional 
 
 ### Enabling the proxy
 
-1. Open the integration options, go to the **Covers & Device** step.
-2. Turn on **Expose Proxy Cover Entity**. (Off by default.)
-3. ACP creates one proxy cover per source cover on the next reload.
+Turn on **Expose Proxy Cover Entity** in the **Covers & Device** step of the create flow, or any time afterwards in integration **Options**. It's off by default — without it, dashboards talk to the source cover directly and bypass ACP's floors.
+
+ACP creates one proxy cover per source cover on the next reload.
 
 ### What gets created
 
+For new instances created against a cover that has an attached HA device, the entry **Title** defaults to the device name verbatim (e.g. a Zigbee device "Patio Stairs Shade" produces a title of `Patio Stairs Shade`), so the resulting proxy entity is `cover.patio_stairs_shade_managed` with friendly name `Patio Stairs Shade Managed`. For instances created without an attached device, the title gets the cover-type prefix and the word "Adaptive" (e.g. `Vertical Adaptive Living Room Blind`) — the examples in the table below cover both cases.
+
 | Property | Value |
 | --- | --- |
-| Entity ID | `cover.{device_name}_managed` (single source) or `cover.{device_name}_managed_{source}` (multi-source instances) |
+| Entity ID | `cover.{title_slug}_managed` (single source) or `cover.{title_slug}_managed_{source}` (multi-source instances) |
 | Friendly name | `{Title} Managed` or `{Title} Managed ({source label})` |
 | State | Mirrors the source cover (`open`, `opening`, `closing`, `closed`, etc.) |
 | Attributes | Pass-through from the source (`current_position`, `current_tilt_position`, supported features) |
