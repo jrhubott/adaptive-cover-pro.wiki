@@ -156,8 +156,19 @@ show_compass_legend: true                # optional; hide the color key below th
 show_moon: false                         # optional; overlay moon position and phase on the sky compass
 north_offset: 0                          # optional; rotate compass clockwise (degrees). 90 = East at top
 hide_inactive_handlers: false            # optional; show only the winning decision-strip handler
+show_decision_summary: true              # optional; render a plain-English "why this position?" line above the decision strip
 show_version: false                      # optional; show the card version at the bottom
 ```
+
+### Plain-English decision summary
+
+When `show_decision_summary` is on (the default), the decision strip prefixes its row grid with a one-line sentence that walks the matched handlers in priority order so the winner reads last. For example:
+
+> Solar Tracking 100% → Custom Position #1 60% floor → Manual Override 60%
+
+Each segment names the handler, the position it would have produced, and — for custom-position slots that are floor-constrained right now — a trailing `floor`. When a slot's bound binary sensor has a friendly name (and the integration is v2.22.1 or later), the slot label uses that name instead of `#N`, so a slot bound to `binary_sensor.table_extension` reads as **Custom Position · Table extension** rather than **Custom Position #1**.
+
+If no handler matched (rare — usually means the integration is still warming up), the line falls back to the trace's raw `reason` text. Set `show_decision_summary: false` to hide the line entirely if you find it noisy on small dashboards.
 
 ### Finding your `entry_id`
 
