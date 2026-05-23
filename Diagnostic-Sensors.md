@@ -34,6 +34,8 @@ If you're not sure where to look, start with `decision_trace`.
 | `sun_azimuth`, `sun_elevation`, `gamma` | Current solar geometry — see also `sun_position`. |
 | `in_field_of_view`, `elevation_valid`, `in_blind_spot`, `sunset_window_active` | Sun-validity flags the solar/default handlers consult. |
 | `weather_active_conditions`, `weather_in_clear_delay` | Only present when the weather handler is winning. |
+| `custom_position_active_slot` | Only present when a Custom Position handler wins. 1-based slot number (1–4) identifying which custom position slot is in control. Lets automations and the companion card branch on the active slot without parsing the reason string. |
+| `custom_position_minimum_mode` | Only present when the winning slot uses minimum mode. `true` when the configured floor is raising the cover above the raw autonomous calculation (floor is actively constraining); `false` when the raw calc already meets or exceeds the floor (floor is a no-op). Absent in exact mode or on the `use_my` path. |
 
 Example `trace` shape:
 
