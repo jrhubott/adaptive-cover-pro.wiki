@@ -8,11 +8,12 @@ It reads the integration's existing entities via websocket and calls the integra
 
 ## Cards in this bundle
 
-The same JS file registers **two** custom elements in the Lovelace picker:
+The same JS file registers **three** custom elements in the Lovelace picker:
 
 | Card | Type | Use when |
 |------|------|----------|
-| **Adaptive Cover Pro** | `custom:adaptive-cover-pro-card` | You want the full dashboard tile for a single ACP instance: all sections below. |
+| **Adaptive Cover Pro** | `custom:adaptive-cover-pro-card` | You want the full dashboard panel for a single ACP instance: all sections below. |
+| **Adaptive Cover Pro — Tile** | `custom:adaptive-cover-pro-tile-card` | You want a compact chip-style row for dense dashboards with many ACP instances: icon + name + position + ↑■↓ + one contextual badge. See the [Tile card](#tile-card) section below. |
 | **Adaptive Cover Pro — Sky Compass** | `custom:adaptive-cover-pro-sky-compass-card` | You want only the polar sun/FOV compass, optionally overlaying multiple ACP instances on one plot. See the dedicated [Sky Compass Card](Sky-Compass-Card) page. |
 
 The rest of this page documents the full card.
@@ -169,6 +170,79 @@ When `show_decision_summary` is on (the default), the decision strip prefixes it
 Each segment names the handler, the position it would have produced, and — for custom-position slots that are floor-constrained right now — a trailing `floor`. When a slot's bound binary sensor has a friendly name (and the integration is v2.22.1 or later), the slot label uses that name instead of `#N`, so a slot bound to `binary_sensor.table_extension` reads as **Custom Position · Table extension** rather than **Custom Position #1**.
 
 If no handler matched (rare — usually means the integration is still warming up), the line falls back to the trace's raw `reason` text. Set `show_decision_summary: false` to hide the line entirely if you find it noisy on small dashboards.
+
+### Tile card
+
+The tile card (`custom:adaptive-cover-pro-tile-card`) is a single-row chip optimised for dense dashboards where you might have eight or more ACP instances side-by-side. It strips the full panel down to the bits you read at a glance:
+
+```yaml
+type: custom:adaptive-cover-pro-tile-card
+entry_id: YOUR_CONFIG_ENTRY_ID         # required; pick from the visual editor dropdown
+name: Living room                      # optional; override the discovered title
+cover: cover.living_room               # optional; explicit cover entity when the entry manages several
+show_position: true                    # optional; defaults to true
+show_decision_summary: true            # optional; reserved (more-info dialog uses it)
+tap_action: dialog                     # optional; 'dialog' (default) opens the more-info dialog, 'none' is inert
+```
+
+**What the badge means.** Each tile carries exactly one contextual badge, derived from the integration's pipeline winner:
+
+| Badge | When it shows |
+|---|---|
+| `Auto` (green) | Default operation, no override is constraining the cover. |
+| `Manual · HH:MM` (orange) | Manual override is active. HH:MM is the local-time clock at which the override expires. |
+| `Force` (red) | A force-override sensor is asserting position. |
+| `Sun protection` (red) | The weather safety handler is keeping the cover closed against wind / rain / heat. |
+| `Glare` (red) | A glare-zone is currently being shielded. |
+| `Climate` (teal) | The climate handler is in control (e.g. winter open-when-cold-and-sunny). |
+| `Cloudy` (blue) | Cloud-suppression is active, defaulting the cover during low-irradiance periods. |
+| `Custom · Table extension · 60% floor` (purple) | A custom-position slot is constraining the cover. The friendly name comes from the slot's bound binary sensor (integration v2.22.1+); falls back to `Custom #N · 60%`. `floor` appears only when the configured floor is actively raising the position above the autonomous calculation right now. |
+| `Sun tracking` (green) | Solar tracking is the active handler. |
+| `Motion` (yellow) | Motion-timeout is holding position. |
+
+**Inline Resume.** When manual override is active, *or* the winner is a custom-position slot, a compact **Resume** pill appears next to the badge. Tapping it presses the integration's `Reset Manual Override` button — same effect as Resume Auto in the more-info dialog.
+
+**Tap to open more info.** Tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the Resume pill) opens the more-info dialog with the full diagnostic surface. Set `tap_action: none` to disable.
+
+### More-info dialog
+
+Tapping a tile (or anywhere on the panel card's chrome) opens an ACP-specific dialog rendered by the card itself — HA's built-in more-info dialog is entity-bound and can't carry the ACP context the diagnostic surface needs. The dialog stacks:
+
+- **Header** — cover icon, instance title, and **all** currently matched handlers as badges (priority-ordered so the winner reads on the right). A ✕ button closes; clicking the backdrop outside the dialog body does the same.
+- **Plain-English decision summary** — the same `Solar Tracking 100% → Custom Position #1 60% floor → Manual Override 60%` sentence the decision strip uses inline.
+- **Target position** — the integration's computed target, with a divergence indicator when the physical position lags (the existing position-mismatch indicator).
+- **Cover bars** — one row per managed cover with the live-vs-target track and click-to-set, identical to the panel card's `covers` section.
+- **Today's forecast** *(when the integration exposes the `position_forecast` sensor)* — an SVG strip plotting the projected solar position for the next 12 hours with vertical markers for sunrise, sunset, and FOV entry/exit events. See [Forecast strip](#forecast-strip) below.
+- **Resume Auto** — visible whenever the integration's `Reset Manual Override` button is discovered. One tap clears any active override and returns the cover to its autonomous decision.
+- **Advanced** *(collapsible)* — expands to the full decision strip, overrides panel, and climate panel from the panel card, plus per-slot custom-position controls when the integration provides them. See [Custom-position slot controls](#custom-position-slot-controls) below.
+
+### Custom-position slot controls
+
+When the integration is v2.22.1 or newer, the dialog's **Advanced** section gains a per-slot row for each configured custom-position slot, driven by the new `custom_position_slots` snapshot attribute on the decision-trace sensor. Each row shows:
+
+- The slot label — bound-sensor friendly name when set, falling back to `#N`.
+- The configured slot position.
+- A purple `floor` chip when the slot's `min_mode` is currently constraining the cover above the autonomous calculation.
+- An `On` / `Off` toggle. Tapping it calls `adaptive_cover_pro.set_custom_position` with `{slot: N, enabled: <new>}`, which writes a new `custom_position_enabled_<N>` config option and triggers a coordinator reload so the next pipeline tick reflects the change. Disabling a slot leaves its `sensor`, `position`, `priority`, and `min_mode` configuration intact — re-enabling it returns the slot to its prior behaviour without re-entry.
+
+Slot *editing* (position, min-mode, sensor binding) still lives in the integration's options flow — the dialog is a read + enable surface, not a configuration editor.
+
+### Forecast strip
+
+The forecast strip plots today's expected position over the next 12 hours in 15-minute increments, using the integration's `sensor.<entry>_position_forecast` diagnostic sensor. It answers *"where will this cover sit through the rest of the day if nothing changes"* — useful at a glance when you're deciding whether to schedule something around expected sun coverage.
+
+Vertical markers call out boundary events on the timeline:
+
+| Marker | Meaning |
+|---|---|
+| Gold | **Sunrise** — astronomical sunrise time today. |
+| Orange | **Sunset** — astronomical sunset time today. |
+| Green | **Sun enters FOV** — the time the sun first becomes "directly visible" through this window's configured field of view. |
+| Grey | **Sun exits FOV** — the matching exit time, when direct-sun tracking stops applying. |
+
+The forecast only projects **solar tracking** forward — manual overrides, motion, weather safety, and custom positions depend on inherently real-time inputs (someone touches the cover, a sensor flips) and would mislead a forecast if naively held at their current state. Read the strip as "what the integration would do today if nobody touches anything and no safety conditions fire" — that's the realistic upper bound.
+
+The strip is hidden when the integration is older than the forecast-sensor release, when the entry has no forecast data yet (first refresh after restart), or on geometries the integration can't forecast cleanly (polar regions during midnight sun / polar night fall back to sentinel times).
 
 ### Finding your `entry_id`
 
