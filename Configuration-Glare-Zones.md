@@ -100,8 +100,35 @@ Up to 4 zones per instance:
 | Zone X 1–4 | 0 m | −5.0 to 5.0 m | Horizontal offset from window centre. Positive = right when facing window from inside. |
 | Zone Y 1–4 | 1.0 m | 0.0–10.0 m | Distance into the room from the window glass. Must be positive. |
 | Zone Radius 1–4 | 0.3 m | 0.1–2.0 m | Radius of the circular protection area on the floor. Set to approximately half the width of the item you are protecting. |
+| Zone Z 1–4 | 0 m | 0.0–3.0 m | Optional height of the protected target above the floor. `0` (default) protects a floor disk and reproduces the pre-v2.23 behaviour exactly. Set to the height of the surface or person you actually want shaded — desk surface ≈ 0.75 m, seated eyes ≈ 1.1 m, wall-mounted TV ≈ 1.5 m. See the [Z height section](#z-height-protecting-targets-above-the-floor) below for the geometry. |
 
-> **Stable units (≤ v2.18.1):** all values above are in **centimetres**: defaults are Window Width 100 cm, Zone Y 100 cm, Zone Radius 30 cm, and ranges are −500 to 500 cm for X, 0–1000 cm for Y, 10–200 cm for radius.
+> **Stable units (≤ v2.18.1):** all values above are in **centimetres**: defaults are Window Width 100 cm, Zone Y 100 cm, Zone Radius 30 cm, and ranges are −500 to 500 cm for X, 0–1000 cm for Y, 10–200 cm for radius. (Z was added in v2.23 and is metres-only — there is no cm legacy.)
+
+---
+
+## Z height — protecting targets above the floor
+
+By default a glare zone models a floor disk: the handler decides whether direct sun reaches a circle of radius *r* centred at `(X, Y)`. That works well for "no sun past my desk-front" but not for "no sun in my eyes": eyes sit ~1.1 m above the floor, so floor-only protection over- or under-closes the blind depending on sun elevation.
+
+The optional **Zone Z** field lifts the protected target off the floor. With `Z > 0` the effective distance the blind must protect is
+
+```
+nearest_y + Z / tan(sun_elevation)
+```
+
+This is the same trigonometric construction as the `Sill Height` offset on the [Vertical](Configuration-Vertical) page, signed in the opposite direction. The `Z / tan(elevation)` term is **largest when the sun is low** (the shallow angle stretches the offset across the floor) and **smallest when the sun is high** (a steep angle contributes almost nothing). At the elevation cap (≈ 2.9°) the term is clamped to keep the math finite.
+
+**Practical examples** (range 0.0–3.0 m, step 5 cm):
+
+| Target | Z |
+| ----- | --- |
+| Floor / pet bed / low planter | `0.00` m |
+| Desk or coffee-table surface | `0.75` m |
+| Seated eye height (couch, desk chair) | `1.10` m |
+| Standing eye height | `1.65` m |
+| Wall-mounted TV or artwork centre | `1.50–2.00` m |
+
+When at least one contributing zone uses Z > 0, the cover's `pipeline_trace.glare_zone.reason` string gains a `(Z-adjusted)` parenthetical so you can confirm the corrected geometry fired.
 
 ---
 
