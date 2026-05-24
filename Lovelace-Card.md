@@ -175,6 +175,10 @@ If no handler matched (rare — usually means the integration is still warming u
 
 The tile card (`custom:adaptive-cover-pro-tile-card`) is a single-row chip optimised for dense dashboards where you might have eight or more ACP instances side-by-side. It strips the full panel down to the bits you read at a glance.
 
+![Tile card — five configurations stacked](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/tile-card-variants.png)
+
+*Five tiles on the same dashboard, all `custom:adaptive-cover-pro-tile-card`. Each shows a different combination of `show_position`, `show_controls`, `show_badge`, and `show_resume`, plus the live winner-driven badge (Auto, Manual override countdown, etc.) and motion overlay on the cover icon.*
+
 **Visual editor.** Drop the card onto a dashboard and the visual editor opens automatically — you don't have to touch YAML. The form is built on Home Assistant's standard `ha-form`, so the entry picker, icon picker, cover picker, and tap / hold / double-tap action editors are the same controls you see on built-in cards.
 
 ```yaml
@@ -233,6 +237,10 @@ For backwards compatibility, the legacy short-form values `tap_action: dialog` a
 **Tap to open more info.** With `tap_action` unset, tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the Resume pill) opens the ACP more-info dialog with the full diagnostic surface. Configure `tap_action` to route to anything else: `{action: more-info}` opens HA's native more-info on the resolved cover, `{action: navigate, navigation_path: /lovelace/blinds}` jumps to another view, and `{action: none}` makes the tile inert. `hold_action` and `double_tap_action` work the same way and run independently of `tap_action`.
 
 ### More-info dialog
+
+![More-info dialog](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/more-info-dialog.png)
+
+*The dialog opened on a tile that's currently under manual override. Header shows the **Manual** badge, the target row reads the override's held position, the forecast strip plots today's projected curve, the controls block toggles Automatic / Motion and the Resume Auto pill, and Advanced is expanded to show the sky compass, pipeline trace, and overrides.*
 
 Tapping a tile (or anywhere on the panel card's chrome) opens an ACP-specific dialog rendered by the card itself — HA's built-in more-info dialog is entity-bound and can't carry the ACP context the diagnostic surface needs. The dialog stacks:
 
