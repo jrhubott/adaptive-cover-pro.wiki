@@ -173,17 +173,45 @@ If no handler matched (rare — usually means the integration is still warming u
 
 ### Tile card
 
-The tile card (`custom:adaptive-cover-pro-tile-card`) is a single-row chip optimised for dense dashboards where you might have eight or more ACP instances side-by-side. It strips the full panel down to the bits you read at a glance:
+The tile card (`custom:adaptive-cover-pro-tile-card`) is a single-row chip optimised for dense dashboards where you might have eight or more ACP instances side-by-side. It strips the full panel down to the bits you read at a glance.
+
+**Visual editor.** Drop the card onto a dashboard and the visual editor opens automatically — you don't have to touch YAML. The form is built on Home Assistant's standard `ha-form`, so the entry picker, icon picker, cover picker, and tap / hold / double-tap action editors are the same controls you see on built-in cards.
 
 ```yaml
 type: custom:adaptive-cover-pro-tile-card
-entry_id: YOUR_CONFIG_ENTRY_ID         # required; pick from the visual editor dropdown
-name: Living room                      # optional; override the discovered title
-cover: cover.living_room               # optional; explicit cover entity when the entry manages several
-show_position: true                    # optional; defaults to true
-show_decision_summary: true            # optional; reserved (more-info dialog uses it)
-tap_action: dialog                     # optional; 'dialog' (default) opens the more-info dialog, 'none' is inert
+entry_id: YOUR_CONFIG_ENTRY_ID           # required; pick from the visual editor dropdown
+name: Living room                        # optional; override the discovered title
+icon: mdi:blinds-horizontal              # optional; override the auto-resolved cover icon
+cover: cover.living_room                 # optional; explicit cover entity when the entry manages several
+show_position: true                      # optional; defaults to true
+show_decision_summary: false             # optional; render the plain-English summary under the title
+show_controls: true                      # optional; defaults to true. Hide the ↑■▼ row when false
+show_badge: true                         # optional; defaults to true. Hide the contextual badge when false
+show_resume: auto                        # optional; 'auto' (default), 'always', or 'never'
+tap_action:                              # optional; full HA ActionConfig — default opens the ACP more-info dialog
+  action: more-info
+hold_action:                             # optional
+  action: call-service
+  service: cover.open_cover
+  service_data:
+    entity_id: cover.living_room
+double_tap_action:                       # optional
+  action: toggle
 ```
+
+**Action fields.** `tap_action`, `hold_action`, and `double_tap_action` accept the standard Home Assistant `ActionConfig` shape: `more-info`, `navigate`, `url`, `call-service`, `toggle`, or `none`. The visual editor exposes each one through the same `ui_action` selector you see elsewhere in HA. When `tap_action` is unset, tapping the tile opens the ACP-specific more-info dialog (the historical default).
+
+For backwards compatibility, the legacy short-form values `tap_action: dialog` and `tap_action: none` are still accepted — `setConfig` normalizes them to the new object form (`dialog` becomes the default, `none` becomes `{action: 'none'}`).
+
+**Resume button modes.** `show_resume` controls the inline **Resume** pill:
+
+| Value | Behavior |
+|---|---|
+| `auto` *(default)* | Show whenever manual override is active *or* the winning handler is a custom-position slot. |
+| `always` | Show whenever the integration exposes a `Reset Manual Override` button — useful for dashboards where you want one-tap reset always reachable. |
+| `never` | Hide unconditionally, even during manual override. |
+
+**Compact mode (hide chrome).** Combine `show_controls: false`, `show_badge: false`, and `show_position: false` to reduce the tile to just an icon + name + optional summary — handy when you're stacking many instances in a narrow column and only need the headline.
 
 **What the badge means.** Each tile carries exactly one contextual badge, derived from the integration's pipeline winner:
 
@@ -202,7 +230,7 @@ tap_action: dialog                     # optional; 'dialog' (default) opens the 
 
 **Inline Resume.** When manual override is active, *or* the winner is a custom-position slot, a compact **Resume** pill appears next to the badge. Tapping it presses the integration's `Reset Manual Override` button — same effect as Resume Auto in the more-info dialog.
 
-**Tap to open more info.** Tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the Resume pill) opens the more-info dialog with the full diagnostic surface. Set `tap_action: none` to disable.
+**Tap to open more info.** With `tap_action` unset, tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the Resume pill) opens the ACP more-info dialog with the full diagnostic surface. Configure `tap_action` to route to anything else: `{action: more-info}` opens HA's native more-info on the resolved cover, `{action: navigate, navigation_path: /lovelace/blinds}` jumps to another view, and `{action: none}` makes the tile inert. `hold_action` and `double_tap_action` work the same way and run independently of `tap_action`.
 
 ### More-info dialog
 
