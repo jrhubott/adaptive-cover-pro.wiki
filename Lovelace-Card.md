@@ -293,6 +293,10 @@ Open **Settings → Devices & Services**, click the Adaptive Cover Pro instance 
 
 The card uses the `unique_id` of each ACP entity (via Home Assistant's entity registry) to identify sensors, so renames of entity IDs, devices, or friendly names do not break it.
 
+### Works with "Only engage manual override from ACP commands"
+
+The integration's **"Only engage manual override from Adaptive Cover Pro commands"** option (Automation → Manual Override, v2.23.0+) restricts manual-override engagement to commands routed through ACP itself. The card is fully compatible: every command it sends — click-to-set on the cover bars, position sliders in the more-info dialog, the Resume Auto pill, the custom-position slot toggles, and the integration's switches and buttons — goes through the ACP proxy entity or an `adaptive_cover_pro.*` service. With the option on, all card-driven actions continue to engage manual override exactly as before, while position changes from outside ACP (other automations, the default HA cover card, physical/RF remotes) are ignored. See [Tips and Tricks → ACP-only manual override](Tips-and-Tricks#acp-only-manual-override).
+
 ---
 
 ## Reporting issues

@@ -71,6 +71,8 @@ If the decision trace shows `manual_override` and you didn't actually touch the 
 
 In every case, the **Reset Manual Override** button on the integration's device page forces ADP to disengage immediately and resume automatic control.
 
+**If false overrides keep firing from non-ACP sources** (other automations, the default HA cover card, physical or RF remotes) and you only ever drive the cover through ACP itself, enable **"Only engage manual override from Adaptive Cover Pro commands"** under Automation → Manual Override. With this on, the three detection paths that ingest external state changes (user-context fast-path, numeric position diff, and the user `stop_cover` path) are all skipped — only commands routed through the ACP proxy entity or the `adaptive_cover_pro.set_position` service engage override. See [Tips and Tricks → ACP-only manual override](Tips-and-Tricks#acp-only-manual-override).
+
 ### Slow Covers and Covers That Don't Report Movement
 
 Some covers take longer than the default 45-second transit window to complete a full traverse: large motorized blinds, heavy outdoor awnings, or covers on older radio-protocol motors are common examples. Others complete their transit silently, reporting only their final position when they arrive (no intermediate updates). Both can trigger a false manual override if the integration's transit-protection window closes before the cover finishes moving.
