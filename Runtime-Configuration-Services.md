@@ -146,9 +146,8 @@ Update default position, min/max position caps, open/close threshold, and invers
 |---|---|---|---|
 | `default_height` | number | 0–100 % | Position when the sun is not visible |
 | `min_position` | number | 0–99 % | Hard floor: cover will not go below this |
-| `enable_min_position` | boolean | – | `true` = min applies only during sun tracking; `false` = always enforced |
 | `max_position` | number | 1–100 % | Hard ceiling: cover will not go above this |
-| `enable_max_position` | boolean | – | `true` = max applies only during sun tracking; `false` = always enforced |
+| `apply_limits_during_tracking_only` | boolean | – | `true` = min/max apply only during sun tracking; `false` = always enforced. Replaces the separate `enable_min_position` + `enable_max_position` booleans from v3 (the v3 keys still work via the migration shim). |
 | `open_close_threshold` | number | 1–99 % | Position below which open/close-only covers are treated as closed |
 | `inverse_state` | boolean | – | `true` = invert position (0 % = open, 100 % = closed) for covers that report state backwards |
 
@@ -160,7 +159,7 @@ data:
   default_height: 30
   min_position: 10
   max_position: 95
-  enable_min_position: false   # always enforce the floor
+  apply_limits_during_tracking_only: false   # always enforce the floor
 ```
 
 ---
@@ -453,7 +452,7 @@ Update azimuth, field-of-view, elevation limits, shaded-area distance, and the s
 | Field | Type | Range | Description |
 |---|---|---|---|
 | `enable_sun_tracking` | boolean | – | Master toggle for solar-position-based cover control |
-| `set_azimuth` | number | 0–359 ° | Compass direction the window faces |
+| `azimuth` | number | 0–359 ° | Compass direction the window faces (renamed from `set_azimuth` in v4) |
 | `fov_left` | number | 0–180 ° | Degrees left of the azimuth within which the sun affects this cover |
 | `fov_right` | number | 0–180 ° | Degrees right of the azimuth within which the sun affects this cover |
 | `min_elevation` | number | 0–90 ° | Sun elevation below which the cover is not moved. `null` = no minimum |
@@ -466,7 +465,7 @@ target:
   entity_id: cover.south_blind
 data:
   enable_sun_tracking: true
-  set_azimuth: 195
+  azimuth: 195
   fov_left: 70
   fov_right: 70
   min_elevation: 5
@@ -653,7 +652,7 @@ target:
   area_id: conservatory
 data:
   enable_sun_tracking: true
-  set_azimuth: 210
+  azimuth: 210
   fov_left: 60
   fov_right: 60
 ```

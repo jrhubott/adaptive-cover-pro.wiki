@@ -43,13 +43,14 @@ The [Sun2 integration](https://github.com/pnbruckner/ha-sun2) is the typical sou
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
 | Minimum Position | 0 | 0–99 | Lowest position the cover will move to automatically |
-| Apply Min only during sun tracking | False | | When ON: minimum only clamps the solar handler. Climate, cloud suppression, custom positions, and default state can still go below the minimum. |
 | Maximum Position | 100 | 1–100 | Highest position the cover will move to automatically |
-| Apply Max only during sun tracking | False | | When ON: maximum only clamps the solar handler. Other handlers can still go above the maximum. |
+| Apply limits only during sun tracking | False | | When ON: min and max only clamp the solar handler. Climate, cloud suppression, custom positions, and default state can go outside the limits. |
 
-**Toggle OFF (default, recommended)**: the limit applies to **all handler outputs**: solar tracking, climate mode, cloud suppression, motion timeout, custom positions, the default state, everything. The cover never goes below the configured minimum or above the maximum.
+> **v4 note:** In v3 there were two independent toggles (`enable_min_position` and `enable_max_position`). They were merged into a single `apply_limits_during_tracking_only` toggle on upgrade — the migration sets it to True if **either** of the v3 booleans was True (the more conservative interpretation).
 
-**Toggle ON (advanced)**: the limit applies **only to the solar handler** (priority 40). Climate mode, cloud suppression, motion timeout, custom positions, and the default state see the full 0–100% range. This was clarified in v2.17.5 (#105).
+**Toggle OFF (default, recommended)**: the limits apply to **all handler outputs**: solar tracking, climate mode, cloud suppression, motion timeout, custom positions, the default state, everything. The cover never goes below the configured minimum or above the maximum.
+
+**Toggle ON (advanced)**: the limits apply **only to the solar handler** (priority 40). Climate mode, cloud suppression, motion timeout, custom positions, and the default state see the full 0–100% range.
 
 > **⚠️ Footgun:** With the toggle ON, cloud suppression, climate strategies (winter open to 100%, summer close to 0%), or a custom-position slot can move the cover outside the configured min/max range. If you configured a minimum position to keep covers partially open for privacy, that guarantee only holds during active sun tracking.
 

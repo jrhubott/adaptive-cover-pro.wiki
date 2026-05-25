@@ -268,13 +268,15 @@ Typed dataclasses replacing raw dict lookups throughout the codebase:
 
 ### `config_entry.data` (Setup Phase)
 - `name`: instance name
-- `sensor_type`: `cover_blind` / `cover_awning` / `cover_tilt`
+- `cover_type`: `cover_blind` / `cover_awning` / `cover_tilt` / `cover_venetian` (renamed from `sensor_type` in v4)
 
 ### `config_entry.options` (User Configurable)
 
-**Window Properties:** `set_azimuth`, `fov_left`, `fov_right`, `min_elevation`, `max_elevation`, `window_height`, `distance_shaded_area`, `window_depth`, `sill_height`
+**Window Properties:** `azimuth`, `fov_left`, `fov_right`, `min_elevation`, `max_elevation`, `window_height`, `distance_shaded_area`, `window_depth`, `sill_height`
 
-**Position Limits:** `min_position`, `max_position`, `enable_min_position`, `enable_max_position`
+**Position Limits:** `min_position`, `max_position`, `apply_limits_during_tracking_only` (merged from `enable_min_position` + `enable_max_position` in v4)
+
+**Cover entities:** `covers` (list of HA cover entity_ids — renamed from `group` in v4)
 
 **Automation:** `delta_position`, `delta_time`, `start_time`, `end_time`, `manual_override_duration`, `manual_threshold`
 
