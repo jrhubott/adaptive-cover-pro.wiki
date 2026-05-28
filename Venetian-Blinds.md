@@ -105,28 +105,34 @@ uses layered timeouts to bias toward suppressing motor side-effects in the
 moments after a position command, then progressively reverts to override
 detection as time passes.
 
-#### Three layered timeouts on the tilt axis
+#### Three layered timeouts (both axes from v2.23.4; tilt axis only before that)
 
-After a `set_cover_position` command lands, the tilt axis is gated by three
-windows that run concurrently. Any one that's still open suppresses the
-manual-override path.
+After a `set_cover_position` command lands, both the tilt axis and (from
+v2.23.4) the position axis are gated by three windows that run concurrently.
+Any one that's still open suppresses the manual-override path.
 
-- **Command grace (5 s)**, `COMMAND_GRACE_PERIOD_SECONDS`. Tilt deltas in
+- **Command grace (5 s)**, `COMMAND_GRACE_PERIOD_SECONDS`. Axis deltas in
   the first 5 seconds after `set_cover_position` are always suppressed.
   Catches the immediate hardware-acknowledged back-rotate that fires
   before `cover.state` even leaves `opening`/`closing`.
 - **Post-settle delta cap (5 s window, delta ≤ 30 %)**,
   `VENETIAN_POST_SETTLE_CAP_GRACE_SECONDS`. Once `cover.state` reports
-  settled, drift on the tilt axis up to 30 % is suppressed for the next
-  5 seconds. Catches the normal back-rotate burst small actuators publish
-  right after stop.
-- **Post-settle publish lag (45 s, any delta)**,
-  `VENETIAN_BACKROTATE_PUBLISH_LAG_SECONDS`. The clock starts the moment
-  the sequencer **observes** the `moving → settled` transition inside its
-  internal settle loop, not the moment the command was sent. Catches
-  slow-bus republish on integrations like KNX and Somfy IO via Tahoma
-  where the back-rotate tilt value lands tens of seconds after the cover
-  physically settles.
+  settled, drift up to 30 % is suppressed for the next 5 seconds. Catches
+  the normal back-rotate burst small actuators publish right after stop.
+- **Post-settle publish lag (default 45 s, any delta — configurable from v2.23.4)**,
+  see [Publish-lag window](#publish-lag-window-tuning) below. The clock
+  starts the moment the sequencer **observes** the `moving → settled`
+  transition inside its internal settle loop, not the moment the command
+  was sent. Catches slow-bus republish on integrations like KNX and Somfy
+  IO via Tahoma where the back-rotate value lands tens of seconds after
+  the cover physically settles.
+
+> **v2.23.4 — cross-axis suppression.** Before v2.23.4 these windows
+> protected only the tilt axis. A late position-state publish from a slow
+> actuator (KNX, Fibaro, Shelly republish) could fire `manual_override_set`
+> 30-90 s after a commanded move. From v2.23.4 the same three windows
+> protect the position axis too, and the publish-lag window is exposed as
+> a per-instance option. See [#33](https://github.com/jrhubott/adaptive-cover-pro/issues/33).
 
 #### Startup grace in the settle detector
 
@@ -156,12 +162,53 @@ tilt from outside ADP within ~45 s of an ADP-driven position command, the
 integration will keep tracking. The **Reset Manual Override** button on
 the integration's device page is the escape hatch.
 
-#### Tuning
+#### Publish-lag window tuning
 
-These constants are not exposed in the UI. If your hardware needs different
-values (very slow KNX line, custom Z2M reporting interval), open an issue
-with a diagnostics download. Per-instance overrides are on the roadmap if
-empirically warranted.
+From v2.23.4, the post-settle publish-lag window (third bullet above) is
+exposed as a per-instance option under **Geometry → Publish-lag window (s)**.
+Default 45 s, range 15–180 s. The other two windows remain compile-time
+constants — open an issue if you need them tunable.
+
+**When to widen.** The 45 s default suits Somfy IO via Tahoma and most KNX
+setups. Widen toward 60–120 s if:
+
+- Your actuator publishes a stale `current_position` (or stale tilt) 30–90 s
+  after the cover has physically stopped — common on slow KNX bus, certain
+  Fibaro / Shelly republish behaviour, and some Z2M reporting intervals.
+- You see `manual_override_set` events that fire well after a commanded
+  move with no user touch, especially right when the sun leaves the FOV
+  and the cover commands itself open.
+
+**How to identify the symptom from diagnostics.** Download the integration's
+diagnostics JSON (Devices & Services → Adaptive Cover Pro → Download
+Diagnostics) and look in the debug block for:
+
+- `primary_axis_suppression_last_24h` — a per-entity counter of how many
+  times the publish-lag window saved you from a false override in the last
+  24 hours. Absent or `0` means the window isn't firing for you and the
+  default is fine. A daily count climbing into the dozens means the window
+  is doing useful work and you should consider widening it so it covers
+  the long tail.
+- `manual_override_rejected_primary_axis_suppression` events in the
+  `manual_override_history` block — the suppression's audit trail, one
+  entry per fired suppression. The event records the delta and timing that
+  triggered it.
+
+A WARN-level log line also fires on the first suppression per process and
+no more than once per hour per entity, e.g.:
+
+```
+Primary-axis manual override suppressed for cover.living_room_blind
+  (publish-lag, age=58.2s, count_last_24h=7).
+  If this fires repeatedly for the same actuator, increase
+  'venetian_backrotate_publish_lag' in options.
+```
+
+**When to narrow.** Decrease the window only if you have an unusually fast
+actuator and want tighter false-touch detection — most users should leave
+the default alone or widen it. Narrower windows let genuine user touches
+register sooner after an ADP-driven move, at the cost of risking the kind
+of false override #33 documented.
 
 ### Decision Trace and diagnostics
 
