@@ -117,3 +117,45 @@ Increase this value if you see the cover incorrectly enter **manual override** s
 To download a full diagnostics snapshot: Settings → Devices & Services → Adaptive Cover Pro → three-dot menu → **Download Diagnostics**. The resulting JSON includes all Debug & Diagnostics configuration values, the manual override event buffer, and a complete snapshot of the last pipeline result.
 
 For a step-by-step troubleshooting guide, see [Troubleshooting](Troubleshooting).
+
+### Privacy: what's in the file
+
+The diagnostics file is a JSON snapshot of your configuration, the current sun and cover math, and a short rolling buffer of recent events. It does **not** carry credentials, location coordinates, account info, IP addresses, or anything else that identifies you or your home outside of Home Assistant.
+
+The realistic concern most users have is that **entity IDs can leak room names** if entities are named after rooms or people (`cover.master_bedroom_blinds`, `binary_sensor.kids_room_motion`). Those names appear in several places in the file. You can redact them in any text editor before attaching to an issue, see [If you want to redact before attaching](Configuration-Debug-Diagnostics#if-you-want-to-redact-before-attaching) below.
+
+#### What's in the file
+
+| Field | What it reveals |
+|---|---|
+| `config_data.name` | The instance name you chose when adding the integration (e.g. "Living Room Blinds"). |
+| `config_options.group` | List of cover entity IDs this instance controls. |
+| `config_options.motion_sensors`, `force_override_sensors`, `custom_position_sensor_1..4`, climate / presence / weather / lux / irradiance / cloud entities | Entity IDs of the sensors wired into the integration. |
+| `configuration.*` (azimuth, FOV, elevation limits, blind spot, position limits) | Your window geometry and tracking limits. |
+| `last_cover_action`, `last_skipped_action`, `covers`, `cover_commands`, `manual_override_state`, `primary_axis_suppression_last_24h` | Keyed by cover entity ID, same entity-name vector as above. |
+| `event_timeline` | Recent override, pipeline, and motion events. Each entry has a timestamp and entity ID. Buffer is bounded (10–200 entries, default 50). |
+| `sun_azimuth`, `sun_elevation`, `gamma` | Sun position rounded to 0.1°. Already visible on your HA frontend. |
+| `temperature_details.inside_temperature` / `outside_temperature` | A single current-temperature reading at export time. |
+| `climate_conditions.is_presence` | Boolean snapshot of whether the configured presence entity currently reads "home". |
+| Time-window settings (`start_time`, `end_time`, sunrise / sunset offsets) | The hours configured for tracking. |
+
+#### What's NOT in the file
+
+- Home Assistant installation ID, hostname, or URL
+- Latitude or longitude
+- Account info, user ID, email, or username
+- IP addresses
+- API keys, access tokens, or other secrets
+- Weather location names or external service identifiers
+
+#### If you want to redact before attaching
+
+The file is plain JSON. The simplest approach:
+
+1. Open it in any text editor.
+2. Find-and-replace your entity-ID stems with neutral placeholders, e.g. `master_bedroom` → `room1`, `kids_room` → `room2`. Use the same replacement consistently so the relationships in the file stay readable.
+3. Save and attach.
+
+This keeps the file fully useful for triage while removing the names you'd rather not share.
+
+> If you spot a field that you consider personal information and the table above doesn't account for it, please open an issue. I'd rather widen this list than have you hold back diagnostics on a bug we could otherwise close in a single round trip.
