@@ -135,6 +135,27 @@ None
 ### Manual: Download adaptive_cover_pro.zip
 ```
 
+#### Nightly Releases (Automated)
+
+**When to use:** never by hand — `.github/workflows/nightly.yml` runs it on a schedule. There is no `./scripts/release nightly` mode.
+
+**Characteristics:**
+- Built from the tip of `develop` daily at ~07:00 UTC (also runnable via `workflow_dispatch`)
+- Version format: `X.Y.Z-nightly.<UTCtimestamp>`, where `X.Y.Z` is one patch above the current manifest version with any pre-release suffix stripped — this guarantees the nightly sorts above the installed stable so HACS offers it as an update
+- Marked as "prerelease" on GitHub
+- Only the newest 3 nightly releases are kept; older ones are deleted automatically (tag and release)
+
+**How it differs from a beta:** a beta is a deliberate, human-authored cut with real release notes. A nightly is a snapshot of whatever is on `develop`, gated only by the test suite. It carries no curated notes and no "Should I install this?" guidance.
+
+**What the workflow does:**
+
+1. **Compute & gate** — checks out `develop`, computes the `-nightly` version, and counts commits since the last `v*-nightly.*` tag. If `develop` is unchanged, it sets `should_run=false` and stops — no empty nightly.
+2. **Test gate** — reuses `tests.yml`. The nightly is only published if the full suite passes.
+3. **Tag & publish** — writes the nightly version into `manifest.json`, makes an ephemeral `chore: nightly build` commit, tags it, and pushes **only the tag** (never the commit) so `develop` history stays clean. `publish-release.yml` then builds and publishes the pre-release. The tag is pushed with `RELEASE_PAT`, not `GITHUB_TOKEN` — a tag pushed with the default token would not trigger `publish-release.yml`.
+4. **Prune** — deletes all but the three most recent nightly releases.
+
+**Why the workflow lives on `main`:** GitHub fires `on: schedule` only from the repository's default branch. Every job inside it operates on `develop` regardless (it checks out `develop` to compute the version and build the tagged commit).
+
 ### Release Script Workflow
 
 Here's what happens when you run the release script:
