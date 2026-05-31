@@ -192,7 +192,8 @@ show_position: true                      # optional; defaults to true
 show_decision_summary: false             # optional; render the plain-English summary under the title
 show_controls: true                      # optional; defaults to true. Hide the ↑■▼ row when false
 show_badge: true                         # optional; defaults to true. Master toggle for the contextual badge
-badge_cloud: true                        # optional; per-kind badge toggles, each defaults to true (see "Per-badge toggles")
+badges:                                  # optional; per-kind toggles, each defaults to true (see "Per-badge toggles")
+  cloud: false                           #   hide just the Cloudy badge, etc.
 tap_action:                              # optional; full HA ActionConfig — default opens the ACP more-info dialog
   action: more-info
 hold_action:                             # optional
@@ -208,20 +209,26 @@ double_tap_action:                       # optional
 
 For backwards compatibility, the legacy short-form values `tap_action: dialog` and `tap_action: none` are still accepted — `setConfig` normalizes them to the new object form (`dialog` becomes the default, `none` becomes `{action: 'none'}`).
 
-**Per-badge toggles (v2.1.0).** `show_badge` is the master switch. Each badge kind can also be hidden individually with a `badge_<kind>` option — all default to `true` (shown):
+**Per-badge toggles (v2.1.0).** `show_badge` is the master switch. Within it, each badge kind can be hidden individually under the `badges:` map — every key defaults to `true` (shown):
 
-| Option | Badge |
+| `badges:` key | Badge |
 |---|---|
-| `badge_auto` | Auto |
-| `badge_solar` | Solar tracking |
-| `badge_cloud` | Cloudy |
-| `badge_weather` | Sun protection |
-| `badge_force` | Force |
-| `badge_manual` | Manual |
-| `badge_custom_position` | Custom · … |
-| `badge_motion` | Motion |
-| `badge_climate` | Climate |
-| `badge_glare_zone` | Glare |
+| `auto` | Auto |
+| `solar` | Solar tracking |
+| `cloud` | Cloudy |
+| `weather` | Sun protection |
+| `force` | Force |
+| `manual` | Manual |
+| `custom_position` | Custom · … |
+| `motion` | Motion |
+| `climate` | Climate |
+| `glare_zone` | Glare |
+
+```yaml
+badges:
+  cloud: false      # hide just the Cloudy badge
+  motion: false     # hide just the Motion badge
+```
 
 In the visual editor these are grouped under a collapsible **Badges** section.
 
