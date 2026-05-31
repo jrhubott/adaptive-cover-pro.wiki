@@ -176,9 +176,9 @@ If no handler matched (rare — usually means the integration is still warming u
 
 The tile card (`custom:adaptive-cover-pro-tile-card`) is a single-row chip optimised for dense dashboards where you might have eight or more ACP instances side-by-side. It strips the full panel down to the bits you read at a glance.
 
-![Tile card — five configurations stacked](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/tile-card-variants.png)
+![Tile card across four automation states](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/tile-gallery.png)
 
-*Five tiles on the same dashboard, all `custom:adaptive-cover-pro-tile-card`. Each shows a different combination of `show_position`, `show_controls`, and `show_badge`, plus the live winner-driven badge (Auto, Manual override countdown, etc.) and motion overlay on the cover icon.*
+*The same `custom:adaptive-cover-pro-tile-card` in four states. The badge on the right follows the live decision: **Auto** (automatic control, no specific handler), **Solar tracking** (with the target inline), **Manual** (override with expiry time and a `↺` to resume), and **Motion** (motion handler holding the cover). Force, weather, glare, climate, cloud, and custom-position slots get their own badges too.*
 
 **Visual editor.** Drop the card onto a dashboard and the visual editor opens automatically — you don't have to touch YAML. The form is built on Home Assistant's standard `ha-form`, so the entry picker, icon picker, cover picker, and tap / hold / double-tap action editors are the same controls you see on built-in cards.
 

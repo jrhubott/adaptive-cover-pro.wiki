@@ -4,6 +4,10 @@ The **Sky Compass Card** is the second custom element shipped in the same bundle
 
 Useful when you have several ACP instances facing different directions and want a single dashboard tile that tells you at a glance *which windows currently see the sun*.
 
+![Sky compass tracking the sun across a full day](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/sky-compass-timelapse.gif)
+
+*The card across a simulated day: the sun rises, arcs through the window's field of view, and sets, while the shaded wedge tracks the cover closing as the sun enters the FOV. The dimmed disc is the sun below the horizon at night. The "Sun Today" strip below plots elevation against the same FOV window.*
+
 ---
 
 ## When to use it
