@@ -71,7 +71,19 @@ If the decision trace shows `manual_override` and you didn't actually touch the 
 
 In every case, the **Reset Manual Override** button on the integration's device page forces ADP to disengage immediately and resume automatic control.
 
-**If false overrides keep firing from non-ACP sources** (other automations, the default HA cover card, physical or RF remotes) and you only ever drive the cover through ACP itself, enable **"Only engage manual override from Adaptive Cover Pro commands"** under Automation → Manual Override. With this on, the three detection paths that ingest external state changes (user-context fast-path, numeric position diff, and the user `stop_cover` path) are all skipped — only commands routed through the ACP proxy entity or the `adaptive_cover_pro.set_position` service engage override. See [Tips and Tricks → ACP-only manual override](Tips-and-Tricks#acp-only-manual-override).
+#### Workaround — stop unexpected manual overrides entirely
+
+If overrides keep firing when you didn't touch the cover — on slow Zigbee/battery shades, covers that report a stale position mid-move, or anything driven by an external source (other automations, the default HA cover card, physical or RF remotes) — you can take ACP's external-state detection out of the loop completely. This is the recommended fix when increasing the transit timeout doesn't stop the false overrides.
+
+1. **Enable "Only engage manual override from Adaptive Cover Pro commands"** under **Automation → Manual Override**. With this on, ACP ignores *all* external state changes — the three detection paths that ingest them (user-context fast-path, numeric position diff, and the user `stop_cover` path) are skipped. Only a command routed through ACP itself engages manual override, so a stale or noisy position report can no longer trip a false override.
+
+2. **Drive the cover through ACP instead of the physical entity** so your *intentional* adjustments are still recognised. Pick either:
+   - Turn on the [Proxy Cover Entity](Proxy-Cover-Entity) and point your dashboard cards at the `…_managed` proxy instead of the physical cover, **or**
+   - Use the companion [Adaptive Cover Pro Card](Lovelace-Card) — its position bars, more-info dialog, and custom-position controls already drive covers through ACP.
+
+   Both route through ACP, so your manual moves engage override normally while external noise is filtered out. While this option is on, use the `adaptive_cover_pro.stop` service instead of `cover.stop_cover` (the native stop is an external command and will now be ignored).
+
+Full walkthrough, including how the ACP Card behaves with this enabled: [Tips and Tricks → ACP-only manual override](Tips-and-Tricks#acp-only-manual-override).
 
 ### Slow Covers and Covers That Don't Report Movement
 

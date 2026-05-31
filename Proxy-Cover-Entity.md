@@ -55,6 +55,8 @@ Use the proxy whenever a dashboard, voice command, or third-party automation mig
 
 If your dashboard already calls `adaptive_cover_pro.set_position` via a custom button or script, the proxy is redundant for that surface — the service path and the proxy path share the same helper.
 
+**Stopping false manual overrides.** If you're getting spurious `manual_override` events from external sources (slow Zigbee shades, stale position reports, other automations, physical/RF remotes), pair the proxy with the **"Only engage manual override from Adaptive Cover Pro commands"** option (Automation → Manual Override) and drive the cover *only* through the proxy. ACP then ignores every non-proxy state change while still honouring your proxy moves. See [Troubleshooting → workaround](Troubleshooting#workaround--stop-unexpected-manual-overrides-entirely).
+
 ### Migration note for v2.21.2 adopters
 
 The proxy shipped in v2.21.2 with an `_slider` suffix; in the next release the suffix is `_managed` because the proxy intercepts open and close too, not only slider moves. The change is purely cosmetic at the integration level — ACP picks up the new entity name on new opt-ins automatically — but Home Assistant never auto-renames an existing `entity_id` after first registration.
