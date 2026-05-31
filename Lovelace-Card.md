@@ -158,8 +158,9 @@ show_moon: false                         # optional; overlay moon position and p
 north_offset: 0                          # optional; rotate compass clockwise (degrees). 90 = East at top
 hide_inactive_handlers: false            # optional; show only the winning decision-strip handler
 show_decision_summary: true              # optional; render a plain-English "why this position?" line above the decision strip
-show_version: false                      # optional; show the card version at the bottom
 ```
+
+> Since **v2.1.0** the card version is shown automatically in the visual editor footer; the old `show_version` option was removed.
 
 ### Plain-English decision summary
 
@@ -177,7 +178,7 @@ The tile card (`custom:adaptive-cover-pro-tile-card`) is a single-row chip optim
 
 ![Tile card — five configurations stacked](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/tile-card-variants.png)
 
-*Five tiles on the same dashboard, all `custom:adaptive-cover-pro-tile-card`. Each shows a different combination of `show_position`, `show_controls`, `show_badge`, and `show_resume`, plus the live winner-driven badge (Auto, Manual override countdown, etc.) and motion overlay on the cover icon.*
+*Five tiles on the same dashboard, all `custom:adaptive-cover-pro-tile-card`. Each shows a different combination of `show_position`, `show_controls`, and `show_badge`, plus the live winner-driven badge (Auto, Manual override countdown, etc.) and motion overlay on the cover icon.*
 
 **Visual editor.** Drop the card onto a dashboard and the visual editor opens automatically — you don't have to touch YAML. The form is built on Home Assistant's standard `ha-form`, so the entry picker, icon picker, cover picker, and tap / hold / double-tap action editors are the same controls you see on built-in cards.
 
@@ -190,8 +191,8 @@ cover: cover.living_room                 # optional; explicit cover entity when 
 show_position: true                      # optional; defaults to true
 show_decision_summary: false             # optional; render the plain-English summary under the title
 show_controls: true                      # optional; defaults to true. Hide the ↑■▼ row when false
-show_badge: true                         # optional; defaults to true. Hide the contextual badge when false
-show_resume: auto                        # optional; 'auto' (default), 'always', or 'never'
+show_badge: true                         # optional; defaults to true. Master toggle for the contextual badge
+badge_cloud: true                        # optional; per-kind badge toggles, each defaults to true (see "Per-badge toggles")
 tap_action:                              # optional; full HA ActionConfig — default opens the ACP more-info dialog
   action: more-info
 hold_action:                             # optional
@@ -207,13 +208,22 @@ double_tap_action:                       # optional
 
 For backwards compatibility, the legacy short-form values `tap_action: dialog` and `tap_action: none` are still accepted — `setConfig` normalizes them to the new object form (`dialog` becomes the default, `none` becomes `{action: 'none'}`).
 
-**Resume button modes.** `show_resume` controls the inline **Resume** pill:
+**Per-badge toggles (v2.1.0).** `show_badge` is the master switch. Each badge kind can also be hidden individually with a `badge_<kind>` option — all default to `true` (shown):
 
-| Value | Behavior |
+| Option | Badge |
 |---|---|
-| `auto` *(default)* | Show whenever manual override is active *or* the winning handler is a custom-position slot. |
-| `always` | Show whenever the integration exposes a `Reset Manual Override` button — useful for dashboards where you want one-tap reset always reachable. |
-| `never` | Hide unconditionally, even during manual override. |
+| `badge_auto` | Auto |
+| `badge_solar` | Solar tracking |
+| `badge_cloud` | Cloudy |
+| `badge_weather` | Sun protection |
+| `badge_force` | Force |
+| `badge_manual` | Manual |
+| `badge_custom_position` | Custom · … |
+| `badge_motion` | Motion |
+| `badge_climate` | Climate |
+| `badge_glare_zone` | Glare |
+
+In the visual editor these are grouped under a collapsible **Badges** section.
 
 **Compact mode (hide chrome).** Combine `show_controls: false`, `show_badge: false`, and `show_position: false` to reduce the tile to just an icon + name + optional summary — handy when you're stacking many instances in a narrow column and only need the headline.
 
@@ -229,12 +239,12 @@ For backwards compatibility, the legacy short-form values `tap_action: dialog` a
 | `Climate` (teal) | The climate handler is in control (e.g. winter open-when-cold-and-sunny). |
 | `Cloudy` (blue) | Cloud-suppression is active, defaulting the cover during low-irradiance periods. |
 | `Custom · Table extension · 60% floor` (purple) | A custom-position slot is constraining the cover. The friendly name comes from the slot's bound binary sensor (integration v2.22.1+); falls back to `Custom #N · 60%`. `floor` appears only when the configured floor is actively raising the position above the autonomous calculation right now. |
-| `Sun tracking` (green) | Solar tracking is the active handler. |
+| `Solar tracking` (green) | Solar tracking is the active handler. |
 | `Motion` (yellow) | Motion-timeout is holding position. |
 
-**Inline Resume.** When manual override is active, *or* the winner is a custom-position slot, a compact **Resume** pill appears next to the badge. Tapping it presses the integration's `Reset Manual Override` button — same effect as Resume Auto in the more-info dialog.
+**Resume from the badge (v2.1.0).** The standalone **Resume** pill was removed. While a manual override is active, the badge itself becomes tappable and shows a ↺ icon; tapping it presses the integration's `Reset Manual Override` button — same effect as **Resume Auto** in the more-info dialog. The badge sits right-aligned inline on the state line, so the tile stays two rows tall whether or not a badge is showing. When the Motion-idle badge is suppressed, the tile falls back to the **Auto** badge rather than going blank (unless **Auto** is also disabled).
 
-**Tap to open more info.** With `tap_action` unset, tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the Resume pill) opens the ACP more-info dialog with the full diagnostic surface. Configure `tap_action` to route to anything else: `{action: more-info}` opens HA's native more-info on the resolved cover, `{action: navigate, navigation_path: /lovelace/blinds}` jumps to another view, and `{action: none}` makes the tile inert. `hold_action` and `double_tap_action` work the same way and run independently of `tap_action`.
+**Tap to open more info.** With `tap_action` unset, tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the tappable badge) opens the ACP more-info dialog with the full diagnostic surface. Configure `tap_action` to route to anything else: `{action: more-info}` opens HA's native more-info on the resolved cover, `{action: navigate, navigation_path: /lovelace/blinds}` jumps to another view, and `{action: none}` makes the tile inert. `hold_action` and `double_tap_action` work the same way and run independently of `tap_action`.
 
 ### More-info dialog
 
