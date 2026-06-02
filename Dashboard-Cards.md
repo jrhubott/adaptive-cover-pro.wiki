@@ -1,6 +1,6 @@
-# Lovelace Card
+# Dashboard Cards
 
-The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a companion Lovelace card that turns one instance of this integration into a single glanceable dashboard tile, showing *what* the integration is doing, *why* it decided that, and giving you inline controls to override it.
+The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a set of companion Dashboard cards that turns one instance of this integration into a single glanceable dashboard tile, showing *what* the integration is doing, *why* it decided that, and giving you inline controls to override it.
 
 It reads the integration's existing entities via websocket and calls the integration's existing services. **Zero integration-side changes required**: the card is a pure frontend consumer and works against any Adaptive Cover Pro version ≥ v2.14.0.
 
