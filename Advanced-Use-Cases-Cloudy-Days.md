@@ -9,6 +9,8 @@ On days with passing clouds, lux sensors can cause covers to yo-yo: lux drops be
 Cloud suppression runs at priority 60 in the pipeline. When **any** configured cloud-suppression input (lux, irradiance, cloud coverage, weather state) indicates it isn't sunny enough, solar tracking is skipped and the cover returns to the default position. Because lux sensors respond immediately to lighting changes, a cloud passing for two or three minutes is enough to trigger the full open-then-close cycle.
 
 > **Weather entity caveat:** The inputs are combined with OR logic — if you've configured a weather entity, a forecast of `cloudy` will trigger suppression even when your lux sensor is reading bright sun. Forecasts are coarse and slow to update, so if you have a reliable lux sensor it's usually best to leave the weather entity unset and let lux drive cloud suppression alone.
+>
+> ⚠️ **Is Sunny Sensor + raw lux anti-pattern:** If you configure an `is_sunny_sensor` (debounced binary sensor) *and* a Lux entity simultaneously, the two signals are OR-combined independently. `is_sunny_sensor = ON` prevents the weather-state trigger but does not suppress the lux check — a raw lux reading crossing the threshold will fire cloud suppression regardless of how stable your binary sensor is. To use `is_sunny_sensor` as a debounce gate, leave the Lux / Irradiance / Cloud Coverage entity fields unset (see Variant C below).
 
 ---
 

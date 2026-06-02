@@ -24,6 +24,8 @@ These settings control how the integration detects overcast or low-light conditi
 > **Note:** Weather Entity, Lux, Irradiance, and Cloud Coverage are independent inputs; any one can trigger suppression on its own when Cloud Suppression is ON. Configure only the sensors you have available.
 >
 > When **Is Sunny Sensor** is set, its ON/OFF reading is authoritative over Weather Entity / Cloudy Weather States. Weather state is consulted only as a fallback when the sensor is unavailable.
+>
+> ⚠️ **Is Sunny Sensor only replaces the weather-state check.** If you also configure a Lux, Irradiance, or Cloud Coverage entity, those remain live and can trigger suppression independently even when Is Sunny Sensor reads ON. If debouncing is your goal, use Is Sunny Sensor as the **single** cloud-suppression signal and leave the Lux / Irradiance / Cloud Coverage entity fields unset. See [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days) for worked examples.
 
 ---
 
