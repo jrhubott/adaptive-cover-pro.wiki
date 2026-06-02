@@ -103,9 +103,9 @@ Below the compass (when stats are enabled) a row of four values updates live:
 ### HACS (recommended)
 
 1. In HACS, open the **⋮** menu → **Custom repositories**.
-2. Add `https://github.com/jrhubott/adaptive-cover-pro-card` with category **Lovelace**.
+2. Add `https://github.com/jrhubott/adaptive-cover-pro-card` with category **Dashboard**.
 3. Search for **Adaptive Cover Pro Card**, download, and refresh your browser.
-4. The card registers itself in the Lovelace picker as **Adaptive Cover Pro**.
+4. The cards register in the Card picker as **Adaptive Cover Pro - XXX**.
 
 ### Manual
 
