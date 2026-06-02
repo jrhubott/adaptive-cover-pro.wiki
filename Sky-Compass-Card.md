@@ -1,6 +1,6 @@
 # Sky Compass Card
 
-The **Sky Compass Card** is the second custom element shipped in the same bundle as the [Lovelace Card](Lovelace-Card). It renders only the polar sun-vs-FOV compass, and it accepts **multiple** Adaptive Cover Pro config entries at once, overlaying each window's field of view, blind spot, window-normal arrow, and cover-closure wedge onto a single compass that shares one sun dot.
+The **Sky Compass Card** is one of the three custom elements in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle, alongside the full [Panel Card](Panel-Card) and the [Tile Card](Tile-Card). It renders only the polar sun-vs-FOV compass, and it accepts **multiple** Adaptive Cover Pro config entries at once, overlaying each window's field of view, blind spot, window-normal arrow, and cover-closure wedge onto a single compass that shares one sun dot.
 
 Useful when you have several ACP instances facing different directions and want a single dashboard tile that tells you at a glance *which windows currently see the sun*.
 
@@ -13,10 +13,10 @@ Useful when you have several ACP instances facing different directions and want 
 ## When to use it
 
 - You have 2+ ACP config entries (e.g. one per window or one per façade) and want a compact "which window is active right now" overview.
-- You want the sky compass on its own, without the decision strip, cover bars, or overrides panel that come with the [full card](Lovelace-Card).
+- You want the sky compass on its own, without the decision strip, cover bars, or overrides panel that come with the [Panel Card](Panel-Card).
 - You're building a custom layout and need the compass as a standalone, fine-grained tile.
 
-If you only have one ACP instance and want everything at a glance, the full [Lovelace Card](Lovelace-Card) is usually a better fit.
+If you only have one ACP instance and want everything at a glance, the full [Panel Card](Panel-Card) is usually a better fit.
 
 ---
 
@@ -51,6 +51,11 @@ show_window_arrow: true
 show_cover_fill: true
 show_sun_path: true
 show_sunrise_sunset: true
+show_elevation_chart: true     # "Sun today" elevation-vs-time strip below the compass
+north_offset: 0                # rotate compass clockwise (degrees). 90 = East at top
+cover_colors:                  # per-entry overlay colors, aligned to entry_ids order
+  - '#4f9eff'                  #   Kitchen   (omit or null to keep the palette default)
+  - null                       #   Living room → keep default
 ```
 
 ### Options
@@ -69,8 +74,11 @@ show_sunrise_sunset: true
 | `show_cover_fill` | `bool` | `true` | Inner wedge showing each cover's closure. |
 | `show_sun_path` | `bool` | `true` | Today's sun arc. |
 | `show_sunrise_sunset` | `bool` | `true` | Rise and set dot markers. |
+| `show_elevation_chart` | `bool` | `true` | The "Sun today" elevation-vs-time strip below the compass. Reflects the integration's elevation limits when present. |
+| `north_offset` | `number` | `0` | Rotate the whole compass clockwise by this many degrees (`90` = East at top). The stats line still reports true azimuth. |
+| `cover_colors` | `(string \| null)[]` | palette | Per-entry overlay colors, aligned to `entry_ids` order. Use `null` (or omit a trailing entry) to keep that entry's automatic palette color. |
 
-Every one of these has a checkbox in the visual editor; dropping the card onto a dashboard walks you through selecting entries and picking which layers to show.
+Every toggle and the north offset have a control in the visual editor; dropping the card onto a dashboard walks you through selecting entries, picking which layers to show, and recoloring each overlay. Per-entry color swatches appear once you've selected at least one entry.
 
 ### Finding `entry_ids`
 
@@ -82,7 +90,7 @@ Open **Settings → Devices & Services**, click each Adaptive Cover Pro instance
 
 The card detects how many valid entries you gave it and adjusts the legend and stats:
 
-- **Single entry**: legend shows generic labels ("Sun (in FOV)", "Window FOV", "Cover closed", etc.), effectively the same presentation as the sky compass inside the full [Lovelace Card](Lovelace-Card).
+- **Single entry**: legend shows generic labels ("Sun (in FOV)", "Window FOV", "Cover closed", etc.), effectively the same presentation as the sky compass inside the full [Panel Card](Panel-Card).
 - **Multiple entries**: legend shows one row per entry with its color swatch, entry title, and a live "in FOV" chip. Stats show one row per entry with γ and window azimuth.
 
 Entries whose `sun_sensor` hasn't populated yet (integration still warming up, or the entry was deleted) are silently skipped from the overlay and the legend. If *every* entry is missing, the card renders a placeholder.
@@ -93,7 +101,7 @@ Entries whose `sun_sensor` hasn't populated yet (integration still warming up, o
 
 - **Home Assistant:** 2024.5.0+
 - **Adaptive Cover Pro:** v2.14.0+
-- **Card bundle:** ships in the same JS file as the full [Lovelace Card](Lovelace-Card); installing one installs both.
+- **Card bundle:** ships in the same JS file as the [Panel Card](Panel-Card) and [Tile Card](Tile-Card); installing the bundle installs all three. See [Dashboard Cards → Installation](Dashboard-Cards#installation).
 
 ---
 

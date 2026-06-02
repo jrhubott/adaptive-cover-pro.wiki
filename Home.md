@@ -16,7 +16,7 @@ Home Assistant custom integration that controls vertical blinds, horizontal awni
 | 📐 **Cover type config** | [Vertical](Configuration-Vertical) · [Horizontal](Configuration-Horizontal) · [Tilt](Configuration-Tilt) · [Venetian](Venetian-Blinds) |
 | ⚙️ **Configure** | [Sun Tracking](Configuration-Sun-Tracking) · [Position](Configuration-Position) · [Glare Zones](Configuration-Glare-Zones) · [Automation](Configuration-Automation) · [Custom Position](Configuration-Custom-Position) · [Force Override](Configuration-Force-Override) · [Weather Safety](Configuration-Weather-Safety) · [Climate](Configuration-Climate) · [Blindspot](Configuration-Blindspot) · [Debug & Diagnostics](Configuration-Debug-Diagnostics) |
 | 🔌 **Entities & services** | [Entities](Entities) · [Runtime Services](Runtime-Configuration-Services) · [Position Verification](Position-Verification) · [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS) |
-| 🎨 **Dashboard** | [Lovelace Card](Lovelace-Card) · [Sky Compass Card](Sky-Compass-Card) |
+| 🎨 **Dashboard** | [Dashboard Cards](Dashboard-Cards) · [Panel Card](Panel-Card) · [Tile Card](Tile-Card) · [Sky Compass Card](Sky-Compass-Card) |
 | 🔧 **Advanced use cases** | [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds) · [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window) · [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode) |
 | 🛠️ **Something wrong?** | [Troubleshooting](Troubleshooting) · [Known Limitations](Known-Limitations) |
 | 🧪 **Testing & simulation** | [Testing the Algorithms](Testing-the-Algorithms) · [Simulation Notebook](Simulation-Notebook) |

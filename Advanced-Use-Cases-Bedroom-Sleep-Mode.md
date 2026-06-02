@@ -85,7 +85,7 @@ If you want the sleep mode to hold regardless of manual interaction, raise the p
 Force(100) → Weather(90) → Manual(80) → Sleep Mode Custom(77) → Motion(75) → Cloud(60) → Climate(50) → Glare(45) → Solar(40) → Default(0)
 ```
 
-While `binary_sensor.bedroom_sleep_mode` is `on`, the Custom Position handler fires at priority 77 and holds the cover at 0%. Solar, climate, and glare handlers run but don't claim the position. The decision trace in the [Lovelace card](Lovelace-Card) or [diagnostics panel](Configuration-Debug-Diagnostics) will show `custom_position` as the active handler with the sensor name.
+While `binary_sensor.bedroom_sleep_mode` is `on`, the Custom Position handler fires at priority 77 and holds the cover at 0%. Solar, climate, and glare handlers run but don't claim the position. The decision trace in the [dashboard card](Panel-Card) or [diagnostics panel](Configuration-Debug-Diagnostics) will show `custom_position` as the active handler with the sensor name.
 
 When the sensor turns off at the wake-up offset, the Custom Position handler produces no result. The pipeline falls through to whichever handler is next, typically solar, which picks up the current sun position and moves the cover into its tracking position before the alarm rings.
 
@@ -95,5 +95,5 @@ When the sensor turns off at the wake-up offset, the Custom Position handler pro
 
 - [Custom Position](Configuration-Custom-Position): full slot configuration reference and additional examples
 - [How It Decides](How-It-Decides): full priority chain explanation
-- [Lovelace Card](Lovelace-Card): decision trace visualization
+- [Panel Card](Panel-Card): decision trace visualization
 - [Advanced Use Cases](Advanced-Use-Cases): all advanced use case recipes

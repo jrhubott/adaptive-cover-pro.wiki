@@ -55,7 +55,9 @@
 - [Venetian Tilt-Only on Overcast Days](Advanced-Use-Cases-Venetian-Tilt-Only)
 
 **🎨 Dashboard**
-- [Lovelace Card](Lovelace-Card)
+- [Dashboard Cards](Dashboard-Cards)
+- [Panel Card](Panel-Card)
+- [Tile Card](Tile-Card)
 - [Sky Compass Card](Sky-Compass-Card)
 
 **🧪 Testing & Simulation**

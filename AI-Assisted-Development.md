@@ -6,7 +6,7 @@ This page documents how Adaptive Cover Pro is developed, what role AI plays in t
 
 Adaptive Cover Pro is built with substantial help from generative AI, specifically Anthropic's Claude (via the Claude Code CLI). AI assistance touches code, tests, documentation, release notes, and parts of the issue-response workflow. The maintainer ([@jrhubott](https://github.com/jrhubott), 30+ years in software) sets the architecture, vets every merge, and stays accountable for the result.
 
-As a solo maintainer with limited spare time, AI is what makes it possible to sustain and grow this integration. Without it, bug reports would sit for days, features would stall for months, and test coverage would grow slowly if at all. With it, issues get triaged promptly, regressions get caught before they ship, and the integration keeps moving forward. The project covers solar geometry, a multi-handler override pipeline, climate awareness, three cover types, and a companion Lovelace card. That scope is larger than I could have managed alone.
+As a solo maintainer with limited spare time, AI is what makes it possible to sustain and grow this integration. Without it, bug reports would sit for days, features would stall for months, and test coverage would grow slowly if at all. With it, issues get triaged promptly, regressions get caught before they ship, and the integration keeps moving forward. The project covers solar geometry, a multi-handler override pipeline, climate awareness, three cover types, and a companion dashboard card. That scope is larger than I could have managed alone.
 
 Defects will occur, the same as in any software project. AI hasn't replaced the human judgment behind this project. It's what makes applying that judgment at a useful pace possible.
 

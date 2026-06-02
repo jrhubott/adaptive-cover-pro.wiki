@@ -79,7 +79,7 @@ If overrides keep firing when you didn't touch the cover — on slow Zigbee/batt
 
 2. **Drive the cover through ACP instead of the physical entity** so your *intentional* adjustments are still recognised. Pick either:
    - Turn on the [Proxy Cover Entity](Proxy-Cover-Entity) and point your dashboard cards at the `…_managed` proxy instead of the physical cover, **or**
-   - Use the companion [Adaptive Cover Pro Card](Lovelace-Card) — its position bars, more-info dialog, and custom-position controls already drive covers through ACP.
+   - Use the companion [Adaptive Cover Pro Card](Panel-Card) — its position bars, more-info dialog, and custom-position controls already drive covers through ACP.
 
    Both route through ACP, so your manual moves engage override normally while external noise is filtered out. While this option is on, use the `adaptive_cover_pro.stop` service instead of `cover.stop_cover` (the native stop is an external command and will now be ignored).
 

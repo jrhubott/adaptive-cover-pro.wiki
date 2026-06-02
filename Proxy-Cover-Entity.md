@@ -1,6 +1,6 @@
 ## Proxy Cover Entity
 
-Most cover cards on Lovelace dashboards (the default HA Cover card, mushroom-cover-card, and similar) call `cover.set_cover_position` directly on whatever entity the card targets. If you point them at the physical cover, the slider, open button, and close button bypass ACP's min-mode floors entirely. The proxy cover entity fixes that without you having to write a template cover or a custom card.
+Most cover cards on dashboards (the default HA Cover card, mushroom-cover-card, and similar) call `cover.set_cover_position` directly on whatever entity the card targets. If you point them at the physical cover, the slider, open button, and close button bypass ACP's min-mode floors entirely. The proxy cover entity fixes that without you having to write a template cover or a custom card.
 
 When the **Expose Proxy Cover Entity** toggle is on, ACP creates one additional cover entity per source cover. Point your dashboard at the proxy instead of the source; ACP intercepts the dashboard commands, runs them through the same floor-clamp logic the [`adaptive_cover_pro.set_position`](Runtime-Configuration-Services) service uses, and forwards the clamped position to the source cover.
 
@@ -48,7 +48,7 @@ The clamp respects:
 
 Use the proxy whenever a dashboard, voice command, or third-party automation might otherwise call `cover.set_cover_position` directly on the physical cover and bypass your floors. Common cases:
 
-- The default Home Assistant Lovelace cover card.
+- The default Home Assistant cover card.
 - `custom:mushroom-cover-card` and similar cards that hard-code the service name.
 - Voice assistants (Google, Alexa) that emit `cover.set_cover_position` against the entity you exposed.
 - Quick-action buttons on a tablet dashboard.
