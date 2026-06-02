@@ -52,6 +52,7 @@
 - [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window)
 - [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode)
 - [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days)
+- [Venetian Tilt-Only on Overcast Days](Advanced-Use-Cases-Venetian-Tilt-Only)
 
 **🎨 Dashboard**
 - [Lovelace Card](Lovelace-Card)
