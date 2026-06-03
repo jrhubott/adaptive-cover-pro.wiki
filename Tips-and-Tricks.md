@@ -30,6 +30,8 @@ Short, practical tips that don't warrant a full page. For longer recipes, see [A
 
 **Use minimum time delta to protect motor longevity.** If your cover has a motor with a minimum rest time between moves, set Minimum Delta Time to match. The integration won't send a command unless both the position delta and the time delta are satisfied.
 
+**Raise Position Match Tolerance for covers that "click" constantly.** Some motors settle a percent or two short of fully open/closed — reporting 98% when commanded to 100% — and the integration keeps resending the target, producing repeated commands and an audible relay click. Increase the [Position Match Tolerance](Configuration-Automation) (default 3%, up to 20%) so a cover that lands within that band of the target is treated as "arrived" and left alone. Unlike Minimum Delta Position, this dead-band also covers force and weather-safety commands, so it stops the clicking even when a safety override is holding the cover open or closed.
+
 ---
 
 ### Manual override

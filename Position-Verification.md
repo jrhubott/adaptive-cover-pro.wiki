@@ -5,9 +5,11 @@ Adaptive Cover Pro runs a background **reconciliation loop** that checks every c
 **How the loop works**
 
 1. Every 1 minute (`POSITION_CHECK_INTERVAL_MINUTES = 1`, not user-configurable), the loop iterates every entity currently in `target_call` (the set of positions the integration has asked for).
-2. For each entity it reads the current reported position and compares it to the target using `position_tolerance = 3%`.
+2. For each entity it reads the current reported position and compares it to the target using the configurable **Position Match Tolerance** (`position_tolerance`, default 3%, range 0–20% — see [Automation configuration](Configuration-Automation)).
 3. If within tolerance → the target is considered reached, retry counter resets, loop moves on.
 4. If outside tolerance → retry counter increments and the same target is resent (unless any of the gates below block it).
+
+**The same tolerance also gates the main command path.** Before sending any `set_cover_position`, the integration treats a cover already within Position Match Tolerance of the requested position as a no-op and skips the command. This is a deliberate dead-band: some motors settle a percent or two short of fully open/closed (reporting 98% when commanded to 100%) and, without it, the integration would resend the same target every cycle — producing the audible relay clicking some covers make. Raising the tolerance widens the dead-band so those covers stop being re-commanded. The dead-band applies to **all** callers, including force and weather-safety overrides: if the cover is already within tolerance of a safety target, no command is sent. The one exception is the sun entering/leaving validity, which always re-confirms position regardless of tolerance.
 
 **What blocks a retry**
 
