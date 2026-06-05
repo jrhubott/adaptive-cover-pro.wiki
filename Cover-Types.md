@@ -8,3 +8,7 @@
 | **Movement** | Up/Down                       | In/Out                          | Tilting                         | Up/Down + Tilt                  |
 |              | [variables](Configuration-Vertical)        | [variables](Configuration-Horizontal)        | [variables](Configuration-Tilt) | [details](Venetian-Blinds)      |
 | **Note**     |                               |                                 |                                 | Single HA entity with both `set_cover_position` and `set_cover_tilt_position`. See [Venetian Blinds](Venetian-Blinds) for hardware compatibility and migration from paired instances. |
+
+### Oscillating (drop-arm) awning
+
+A variant of the horizontal awning whose arm **sweeps through an arc** as it opens, so the fabric angle is a function of the open percentage rather than a fixed value (e.g. Somfy PositionableScreen). Choose **Oscillating awning (drop-arm)** in the cover-type picker. See [Oscillating Awning](Configuration-Oscillating-Awning) for the geometry parameters and the angle-vs-position model.

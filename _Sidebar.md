@@ -18,6 +18,7 @@
 **📐 Cover Types**
 - [Vertical](Configuration-Vertical)
 - [Horizontal](Configuration-Horizontal)
+- [Oscillating Awning](Configuration-Oscillating-Awning)
 - [Tilt](Configuration-Tilt)
 - [Venetian (Dual-Axis)](Venetian-Blinds)
 
