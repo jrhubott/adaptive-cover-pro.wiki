@@ -12,7 +12,7 @@
 | Offset Sunrise Time | 0 | -120–120 | Additional minutes before (negative) or after (positive) sunrise |
 | Sunset Time Entity | _none_ | sensor / input_datetime | Optional entity whose state is a datetime. When set, replaces the astral-computed sunset as the window boundary. See [Elevation-defined sunset/sunrise](#elevation-defined-sunsetsunrise-custom-entity-source) below. |
 | Sunrise Time Entity | _none_ | sensor / input_datetime | Optional entity whose state is a datetime. When set, replaces the astral-computed sunrise as the morning window-close boundary. See [Elevation-defined sunset/sunrise](#elevation-defined-sunsetsunrise-custom-entity-source) below. |
-| Inverse State | False | | Inverts position logic: 0% = fully open, 100% = fully closed. Use for covers that report position backwards. Cannot be combined with Position Calibration. |
+| Inverse State | False | | Inverts position logic: 0% = fully open, 100% = fully closed. Use for covers that report position backwards. Cannot be combined with Position Calibration. If the *card* still displays the cover inverted, see [Dashboard Cards](Dashboard-Cards#card-shows-the-cover-inverted-open-vs-closed-swapped). |
 | Open/Close Threshold | 50 | 1–99 | For covers that only support open/close (no position control): positions below this value send a "close" command; at or above send "open". |
 | Enable Position Calibration | False | | Enables the Position Calibration step for non-linear or range-limited covers. See [Position Calibration](#position-calibration-range-adjustment) below. |
 

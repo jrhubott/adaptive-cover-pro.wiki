@@ -106,6 +106,64 @@ The cards use the `unique_id` of each ACP entity (via Home Assistant's entity re
 
 The integration's **"Only engage manual override from Adaptive Cover Pro commands"** option (Automation → Manual Override, v2.23.0+) restricts manual-override engagement to commands routed through ACP itself. The cards are fully compatible: every command they send — click-to-set on the cover bars, position sliders in the more-info dialog, the Resume Auto pill, the custom-position slot toggles, and the integration's switches and buttons — goes through the ACP proxy entity or an `adaptive_cover_pro.*` service. With the option on, all card-driven actions continue to engage manual override exactly as before, while position changes from outside ACP (other automations, the default HA cover card, physical/RF remotes) are ignored. See [Tips and Tricks → ACP-only manual override](Tips-and-Tricks#acp-only-manual-override).
 
+### Card shows the cover inverted (open vs. closed swapped)
+
+If a cover bar, tile, or the Sky Compass draws the cover as open when it's
+physically closed (or the reverse), the cover is reporting its position
+**backwards** — `0 = open / 100 = closed`, the opposite of Home Assistant's
+convention (`100 = open / 0 = closed`). The cards render exactly the position
+the cover entity reports, so there is deliberately **no per-card "invert"
+toggle**: flipping it on one card would still leave the default HA cover card,
+voice assistants, and automations reading the cover wrong. Fix it once at the
+source and every surface corrects together.
+
+**Option A — Integration Inverse State toggle (simplest).** In the ACP entry's
+**Options → Position** step, enable **Inverse State**. ACP then treats the cover
+as `0 = open / 100 = closed`, and the cards display the corrected position.
+Inverse State can't be combined with Position Calibration — pick one. See
+[Inverse State](Configuration-Position#position--thresholds).
+
+**Option B — Normalising template cover (most universal).** Wrap the physical
+cover in a Home Assistant
+[template cover](https://www.home-assistant.io/integrations/cover.template/)
+that flips the position back to HA's convention, then point ACP (and your
+dashboards) at the template entity instead of the raw cover.
+
+```yaml
+# configuration.yaml
+cover:
+  - platform: template
+    covers:
+      living_room_blind_normalised:
+        device_class: blind
+        friendly_name: "Living Room Blind (normalised)"
+        # Source reports 0 = open / 100 = closed — flip it to HA's convention.
+        position_template: >
+          {{ 100 - (state_attr('cover.living_room_blind', 'current_position') | int(0)) }}
+        open_cover:
+          service: cover.close_cover
+          target: { entity_id: cover.living_room_blind }
+        close_cover:
+          service: cover.open_cover
+          target: { entity_id: cover.living_room_blind }
+        set_cover_position:
+          service: cover.set_cover_position
+          target: { entity_id: cover.living_room_blind }
+          data:
+            position: "{{ 100 - position }}"
+        stop_cover:
+          service: cover.stop_cover
+          target: { entity_id: cover.living_room_blind }
+```
+
+Point your ACP entry at `cover.living_room_blind_normalised` and the cards track
+it correctly.
+
+**Which to choose:** Option A is a single toggle and best when ACP is the only
+thing driving the cover. Option B normalises the entity for the whole of Home
+Assistant — worth the extra YAML when other cards, scripts, or voice assistants
+also touch the cover.
+
 ---
 
 ## Reporting issues
