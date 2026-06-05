@@ -61,6 +61,8 @@ If the cover moved but not to the expected position, check the `sun_position` an
 
 **Debug toggles without the UI.** Most debug-relevant options (enable/disable integration, motion/climate/cloud toggles, delta thresholds, custom position slots) can be flipped from an automation using the [Runtime Configuration Services](Runtime-Configuration-Services) instead of the options flow; useful when reproducing an issue on a live install.
 
+**Card shows the cover inverted (open/closed swapped).** If the cover bars, tile, or Sky Compass draw the cover open when it's physically closed (or the reverse), the cover is reporting its position backwards (`0 = open / 100 = closed`). Fix it at the source — the integration's **Inverse State** toggle or a normalising template cover — not per-card. Full walkthrough: [Dashboard Cards → inverted cover display](Dashboard-Cards#card-shows-the-cover-inverted-open-vs-closed-swapped).
+
 ### Step 8: Manual Override Triggered Unexpectedly
 
 If the decision trace shows `manual_override` and you didn't actually touch the cover, the integration is reading a state change that didn't come from its own commands. Common causes:
