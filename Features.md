@@ -2,7 +2,7 @@
 
 ### Core sun tracking
 
-- Individual service devices for [`vertical`, `horizontal`, and `tilted` covers](Cover-Types)
+- Individual service devices for [`vertical`, `horizontal`, `tilted`, and `oscillating drop-arm awning` covers](Cover-Types)
 - Two calculation modes, [Basic and Climate](How-It-Decides), both wrapped by a shared override pipeline
 - Binary sensor tracking when the sun is in front of the window
 - `start` and `end` time sensors
