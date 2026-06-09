@@ -33,6 +33,7 @@ If you're not sure where to look, start with `decision_trace`.
 | `in_time_window` | True when inside the configured operational hours. |
 | `sun_azimuth`, `sun_elevation`, `gamma` | Current solar geometry — see also `sun_position`. |
 | `in_field_of_view`, `elevation_valid`, `in_blind_spot`, `sunset_window_active` | Sun-validity flags the solar/default handlers consult. |
+| `sun_state` | One-word classification of the sun's relationship to the window, derived from the validity primitives: `hitting` (direct sun is valid and the solar handler is engaging), `in_fov_not_valid` (sun is within the field of view but not driving the cover — e.g. elevation out of range, blind spot, or sunset window active), or `outside_fov` (sun is outside the tracking arc). Mirrored into the downloaded diagnostics under `sun_validity`. |
 | `weather_active_conditions`, `weather_in_clear_delay` | Only present when the weather handler is winning. |
 | `custom_position_active_slot` | Only present when a Custom Position handler wins. 1-based slot number (1–4) identifying which custom position slot is in control. Lets automations and the companion card branch on the active slot without parsing the reason string. |
 | `custom_position_minimum_mode` | Only present when the winning slot uses minimum mode. `true` when the configured floor is raising the cover above the raw autonomous calculation (floor is actively constraining); `false` when the raw calc already meets or exceeds the floor (floor is a no-op). Absent in exact mode or on the `use_my` path. |
@@ -244,7 +245,7 @@ The JSON contains:
 - `position` — calculated position, control status, position explanation, delta/time thresholds, geometric calc details
 - `decision_trace` — full per-handler decision chain
 - `time_window` — operational hours state and configured defaults
-- `sun_validity` — elevation, blind-spot, sunset-window flags
+- `sun_validity` — elevation, blind-spot, sunset-window flags, plus the derived `sun_state` (`hitting` / `in_fov_not_valid` / `outside_fov`)
 - `climate` — active temperature, indoor/outdoor, strategy, climate conditions
 - `last_action`, `last_skipped_action` — most recent command + most recent skip
 - `covers` — live cover entity states and capabilities

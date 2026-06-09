@@ -9,6 +9,11 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2.27.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.27.0) — 2026-06-08
+- **Minimize movements** — opt-in sun tracking that snaps to a few fixed coverage levels instead of following the sun continuously, cutting motor movements while never letting in more direct sun. → [Sun Tracking](Configuration-Sun-Tracking#minimize-movements)
+- **Sun-state classification** — the `decision_trace` sensor (and downloaded diagnostics) now expose a one-word `sun_state` — `hitting`, `in_fov_not_valid`, or `outside_fov` — so dashboards and automations can read at a glance why solar tracking is or isn't engaging. → [Diagnostic Sensors](Diagnostic-Sensors)
+- **Forecast matches runtime** — the position forecast now runs through the same position primitives as the live pipeline, so its samples honour min/max limits, the 1% floor, rounding, and minimize-movements quantization exactly as the cover will. → [Diagnostic Sensors](Diagnostic-Sensors)
+
 ### [v2.26.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.26.0) — 2026-06-07
 - **Oscillating (drop-arm) awning cover type** — a new cover type with arm-sweep geometry, appearing automatically in the cover-type picker. → [Oscillating Awning](Configuration-Oscillating-Awning)
 - **Schedule window exposed** — `schedule_start` and `schedule_end` are now published as attributes on the control-status sensor, so the active automation window is visible to dashboards and automations. → [Diagnostic Sensors](Diagnostic-Sensors)
