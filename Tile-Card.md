@@ -74,6 +74,8 @@ In the visual editor these are grouped under a collapsible **Badges** section.
 
 Combine `show_controls: false`, `show_badge: false`, and `show_position: false` to reduce the tile to just an icon + name + optional summary — handy when you're stacking many instances in a narrow column and only need the headline.
 
+When you do keep the controls, the tile measures its own width (a CSS container query, not the viewport) and drops the `↑■↓` control row onto its own line below a narrow threshold. This keeps the icons and labels from truncating when the card lands in a narrow Sections column, where viewport-based breakpoints can't see the actual column width.
+
 ---
 
 ## What the badge means

@@ -47,6 +47,12 @@ For the complete change history including bug fixes, see the full release notes:
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.5.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.5.0) — 2026-06-08
+- **Three-state sun dot** — the compass and elevation-chart sun dot now distinguishes hitting (gold), in-FOV-but-not-valid (light yellow), and outside-FOV (dim), reading the integration's `decision_trace.sun_state` with a graceful fallback on older builds. → [Sky Compass Card](Sky-Compass-Card)
+- **Sections layout sizing** — all three cards advertise grid options so the Home Assistant Sections view sizes and resizes them correctly. → [Dashboard Cards](Dashboard-Cards#sections-layout)
+- **Narrow-column tile reflow** — the tile card measures its own width and drops the controls onto their own row in narrow Sections columns instead of truncating. → [Tile Card](Tile-Card)
+- **Cover-bar / compass color match** — cover-bar fill colors now align with the sky-compass palette, and the compass override wedge matches the window color. → [Dashboard Cards](Dashboard-Cards)
+
 ### [v2.4.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.4.0) — 2026-06-07
 - **Actual-vs-target cover wedge** — the sky compass draws a second wedge showing the gap between where a cover is commanded and where it physically sits. → [Sky Compass Card](Sky-Compass-Card)
 - **Multi-window FOV ribbon** — each window contributes its own stacked field-of-view row inside the elevation chart grid. → [Sky Compass Card](Sky-Compass-Card)

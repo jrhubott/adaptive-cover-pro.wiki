@@ -54,6 +54,12 @@ Full reference: **[Sky Compass Card](Sky-Compass-Card)** — multi-entry overlay
 
 ---
 
+## Sections layout
+
+All three cards declare their own grid sizing, so Home Assistant's **Sections** view places and resizes them correctly without manual tuning. Each card reports a sensible default column span and row count along with min/max bounds; the full panel card also grows its row count with the number of sections you've enabled. Drag a card's resize handle in the Sections editor and it snaps to those bounds instead of the one-size-fits-all default HA applies to cards that don't advertise a size.
+
+---
+
 ## Installation
 
 Installing the bundle once registers all three cards.

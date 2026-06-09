@@ -22,7 +22,7 @@ If you only have one ACP instance and want everything at a glance, the full [Pan
 
 ## What you see
 
-- **Single sun dot**: azimuth and elevation are global, so one dot is accurate regardless of how many entries you overlay. The dot glows gold when *any* entry reports the sun in front of its window.
+- **Single sun dot**: azimuth and elevation are global, so one dot is accurate regardless of how many entries you overlay. The dot is color-coded by state: **gold** when the sun is actually hitting a window (valid direct sun), **light yellow** when it sits inside a window's field of view but isn't a valid hit yet, **dim** when it's above the horizon but outside every FOV, and a faint night disc below the horizon. The state comes straight from the integration's `decision_trace.sun_state` attribute when available, and falls back to deriving it from `direct_sun_valid` + `sun_position.in_fov` on older integration builds.
 - **One FOV wedge per entry**, color-coded from a fixed palette (blue, orange, green, red, purple, teal, pink, wrapping at 8). Wedges are translucent so overlapping areas darken, a useful visual cue when two windows share a direction.
 - **One window-normal arrow per entry** in the matching color.
 - **One blind-spot wedge per entry** (hatched, matching color).
@@ -90,7 +90,7 @@ Open **Settings → Devices & Services**, click each Adaptive Cover Pro instance
 
 The card detects how many valid entries you gave it and adjusts the legend and stats:
 
-- **Single entry**: legend shows generic labels ("Sun (in FOV)", "Window FOV", "Cover closed", etc.), effectively the same presentation as the sky compass inside the full [Panel Card](Panel-Card).
+- **Single entry**: legend shows generic labels (a single "Sun" entry whose swatch tracks the live sun-dot state, plus "Window FOV", "Cover position", etc.), effectively the same presentation as the sky compass inside the full [Panel Card](Panel-Card).
 - **Multiple entries**: legend shows one row per entry with its color swatch, entry title, and a live "in FOV" chip. Stats show one row per entry with γ and window azimuth.
 
 Entries whose `sun_sensor` hasn't populated yet (integration still warming up, or the entry was deleted) are silently skipped from the overlay and the legend. If *every* entry is missing, the card renders a placeholder.
