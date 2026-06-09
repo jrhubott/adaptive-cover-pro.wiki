@@ -1,4 +1,4 @@
-**[🏠 Home](Home)** · **[✨ Features](Features)**
+**[🏠 Home](Home)** · **[✨ Features](Features)** · **[📰 What's New](Whats-New)**
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/jrhubott)
 

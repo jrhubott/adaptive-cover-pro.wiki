@@ -1,0 +1,76 @@
+# What's New
+
+A curated, newest-first list of recent user-facing features across **Adaptive Cover Pro** (the integration) and its **companion Lovelace card**. Each entry links to the documentation for that feature.
+
+For the complete change history including bug fixes, see the full release notes:
+[Integration releases](https://github.com/jrhubott/adaptive-cover-pro/releases) · [Card releases](https://github.com/jrhubott/adaptive-cover-pro-card/releases).
+
+---
+
+## Integration
+
+### [v2.26.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.26.0) — 2026-06-07
+- **Oscillating (drop-arm) awning cover type** — a new cover type with arm-sweep geometry, appearing automatically in the cover-type picker. → [Oscillating Awning](Configuration-Oscillating-Awning)
+- **Schedule window exposed** — `schedule_start` and `schedule_end` are now published as attributes on the control-status sensor, so the active automation window is visible to dashboards and automations. → [Diagnostic Sensors](Diagnostic-Sensors)
+
+### [v2.25.1](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.25.1) — 2026-06-03
+- **Venetian tilt-only custom positions** — a custom-position slot can adjust just the slat tilt and leave the carriage position under pipeline control. → [Custom Position](Configuration-Custom-Position#tilt-only-mode-venetian)
+
+### [v2.25.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.25.0) — 2026-06-02
+- **Configurable position-match tolerance** — set how close a cover's reported position must be to its target before it counts as "matched", silencing redundant commands from covers that report slightly off. → [Position](Configuration-Position)
+- **Full-day position forecast** — the forecast sensor now spans the whole calendar day (00:00 → 24:00) on a midnight-aligned axis, so the companion card's forecast strip lines up cleanly. → [Diagnostic Sensors](Diagnostic-Sensors)
+
+### [v2.23.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.23.0) — 2026-05-26
+- **Position forecast sensor** — a new diagnostic sensor projecting today's solar-tracked position forward, consumed by the companion card. → [Diagnostic Sensors](Diagnostic-Sensors)
+- **`adaptive_cover_pro.stop` service** — stop a cover through the ACP stack so the stop is ACP-stamped instead of read as a manual override. → [Runtime Configuration Services](Runtime-Configuration-Services)
+- **`manual_ignore_external` option** — limit manual-override detection to ACP-issued commands so RF remotes and external automations don't pause control. → [Automation](Configuration-Automation)
+- **Custom-position slot enable/disable** — silence a configured custom-position slot with a per-slot toggle without losing its settings. → [Custom Position](Configuration-Custom-Position)
+- **My-preset entities gated by a toggle** — the Somfy "My" button and number entities are now opt-in via a config toggle (existing entries are migrated automatically). → [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS)
+- **Home Assistant unit system in the UI** — geometry config displays in your configured unit system and sensors carry unit attributes. → [v2.23.0 release notes](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.23.0)
+
+### [v2.22.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.22.0) — 2026-05-22
+- **My Position (Somfy "My") button + number entities** — a pipeline-aware button to send the motor's programmed "My" preset, plus a runtime-configurable number for its value. → [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS)
+- **Custom sunrise/sunset time entities** — supply seasonally-adjusted sunrise/sunset boundaries from your own entities (e.g. Sun2). → [Sun Tracking](Configuration-Sun-Tracking)
+
+### [v2.21.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.21.0) — 2026-05-17
+- **Configurable venetian post-settle hold** — the delay between carriage settle and tilt dispatch is now a setting (0–10 s) instead of a hard-coded constant, for actuators with slow tilt re-assert. → [Tilt](Configuration-Tilt)
+- **`adaptive_cover_pro.set_position` service** — move a cover to a position while respecting custom-position minimum-mode floors (use this instead of `cover.set_cover_position`). → [Runtime Configuration Services](Runtime-Configuration-Services)
+
+---
+
+## Companion Card
+
+The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
+
+### [v2.4.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.4.0) — 2026-06-07
+- **Actual-vs-target cover wedge** — the sky compass draws a second wedge showing the gap between where a cover is commanded and where it physically sits. → [Sky Compass Card](Sky-Compass-Card)
+- **Multi-window FOV ribbon** — each window contributes its own stacked field-of-view row inside the elevation chart grid. → [Sky Compass Card](Sky-Compass-Card)
+- **Schedule window across all cards** — the automation schedule window is shaded on the elevation chart and shown as an off-schedule badge on the decision strip and tile card. → [Dashboard Cards](Dashboard-Cards)
+
+### [v2.3.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.3.0) — 2026-06-02
+- **Live card-picker previews** — all three cards now render a live preview in the Lovelace card picker using a real config entry from your install. → [Dashboard Cards](Dashboard-Cards)
+
+### [v2.2.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.2.0) — 2026-05-31
+- **Sun Today elevation chart** — a 24-hour sun-elevation curve clipped to the window's FOV and elevation limits, on both the sky compass and the tile more-info dialog. → [Sky Compass Card](Sky-Compass-Card)
+
+### [v2.1.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.1.0) — 2026-05-31
+- **Tile badge overhaul** — the contextual badge moves inline onto the state row, the Resume action folds into a tappable badge, a "Cloudy" cloud-suppression badge is added, and every badge kind becomes individually toggleable (grouped in the editor). → [Tile Card](Tile-Card)
+
+### [v2.0.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.0.0) — 2026-05-26
+- **Tile card** — a new compact single-row card: icon, name, position, ↑■↓ controls, a contextual badge, and an inline Resume button. → [Tile Card](Tile-Card)
+- **ACP more-info dialog** — a card-rendered dialog with the plain-English decision sentence, target position, per-cover bars, forecast strip, control toggles, and a collapsible advanced section. → [Panel Card](Panel-Card)
+- **Forecast strip** — a hand-drawn SVG strip plotting today's projected position with hover snapping and sunrise/sunset/FOV event markers. → [Panel Card](Panel-Card#forecast-strip)
+- **Full localization (EN/FR)** — every card surface routes through a translation layer, with the locale read from Home Assistant. → [v2.0.0 release notes](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.0.0)
+
+### [v1.7.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v1.7.0) — 2026-04-30
+- **FOV wedge respects elevation limits** — when `min_elevation`/`max_elevation` are set, the sky-compass wedge becomes an annular sector instead of a full pie slice. → [Sky Compass Card](Sky-Compass-Card)
+
+### [v1.6.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v1.6.0) — 2026-04-29
+- **Sky Compass legend toggle** — click a legend row to hide or show that cover's overlays (session-only). → [Sky Compass Card](Sky-Compass-Card)
+
+### [v1.5.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v1.5.0) — 2026-04-24
+- **Configurable north offset** — rotate the entire compass (sun, wedges, labels) with a `north_offset` setting while readouts stay in true degrees. → [Sky Compass Card](Sky-Compass-Card)
+- **Per-cover color overrides** — give each cover an explicit color on the standalone sky compass, merged over the auto-assigned palette. → [Sky Compass Card](Sky-Compass-Card)
+
+### [v1.4.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v1.4.0) — 2026-04-23
+- **Sky Compass card** — a new standalone card overlaying multiple windows' FOV, blind spot, and cover position on a shared sun compass. → [Sky Compass Card](Sky-Compass-Card)

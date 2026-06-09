@@ -10,6 +10,7 @@ Home Assistant custom integration that controls vertical blinds, horizontal awni
 
 | | |
 |-|-|
+| 📰 **What's new** | [Recent features across the integration and card](Whats-New) |
 | 🚀 **New install** | [Installation](Installation) → [First-Time Setup](First-Time-Setup) → [Cover Types](Cover-Types) |
 | 🔄 **Migrating** | [From Custom Repository](Migrating-from-Custom-Repository) · [From Adaptive Cover](Migrating-from-Adaptive-Cover) |
 | 🧠 **Understand the logic** | [How It Decides](How-It-Decides) · [Basic Mode](Basic-Mode) · [Climate Mode](Climate-Mode) · [Enhanced Geometric Accuracy](Enhanced-Geometric-Accuracy) |
