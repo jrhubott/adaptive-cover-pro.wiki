@@ -27,6 +27,8 @@ These settings control how the integration detects overcast or low-light conditi
 >
 > ⚠️ **Is Sunny Sensor only replaces the weather-state check.** If you also configure a Lux, Irradiance, or Cloud Coverage entity, those remain live and can trigger suppression independently even when Is Sunny Sensor reads ON. If debouncing is your goal, use Is Sunny Sensor as the **single** cloud-suppression signal and leave the Lux / Irradiance / Cloud Coverage entity fields unset. See [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days) for worked examples.
 
+> 💡 **Lux, Irradiance, and Cloud Coverage Threshold each accept a Jinja2 template** as well as a fixed number, so the trigger point can follow a sensor, a helper, or the time of year. See [Templated Thresholds](Templated-Thresholds).
+
 ---
 
 ### Temperature & Climate
@@ -44,3 +46,5 @@ These settings enable climate-aware cover control based on indoor and outdoor te
 | Presence Entity | None | | Binary sensor for room occupancy. When configured and the room is unoccupied, climate mode is skipped. |
 | Transparent Blind | False | | Enable for sheer or translucent blinds. Affects the winter-open strategy: a transparent blind still filters some light even when fully open, so the integration uses a calculated position rather than fully opening. |
 | Winter Close for Insulation | False | | When ON: in winter conditions (cold outdoor temperature), close covers at night for thermal insulation, even when there is no sun. |
+
+> 💡 **Minimum Comfort Temperature, Maximum Comfort Temperature, and Outdoor Temperature Threshold each accept a Jinja2 template** as well as a fixed number, so the comfort band can shift by season, presence, or an `input_number` helper without an external automation. See [Templated Thresholds](Templated-Thresholds), and [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds) for a worked example.

@@ -31,6 +31,7 @@
 - [Force Override](Configuration-Force-Override)
 - [Weather Safety](Configuration-Weather-Safety)
 - [Climate](Configuration-Climate)
+- [Templated Thresholds](Templated-Thresholds)
 - [Blindspot](Configuration-Blindspot)
 - [Summary Screen](Configuration-Summary-Screen)
 - [Debug & Diagnostics](Configuration-Debug-Diagnostics)

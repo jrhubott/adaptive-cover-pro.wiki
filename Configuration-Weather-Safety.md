@@ -17,3 +17,5 @@ The Weather Override handler (priority 90) moves covers to a safe retract positi
 | Minimum Position Mode | Off | | When enabled, the override position acts as a minimum floor: the cover won't close below it, but higher positions from solar tracking are still allowed. When disabled (default), the cover is always sent to the exact override position. |
 | Recovery Timeout | 0 s | 0–3600 | Seconds to wait after all conditions clear before resuming automatic control. Prevents covers from rapidly cycling when conditions are borderline. |
 | Bypass Automatic Control | True | | When `on`, weather override fires even if Automatic Control is disabled. Ensures safety-critical retraction always happens. |
+
+> 💡 **Wind Speed Threshold, Rain Rate Threshold, and Wind Direction Tolerance each accept a Jinja2 template** as well as a fixed number, so the safety limits can vary by season or by an upstream sensor. A template that fails to render falls back to the field default for that cycle. See [Templated Thresholds](Templated-Thresholds).
