@@ -9,7 +9,7 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
-### [v2.28.0-beta.5](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.5) — 2026-06-11 _(beta)_
+### [v2.28.0-beta.6](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.6) — 2026-06-11 _(beta)_
 - **Templates in threshold fields** — nine numeric threshold fields (comfort temperatures, outdoor threshold, lux, irradiance, cloud coverage, wind speed, rain rate, wind direction tolerance) accept a Jinja2 template instead of a fixed number, rendered to a value once per cycle with a safe fallback when a template fails. → [Templated Thresholds](Templated-Thresholds)
 - **Motion occupancy template** — an optional condition template on Motion Override that counts as presence when it renders truthy, OR'd with the configured motion sensors. → [Templated Thresholds](Templated-Thresholds#motion-occupancy-template)
 
