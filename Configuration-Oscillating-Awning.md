@@ -44,9 +44,31 @@ From the reporter's measurements ([#412](https://github.com/jrhubott/adaptive-co
 
 Enter Arm Length `0.8`, Arm Angle When Closed `0`, Arm Angle When Fully Open `175`, and your window height. At 50 % open the arm sits at ≈ 87.5°.
 
+### Choosing the right Arm Angle When Fully Open
+
+This is the most important parameter to get right. Set it to the angle where the arm reaches its **maximum useful horizontal projection** -- not necessarily the arm's full mechanical travel.
+
+For a typical drop-arm awning the arm swings from roughly vertical (0°) outward. Horizontal projection peaks when the arm is at 90° and then *decreases* as the arm continues past horizontal. At 180° the arm points straight back at the wall and provides no shade at all.
+
+| Setting | What it means |
+| --- | --- |
+| `max_angle = 90°` | 100 % open = arm horizontal = maximum shade. Recommended for most drop-arm awnings. |
+| `max_angle = 175°` | 100 % open = arm nearly wall-pointing. Maximum shade occurs around 51 % open. |
+| `max_angle = 180°` | Same problem: maximum shade at exactly 50 % open; positions above 50 % reduce shade. |
+
+**Why does this matter?** The integration computes the minimum arm extension needed to shade the window and then maps it back to a position percentage. With `max_angle=90`, that full-extension result maps to positions near 100 %. With `max_angle=180`, the same full-extension result maps to 50 % because arcsin is bounded at 90 degrees. You will observe the awning seeming to "cap" well below your `max_position` setting -- this is correct geometry, not a bug.
+
+If your awning's arm physically travels past horizontal (e.g. for ventilation or fabric tension) but the useful shading range ends at horizontal, set `Arm Angle When Fully Open = 90`. The integration will still command any position from 0-100 % of that range.
+
+### max_position is a ceiling, not a target
+
+`max_position` (under Position Settings) caps how far the integration will command the awning -- it will never send a position above this value. It does not instruct the integration to drive toward that position. The engine computes the geometrically required extension for shade at the current sun angle and then applies the ceiling. Setting `max_position = 93 %` means "never go above 93 %, but only extend as far as the sun angle requires."
+
+To always drive to a fixed position when the sun is in the window's field of view, use a [Custom Position handler](Configuration-Custom-Position).
+
 ### Notes & limitations
 
 - This is a first-order geometric model (linear arm sweep, arc projection). It captures the essential angle-vs-extension behaviour; if your hardware's angle curve is non-linear, the closed/open angles still bound the sweep correctly.
-- Everything else — [sun tracking](Configuration-Sun-Tracking), [position limits](Configuration-Position), [climate](Configuration-Climate), [weather safety](Configuration-Weather-Safety), overrides — works exactly as it does for other cover types.
+- Everything else -- [sun tracking](Configuration-Sun-Tracking), [position limits](Configuration-Position), [climate](Configuration-Climate), [weather safety](Configuration-Weather-Safety), overrides -- works exactly as it does for other cover types.
 
 See also: [Cover Types](Cover-Types) · [Horizontal awning](Configuration-Horizontal).
