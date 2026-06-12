@@ -2,6 +2,8 @@
 
 Up to 5 custom position slots, each pairing a trigger (one or more binary sensors, an optional Jinja2 condition template, or both) with a fixed cover position. When the slot is active, the cover moves to the configured position; each slot has an independently configurable priority (1–100).
 
+**All custom position slots fire even when Automatic Control is disabled** — a sensor-triggered override overrides the auto-control toggle. This is intentional: if a sensor is on, the cover moves regardless of whether the automation switch is off.
+
 **Slot 5 at priority 100 is the safety-priority slot** — it inherits the semantics of the former [Force Override](Configuration-Force-Override) feature. If you were using Force Override, your configuration has been migrated to slot 5 automatically. See [Safety Priority](#safety-priority-the-force-override-replacement) below.
 
 | Variable | Default | Range | Description |
