@@ -2,8 +2,6 @@
 
 Up to 5 custom position slots, each pairing a trigger (one or more binary sensors, an optional Jinja2 condition template, or both) with a fixed cover position. When the slot is active, the cover moves to the configured position; each slot has an independently configurable priority (1–100).
 
-**All custom position slots fire even when Automatic Control is disabled** — a sensor-triggered override overrides the auto-control toggle. This is intentional: if a sensor is on, the cover moves regardless of whether the automation switch is off.
-
 **Slot 5 at priority 100 is the safety-priority slot** — it inherits the semantics of the former [Force Override](Configuration-Force-Override) feature. If you were using Force Override, your configuration has been migrated to slot 5 automatically. See [Safety Priority](#safety-priority-the-force-override-replacement) below.
 
 | Variable | Default | Range | Description |
@@ -26,12 +24,25 @@ Weather(90) → Manual(80) → Custom(1–100) → Motion(75) → Cloud(60) → 
 
 Custom position slots are evaluated in descending priority order. A slot at priority 100 fires before Weather (90). A slot at default priority 77 fires after Manual (80) but before Motion (75). Multiple slots can be configured at different priorities to stack logic.
 
+## Automatic Control and the schedule window
+
+These are two separate gates, and custom position slots interact with them differently.
+
+**Automatic Control (the toggle switch):** all custom position slots fire even when Automatic Control is disabled. The cover moves to the configured position regardless of whether the automation switch is off. This is intentional — a sensor-triggered override is an explicit user action that should take effect immediately.
+
+**Schedule window (start/end time):** only priority-100 slots bypass the time window. Slots at default priority (77) or any other priority below 100 are blocked outside the configured start/end window and do not send a command. If you need a custom position to fire at any hour — a storm shutter, a security input, anything that can't wait for the window to open — set its priority to 100.
+
+The difference matters most for night-time or off-hours use cases. A slot at priority 77 with auto control off: **fires**. The same slot outside the time window at 2 AM: **does not fire**.
+
+Priority-100 slots also retry via the reconciliation path when a cover misses a command (e.g. it was in transit). Slots at lower priorities do not — if the command didn't land, it won't be resent.
+
 ## Safety Priority — the Force Override replacement
 
 Any custom position slot whose priority is set to **100** inherits the former Force Override safety semantics:
 
 - Commands fire **outside the configured start/end schedule window** — a safety-priority slot is never blocked by the time window.
 - Both the **delta-position** and **delta-time** send gates are bypassed — the command goes out immediately regardless of how recently the cover was last commanded.
+- Commands are **retried by the reconciliation loop** if the cover missed them (e.g. during transit).
 - When the slot deactivates, the cover returns immediately to the pipeline-calculated position, bypassing the delta gates on release as well.
 
 **Slot 5 at priority 100** is the default migration target. If your install had Force Override configured before v2.28.0-beta.7, the v3.2 migration copied your sensors and position into slot 5 automatically. No action required — your Force Override behaviour is preserved exactly.
