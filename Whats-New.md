@@ -9,6 +9,10 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2.28.0-beta.8](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.8) — 2026-06-12 _(beta)_
+- **Editable FOV sliders in Measurements mode** — the left/right FOV sliders are now shown in Measurements mode instead of hidden, pre-filled with the angle derived from your window width and reveal depth. Accept the suggested value or override either side independently. → [Sun Tracking](Configuration-Sun-Tracking)
+- **Configuration Summary hides template internals** — threshold fields that hold a Jinja2 template now show `[template]` in the Configuration Summary instead of the raw expression. → [Templated Thresholds](Templated-Thresholds)
+
 ### [v2.28.0-beta.7](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.7) — 2026-06-11 _(beta)_
 - **Force Override merged into Custom Positions** — Force Override is no longer a separate config step. Any custom position slot set to priority 100 inherits the same safety semantics: commands fire outside the schedule window and bypass all send gates. Existing Force Override config migrates automatically into slot 5. → [Custom Position](Configuration-Custom-Position#safety-priority-the-force-override-replacement)
 - **Multi-sensor OR and condition templates on Custom Position slots** — each slot now accepts a list of binary sensors (any one active triggers the slot) plus an optional Jinja2 condition template with OR/AND combine mode. → [Custom Position](Configuration-Custom-Position)
