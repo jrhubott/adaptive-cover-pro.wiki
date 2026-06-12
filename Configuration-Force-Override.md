@@ -1,33 +1,25 @@
 ## Force Override
 
-Force Override is the **highest-priority handler** in the pipeline (priority 100). When any configured binary sensor turns `on`, the cover immediately moves to the configured position, bypassing every other handler, including weather safety, manual override, and climate mode.
+> **As of v2.28.0-beta.7, Force Override is no longer a separate config step.** Its functionality has been merged into [Custom Positions](Configuration-Custom-Position) — any slot set to priority 100 carries the same safety semantics. Existing configurations migrate automatically. See [Custom Position → Safety Priority](Configuration-Custom-Position#safety-priority-the-force-override-replacement) for full documentation.
 
-Force override fires even when **Automatic Control** is disabled. It is the one handler that cannot be bypassed.
+---
 
-| Variable | Default | Range | Description |
-| -------- | ------- | ----- | ----------- |
-| Force Override Sensors | [] | | Binary sensors that trigger the override when any is `on`. Leave empty to disable Force Override. |
-| Force Override Position | 0 | 0–100 | Cover position (%) to move to when a sensor is active. Default 0% = fully closed/retracted. |
-| Minimum Position Mode | False | | When ON: the override position acts as a minimum floor; the cover will not go below it, but higher positions from solar tracking or other handlers are still allowed through. When OFF (default): the cover is always sent to the exact override position. |
+### What changed
 
-### How it fits in the pipeline
+The standalone Force Override step has been removed from the config flow. Its behaviour — a sensor-triggered override that fires outside the schedule window and bypasses all send gates — is now expressed as a **Custom Position slot at priority 100**.
 
-```
-✅ Force(100) → Weather(90) → Manual(80) → Custom(77) → Motion(75) → Cloud(60) → Climate(50) → Glare(45) → Solar(40) → Default(0)
-```
+**Nothing breaks on upgrade.** The v3.2 minor migration copies your `force_override_sensors`, `force_override_position`, and `force_override_min_mode` settings into Custom Position slot 5 at priority 100 automatically. If you downgrade, the legacy keys are still present and the old Force Override handler resumes operation.
 
-Force is evaluated first. If any configured sensor is `on`, the pipeline stops and no other handler runs.
+### Migration guide
 
-### Common use cases
+1. After upgrading to v2.28.0-beta.7 or later, open your cover's options → **Custom Positions**.
+2. Slot 5 should contain your previous trigger sensor and target position at priority 100.
+3. The safety semantics are identical: the slot fires outside the time window, bypasses delta gates, and forces an immediate return to the calculated position on release.
 
-- **Emergency retract**: a physical button or alarm sensor that immediately closes all covers
-- **Panic close**: a security system integration that overrides everything when the alarm is armed
-- **Scene lock**: a scene-activation binary sensor that holds covers at a fixed position for a presentation or event
+### service: set_force_override
 
-### Minimum Position Mode
+The `adaptive_cover_pro.set_force_override` service is **deprecated** as of v2.28.0-beta.7 and will be removed in a future release. It currently works as a shim that writes Custom Position slot 5 at safety priority and logs a deprecation warning. Replace calls with `adaptive_cover_pro.set_custom_position` targeting slot 5.
 
-With **Minimum Position Mode ON**, the override position sets a floor rather than an exact target. For example, if Force Override Position is 20% and the solar handler calculates 60%, the cover stays at 60%; but if the solar handler calculates 10%, the cover is held at 20%.
+### Full documentation
 
-This is useful for setups where you want to guarantee a minimum opening (e.g. always at least 20% open for ventilation) but still allow the cover to open wider based on sun position.
-
-> **Note:** The configured **sunset position** and **weather safety override** are not affected by Force Override's minimum mode; Force Override wins over everything when a sensor is active.
+→ [Custom Position — Safety Priority](Configuration-Custom-Position#safety-priority-the-force-override-replacement)

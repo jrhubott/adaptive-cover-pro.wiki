@@ -9,6 +9,11 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2.28.0-beta.7](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.7) — 2026-06-11 _(beta)_
+- **Force Override merged into Custom Positions** — Force Override is no longer a separate config step. Any custom position slot set to priority 100 inherits the same safety semantics: commands fire outside the schedule window and bypass all send gates. Existing Force Override config migrates automatically into slot 5. → [Custom Position](Configuration-Custom-Position#safety-priority-the-force-override-replacement)
+- **Multi-sensor OR and condition templates on Custom Position slots** — each slot now accepts a list of binary sensors (any one active triggers the slot) plus an optional Jinja2 condition template with OR/AND combine mode. → [Custom Position](Configuration-Custom-Position)
+- **FOV formula fix in Measurements mode** — `fov_from_reveal` now uses `atan(width / depth)` instead of `atan(half_width / depth)`; users with Measurements-mode FOV configured should re-verify their settings after upgrading. → [Sun Tracking](Configuration-Sun-Tracking)
+
 ### [v2.28.0-beta.6](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.6) — 2026-06-11 _(beta)_
 - **Templates in threshold fields** — nine numeric threshold fields (comfort temperatures, outdoor threshold, lux, irradiance, cloud coverage, wind speed, rain rate, wind direction tolerance) accept a Jinja2 template instead of a fixed number, rendered to a value once per cycle with a safe fallback when a template fails. → [Templated Thresholds](Templated-Thresholds)
 - **Motion occupancy template** — an optional condition template on Motion Override that counts as presence when it renders truthy, OR'd with the configured motion sensors. → [Templated Thresholds](Templated-Thresholds#motion-occupancy-template)
