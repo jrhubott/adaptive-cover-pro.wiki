@@ -1,6 +1,8 @@
 ## Position Verification
 
-Adaptive Cover Pro runs a background **reconciliation loop** that checks every configured cover once per minute and resends the last target position if the cover hasn't arrived. This is the mechanism that makes the integration resilient to dropped commands, Z-Wave/Zigbee flakiness, and momentary motor stalls; it's also the mechanism that decides when to *stop* retrying so the integration doesn't fight a physically blocked cover forever.
+Adaptive Cover Pro can run a background **reconciliation loop** that checks every configured cover once per minute and resends the last target position if the cover hasn't arrived. This is the mechanism that makes the integration resilient to dropped commands, Z-Wave/Zigbee flakiness, and momentary motor stalls; it's also the mechanism that decides when to *stop* retrying so the integration doesn't fight a physically blocked cover forever.
+
+> **Note:** As of v2.28 this loop is **opt-in and off by default** — the integration commands each cover once and trusts where it lands. The retry behaviour described below applies only when **Enable position matching** is turned on. See [Position Matching](Configuration-Position-Matching) for the default behaviour and when to enable it.
 
 **How the loop works**
 

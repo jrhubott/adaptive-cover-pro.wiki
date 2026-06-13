@@ -25,6 +25,7 @@
 **⚙️ Configuration**
 - [Sun Tracking](Configuration-Sun-Tracking)
 - [Position](Configuration-Position)
+- [Position Matching](Configuration-Position-Matching)
 - [Glare Zones](Configuration-Glare-Zones)
 - [Automation](Configuration-Automation)
 - [Custom Position](Configuration-Custom-Position)

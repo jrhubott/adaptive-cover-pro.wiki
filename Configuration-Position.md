@@ -60,6 +60,8 @@ The [Sun2 integration](https://github.com/pnbruckner/ha-sun2) is the typical sou
 - **Minimum Position** (e.g., 20%): Prevents cover from fully closing, maintains some natural light, protects from jamming at the bottom
 - **Maximum Position** (e.g., 80%): Prevents cover from fully opening, maintains some privacy/shade, protects from jamming at the top
 
+> **Note:** Whether the integration re-sends a target until the cover reaches it (or commands once and trusts the result) is controlled by **Enable position matching**, off by default. See [Position Matching](Configuration-Position-Matching).
+
 ### Position Calibration (Range Adjustment)
 
 Position Calibration maps a **calculated position (input)**, what the integration works out from the sun angle, to an **actual position sent to the cover (output)**. Use this when your cover doesn't respond correctly to standard 0–100% commands.
