@@ -60,6 +60,12 @@ For the complete change history including bug fixes, see the full release notes:
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.6.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.6.0) — 2026-06-13
+- **Climate thresholds and inactive reason in the panel** — the climate panel now shows the configured indoor/outdoor temperature thresholds and, when climate control is idle, spells out why it isn't acting. → [Panel Card](Panel-Card)
+- **Force-override custom-position (slot 5) display** — the card reflects the integration's v2.28.0 force-override-into-custom-position behaviour, with badge visibility to match; requires integration v2.28.0 or newer and degrades gracefully on older builds. → [Tile Card](Tile-Card)
+- **Tile controls reflow on mobile** — override tile controls collapse onto a full-width row at phone widths instead of overflowing. → [Tile Card](Tile-Card)
+- **Shared registry fetch and re-render throttling** — all three cards now share a single entity-registry fetch and throttle re-renders, so the dashboard stays responsive without re-querying Home Assistant on every state update. → [Dashboard Cards](Dashboard-Cards)
+
 ### [v2.5.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.5.0) — 2026-06-08
 - **Three-state sun dot** — the compass and elevation-chart sun dot reads warm by day and grey at night: gold (with a glow when actively hitting, flat when in-FOV-not-valid), light yellow when above the horizon but outside every FOV, and dim grey below the horizon — reading the integration's `decision_trace.sun_state` with a graceful fallback on older builds. → [Sky Compass Card](Sky-Compass-Card)
 - **Sections layout sizing** — all three cards advertise grid options so the Home Assistant Sections view sizes and resizes them correctly. → [Dashboard Cards](Dashboard-Cards#sections-layout)

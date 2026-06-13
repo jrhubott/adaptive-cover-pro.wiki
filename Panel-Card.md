@@ -20,7 +20,7 @@ It is one of the three cards in the [Adaptive Cover Pro Card](Dashboard-Cards) b
 | **Decision strip** | All 10 pipeline handlers in priority order with matched / skipped state, the winning handler highlighted with its proposed position |
 | **Cover positions** | Per-cover live-vs-target bars with mismatch indicator; click the track to set a position |
 | **Overrides** | Manual-override countdown, force-override sensor count, motion-timeout status, one-click Reset Manual Override button |
-| **Climate panel** | Auto-hidden unless climate mode is configured. Strategy (summer / winter / intermediate), active temperature, indoor / outdoor chips, condition chips (presence, sunny, lux, irradiance) |
+| **Climate panel** | Auto-hidden unless climate mode is configured. Strategy (summer / winter / intermediate), active temperature, configured indoor / outdoor temperature thresholds, condition chips (presence, sunny, lux, irradiance), and — when climate control is idle — the reason it isn't currently acting |
 
 The visual editor (dashboard picker → form) exposes a dropdown of your Adaptive Cover Pro config entries, a checkbox per section, and a compact-mode toggle. You never have to write the YAML by hand.
 
