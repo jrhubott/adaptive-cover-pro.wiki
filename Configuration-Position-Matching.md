@@ -35,6 +35,16 @@ Turn **Enable position matching** on if:
 - Your cover **intermittently drops commands** and sometimes ends up well short of where it was told to go, and you want the integration to keep trying until it arrives.
 - You have a flaky Z-Wave/Zigbee link where a single command is not reliably delivered.
 
+### Venetian blinds benefit most
+
+Venetian (dual-axis) setups are the strongest candidates for turning this on:
+
+- **Two axes have to settle, not one.** Every command sets both the carriage (vertical) position and the slat tilt. Reconciliation watches the carriage position and re-sends it if the cover stops short — with matching off, a carriage that lands short is simply left there (and, past the tolerance, parked as a manual override).
+- **Vertical motion back-rotates the slats.** Venetian motors (KNX, Somfy IO, Shelly 2PM) drag the slats off their commanded angle whenever the carriage moves — that's why the integration sequences the position move first and the tilt correction second. A carriage that didn't reach target leaves the slats at the wrong geometry; re-sending the position is what restores it.
+- **Slow buses report late.** Those same motors publish their position seconds (sometimes tens of seconds) after physically stopping, so the first settle reading is the least reliable. The once-a-minute reconciliation re-check, after the true position has been published, is what catches a genuine shortfall — and that re-check is exactly what matching-off removes.
+
+Because the dual-axis settle is inherently noisier, the matching-off default is also more likely to mis-read a not-yet-converged venetian as a manual override and pause automation when the cover just needed another nudge. If your venetian blinds occasionally end up at the wrong height or slat angle, enable position matching.
+
 ## When to leave it off (the default)
 
 Leave it off if:
