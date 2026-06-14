@@ -60,6 +60,9 @@ For the complete change history including bug fixes, see the full release notes:
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.6.1](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.6.1) — 2026-06-13
+- **Custom floating tooltips across all cards** — hover tooltips no longer use the browser's native SVG `title` pop-ups, which clip at viewport edges and ignore your theme. The card now draws its own cursor-following bubble that flips when it would overflow the screen and matches the HA theme. Tune it per card with a `tooltips` block, or set `tooltips: { enabled: false }` to go back to native tooltips. → [Dashboard Cards](Dashboard-Cards#tooltips)
+
 ### [v2.6.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.6.0) — 2026-06-13
 - **Climate thresholds and inactive reason in the panel** — the climate panel now shows the configured indoor/outdoor temperature thresholds and, when climate control is idle, spells out why it isn't acting. → [Panel Card](Panel-Card)
 - **Force-override custom-position (slot 5) display** — the card reflects the integration's v2.28.0 force-override-into-custom-position behaviour, with badge visibility to match; requires integration v2.28.0 or newer and degrades gracefully on older builds. → [Tile Card](Tile-Card)

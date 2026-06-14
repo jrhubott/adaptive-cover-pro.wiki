@@ -60,6 +60,25 @@ All three cards declare their own grid sizing, so Home Assistant's **Sections** 
 
 ---
 
+## Tooltips
+
+Hover tooltips (on the sky compass, the decision strip, badges, and other SVG elements) are drawn by the card itself rather than relying on the browser's native `title` pop-up. The native pop-ups clip at the edge of the SVG viewport, ignore your Home Assistant theme, and can't follow the cursor; the card's own tooltip follows the pointer, flips to the other side when it would overflow the screen, and inherits the active theme's colors.
+
+The default behavior needs no configuration. To tune or disable it, add a `tooltips` block to any of the three cards:
+
+```yaml
+type: custom:adaptive-cover-pro-card
+entry_id: your_entry_id
+tooltips:
+  enabled: true        # set false to fall back to native browser tooltips
+  offset: [12, 16]     # [right, down] pixel offset of the bubble from the cursor
+  delay: 400           # open delay in milliseconds
+```
+
+Omit any field to keep its default (`enabled: true`, `offset: [12, 16]`, `delay: 400`). The same block is accepted by the panel, tile, and sky-compass cards.
+
+---
+
 ## Installation
 
 Installing the bundle once registers all three cards.
