@@ -68,6 +68,9 @@ For the complete change history including bug fixes, see the full release notes:
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.6.2](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.6.2) — 2026-06-15
+- **Forecast strip "now" cursor tooltip** — the vertical line marking the current time on the forecast strip now shows the current local time in a floating tooltip on hover, matching the elevation chart. A wider invisible hit area makes the thin cursor easy to hover. → [Dashboard Cards](Dashboard-Cards)
+
 ### [v2.6.1](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.6.1) — 2026-06-13
 - **Custom floating tooltips across all cards** — hover tooltips no longer use the browser's native SVG `title` pop-ups, which clip at viewport edges and ignore your theme. The card now draws its own cursor-following bubble that flips when it would overflow the screen and matches the HA theme. Tune it per card with a `tooltips` block, or set `tooltips: { enabled: false }` to go back to native tooltips. → [Dashboard Cards](Dashboard-Cards#tooltips)
 
