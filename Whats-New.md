@@ -9,6 +9,14 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2.28.0-beta.10](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.10) — 2026-06-15 _(beta)_
+- **Solar-tracking forecast in diagnostics dump** — the downloaded diagnostics now include a `position_forecast` section: a solar-tracking-only projection for the rest of today that holds window geometry constant and walks the sun forward, for validating sun/FOV geometry and timing. It carries a `description` field so it is never mistaken for the live decision (read `decision_trace` for that). → [Diagnostic Sensors](Diagnostic-Sensors)
+
+### [v2.28.0-beta.9](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.9) — 2026-06-13 _(beta)_
+- **Generate FOV from measurements button** — the two-mode "Define field of view by" selector is replaced with a single "Generate field of view from measurements" button. Tick it and submit to fill the left/right FOV angles from your window width and reveal depth; the toggle then clears so you can fine-tune either angle directly. → [Sun Tracking](Configuration-Sun-Tracking)
+- **Position matching is now opt-in** — a new "Enable position matching" toggle (default off) controls whether a cover that settles off-target is re-commanded. With it off, the cover is commanded once; a noticeable delta engages manual override instead of retrying. The tolerance slider moves to the Position Settings step. → [Position](Configuration-Position)
+- **Climate status sensor always exposes setpoints and a typed reason** — `sensor.climate_status` now always reports `temp_low`, `temp_high`, `temp_summer_outside`, and an `inactive_reason` slug (`active`, `mode_off`, `outside_time_window`, `thresholds_not_met`, `other_mode_active`, `readings_unavailable`), even when the climate handler is inactive. → [Diagnostic Sensors](Diagnostic-Sensors)
+
 ### [v2.28.0-beta.8](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.28.0-beta.8) — 2026-06-12 _(beta)_
 - **Editable FOV sliders in Measurements mode** — the left/right FOV sliders are now shown in Measurements mode instead of hidden, pre-filled with the angle derived from your window width and reveal depth. Accept the suggested value or override either side independently. → [Sun Tracking](Configuration-Sun-Tracking)
 - **Configuration Summary hides template internals** — threshold fields that hold a Jinja2 template now show `[template]` in the Configuration Summary instead of the raw expression. → [Templated Thresholds](Templated-Thresholds)
