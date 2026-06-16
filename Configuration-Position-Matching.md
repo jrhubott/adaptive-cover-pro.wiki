@@ -4,6 +4,10 @@
 
 The toggle lives on the **Position Settings** step of the config/options flow (**Enable position matching**), and can also be changed at runtime through the [Runtime Configuration Services](Runtime-Configuration-Services) (`enable_position_matching` in the position-limits service).
 
+### Upgrading from an earlier version
+
+The off-by-default behaviour applies to **newly added covers only**. Covers that already existed before this feature shipped are migrated with **Enable position matching on**, so upgrading does not change how your existing covers behave: they keep the reconcile/chase loop they had before. If you would rather they adopt the new command-once default, turn the toggle off on the Position Settings step. New covers you add after upgrading start with matching off, as described above.
+
 ## What it does
 
 When **on**, after the integration sends a target it keeps re-sending that same target every cycle (up to a few retries) until the cover's reported position is within the [Position Match Tolerance](Configuration-Position). This is the classic behaviour documented in [Position Verification](Position-Verification): resilient to dropped commands and momentary stalls, at the cost of re-commanding covers that settle short.
