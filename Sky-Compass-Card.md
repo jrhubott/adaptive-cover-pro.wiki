@@ -28,7 +28,7 @@ If you only have one ACP instance and want everything at a glance, the full [Pan
 - **One blind-spot wedge per entry** (hatched, matching color).
 - **One cover-closure wedge per entry**: an inner fill showing how closed each cover currently is.
 - **Shared layers** (drawn once): today's sun path, sunrise / sunset markers, cardinal labels, moon (opt-in), concentric grid rings.
-- **Legend + stats**: in multi-entry mode, the legend lists each entry's title with a live glyph and FOV status — the sun glyph glows only inside the FOV, the moon glyph shows its real phase, and the window entry is a slim arrow; the stats block shows one compact row per window with γ (gamma) and window azimuth.
+- **Legend + stats**: in multi-entry mode, the legend lists each entry's title with a live glyph and FOV status — the sun glyph glows only inside the FOV, the moon glyph shows its real phase, and the window entry is a slim arrow. When a cover's physical position diverges from its target, a second legend row appears showing the actual position. The stats block shows one compact row per window with γ (gamma) and window azimuth.
 
 ---
 

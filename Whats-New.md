@@ -68,6 +68,10 @@ For the complete change history including bug fixes, see the full release notes:
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### v2.8.0 — 2026-06-16
+- **Throttle countdown in decision strip** — when the integration rate-limits consecutive adjustments, the decision-strip section shows a live countdown banner ("Next adjustment allowed in …") that ticks every second. → [Panel Card](Panel-Card#decision-strip)
+- **Clarified target labels and marker fixes** — during a manual-override divergence, the covers bar labels the solar would-be position distinctly instead of sharing a plain "Target" label; the target marker is clamped so it no longer overflows the rail at 0%/100%; the sky-compass legend gains a second "held" row when the actual cover position differs from the target. → [Panel Card](Panel-Card#cover-positions) · [Sky Compass Card](Sky-Compass-Card#what-you-see)
+
 ### [v2.7.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.7.0) — 2026-06-15
 - **Interactive sky-compass legend** — the legend now draws live SVG glyphs instead of static color swatches: the sun glyph glows gold only while the sun is inside the field of view, the moon glyph renders its real current phase, and the window entry shows a slim arrow matching the plotted window line. "Window normal" is renamed "Window azimuth", and Sun + Moon sit at the top of the multi-entry legend. → [Sky Compass Card](Sky-Compass-Card)
 - **Solar target in the covers bar** — during a manual override the covers bar labels "Target" with the position the integration *would* have sent (matching the sky compass), while each cover's fill and number stay at the held position. The mismatch badge is suppressed when the divergence is an intentional override, and its column is reserved so toggling it no longer reflows the bar. → [Dashboard Cards](Dashboard-Cards)

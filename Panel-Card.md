@@ -17,8 +17,8 @@ It is one of the three cards in the [Adaptive Cover Pro Card](Dashboard-Cards) b
 | **Header strip** | Instance name · cover-type icon (blind / awning / tilt) · inline toggles for Integration Enabled and Automatic Control |
 | **Sky compass** | SVG polar plot: window FOV wedge, blind-spot wedge, sun dot tracked live, cardinal labels; azimuth / elevation / gamma statline |
 | **Sun today** | 24-hour elevation-vs-time curve with the in-FOV window shaded, horizon line, current-time cursor, live sun dot |
-| **Decision strip** | All 10 pipeline handlers in priority order with matched / skipped state, the winning handler highlighted with its proposed position |
-| **Cover positions** | Per-cover live-vs-target bars with mismatch indicator; click the track to set a position |
+| **Decision strip** | All 10 pipeline handlers in priority order with matched / skipped state, the winning handler highlighted with its proposed position; when the integration is throttling, a live countdown banner shows the seconds until the next adjustment is allowed |
+| **Cover positions** | Per-cover live-vs-target bars with mismatch indicator; during a manual override, the target label distinguishes the solar would-be position from a held position, and the target marker is clamped so it does not overflow at the rail extremes; click the track to set a position |
 | **Overrides** | Manual-override countdown, force-override sensor count, motion-timeout status, one-click Reset Manual Override button |
 | **Climate panel** | Auto-hidden unless climate mode is configured. Strategy (summer / winter / intermediate), active temperature, configured indoor / outdoor temperature thresholds, condition chips (presence, sunny, lux, irradiance), and — when climate control is idle — the reason it isn't currently acting |
 
@@ -46,7 +46,7 @@ The Sky Compass is a polar (top-down) plot of the sky above your home. North is 
 | **Dashed arc** | Today's full solar path from sunrise to sunset. The arc traces where the sun travels across the sky during daylight hours so you can see at a glance when it will enter or leave your window's FOV. |
 | **Gold dot on the arc (edge)** | Sunrise direction: where the sun rises above the horizon today. |
 | **Grey dot on the arc (edge)** | Sunset direction: where the sun drops below the horizon today. |
-| **Blue inner wedge fill** | Cover closure indicator: a filled wedge inside the FOV using the card's primary color. Its radius represents how closed the cover currently is: a fully closed cover (0 % open) fills the wedge all the way to the outer FOV ring; a fully open cover (100 % open) shows no fill. The value tracked is the integration's calculated **target position**, not the instantaneous physical position. |
+| **Blue inner wedge fill** | Cover closure indicator: a filled wedge inside the FOV using the card's primary color. Its radius represents how closed the cover currently is: a fully closed cover (0 % open) fills the wedge all the way to the outer FOV ring; a fully open cover (100 % open) shows no fill. The value tracked is the integration's calculated **target position**. When the actual cover position diverges from the target (e.g. during manual override or slow settling), a second legend row below the first shows the actual position so you can see both at once. |
 | **Moon dot** *(optional)* | When **Show moon on compass** is enabled, the moon's current position is plotted as a small circle using the same azimuth/elevation projection as the sun. The circle shows the moon's current phase as a crescent: a dim outline only at new moon, a filled half-circle at first/last quarter, and a fully filled circle at full moon. The moon dot is only shown when the moon is above the horizon. |
 
 ### Compass orientation (`north_offset`)

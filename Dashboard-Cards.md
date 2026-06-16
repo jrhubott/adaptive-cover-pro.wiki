@@ -22,7 +22,7 @@ The same JS file registers **three** custom elements in the dashboard card picke
 
 `custom:adaptive-cover-pro-card`
 
-The full diagnostic surface for a single instance. It answers *what* the integration is doing, *why* it landed there, and lets you override it inline — a sky compass with the live sun dot, the 24-hour elevation curve, all 10 decision-pipeline handlers with the winner highlighted, per-cover position bars you can click to set, override countdowns, and an auto-hidden climate panel. The visual editor picks the config entry from a dropdown and toggles each section with a checkbox.
+The full diagnostic surface for a single instance. It answers *what* the integration is doing, *why* it landed there, and lets you override it inline — a sky compass with the live sun dot, the 24-hour elevation curve, all 10 decision-pipeline handlers with the winner highlighted (and a throttle countdown when the integration is rate-limiting), per-cover position bars you can click to set, override countdowns, and an auto-hidden climate panel. The visual editor picks the config entry from a dropdown and toggles each section with a checkbox.
 
 ![Panel card preview](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/card-preview.png)
 
