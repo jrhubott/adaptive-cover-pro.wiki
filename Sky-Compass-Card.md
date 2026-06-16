@@ -28,7 +28,7 @@ If you only have one ACP instance and want everything at a glance, the full [Pan
 - **One blind-spot wedge per entry** (hatched, matching color).
 - **One cover-closure wedge per entry**: an inner fill showing how closed each cover currently is.
 - **Shared layers** (drawn once): today's sun path, sunrise / sunset markers, cardinal labels, moon (opt-in), concentric grid rings.
-- **Legend + stats**: in multi-entry mode, the legend lists each entry's title with its color swatch and live FOV status; the stats block shows one compact row per window with γ (gamma) and window azimuth.
+- **Legend + stats**: in multi-entry mode, the legend lists each entry's title with a live glyph and FOV status — the sun glyph glows only inside the FOV, the moon glyph shows its real phase, and the window entry is a slim arrow; the stats block shows one compact row per window with γ (gamma) and window azimuth.
 
 ---
 
@@ -65,7 +65,7 @@ cover_colors:                  # per-entry overlay colors, aligned to entry_ids 
 | `entry_ids` | `string[]` | (required) | One or more ACP config entry IDs. Each adds an overlay. |
 | `title` | `string` | unset | Optional header text above the compass. |
 | `compact` | `bool` | `false` | Smaller SVG; hides the legend. |
-| `show_legend` | `bool` | `true` | Color-swatch rows below the compass. |
+| `show_legend` | `bool` | `true` | Live-glyph legend rows below the compass. |
 | `show_stats` | `bool` | `true` | Sun + per-window numeric rows. |
 | `show_moon` | `bool` | `false` | Moon position and phase. |
 | `show_cardinals` | `bool` | `true` | N/E/S/W letters. |
@@ -90,8 +90,8 @@ Open **Settings → Devices & Services**, click each Adaptive Cover Pro instance
 
 The card detects how many valid entries you gave it and adjusts the legend and stats:
 
-- **Single entry**: legend shows generic labels (a single "Sun" entry whose swatch tracks the live sun-dot state, plus "Window FOV", "Cover position", etc.), effectively the same presentation as the sky compass inside the full [Panel Card](Panel-Card).
-- **Multiple entries**: legend shows one row per entry with its color swatch, entry title, and a live "in FOV" chip. Stats show one row per entry with γ and window azimuth.
+- **Single entry**: legend shows generic labels (a single "Sun" entry whose glyph tracks the live sun-dot state, plus "Window FOV", "Cover position", etc.), effectively the same presentation as the sky compass inside the full [Panel Card](Panel-Card).
+- **Multiple entries**: legend shows one row per entry with a live glyph, entry title, and an "in FOV" chip. Stats show one row per entry with γ and window azimuth.
 
 Entries whose `sun_sensor` hasn't populated yet (integration still warming up, or the entry was deleted) are silently skipped from the overlay and the legend. If *every* entry is missing, the card renders a placeholder.
 

@@ -68,6 +68,11 @@ For the complete change history including bug fixes, see the full release notes:
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.7.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.7.0) — 2026-06-15
+- **Interactive sky-compass legend** — the legend now draws live SVG glyphs instead of static color swatches: the sun glyph glows gold only while the sun is inside the field of view, the moon glyph renders its real current phase, and the window entry shows a slim arrow matching the plotted window line. "Window normal" is renamed "Window azimuth", and Sun + Moon sit at the top of the multi-entry legend. → [Sky Compass Card](Sky-Compass-Card)
+- **Solar target in the covers bar** — during a manual override the covers bar labels "Target" with the position the integration *would* have sent (matching the sky compass), while each cover's fill and number stay at the held position. The mismatch badge is suppressed when the divergence is an intentional override, and its column is reserved so toggling it no longer reflows the bar. → [Dashboard Cards](Dashboard-Cards)
+- **Pipeline view held position** — the decision-strip shows a handler's held position as its primary position when the integration supplies one, with the solar would-be inline as secondary context. Lights up with a companion integration build that exposes the field; degrades gracefully on older builds. → [Dashboard Cards](Dashboard-Cards)
+
 ### [v2.6.2](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.6.2) — 2026-06-15
 - **Forecast strip "now" cursor tooltip** — the vertical line marking the current time on the forecast strip now shows the current local time in a floating tooltip on hover, matching the elevation chart. A wider invisible hit area makes the thin cursor easy to hover. → [Dashboard Cards](Dashboard-Cards)
 
