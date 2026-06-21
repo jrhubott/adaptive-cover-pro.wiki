@@ -25,7 +25,7 @@ Because the angle is derived from position, the fixed **Awning Angle** field use
 | **Window Height** | 2.1 m | 0.1–50 m | Height of the glazing the awning shades. |
 | **Window Depth (Reveal)** | 0.0 m | 0.0–5 m | Optional recess depth for angled-sun accuracy. |
 | **Window Sill Height** | 0.0 m | 0.0–50 m | Optional height of the sill above the floor. |
-| **Arm Length** | 0.8 m | 0.1–3.0 m | Length of the pivot arm from the wall pivot to the fabric edge. The maximum horizontal reach. |
+| **Arm Length** | 0.8 m | 0.1–6.0 m | Length of the pivot arm from the wall pivot to the fabric edge. The maximum horizontal reach. |
 | **Arm Angle When Closed** | 0° | 0–180° | Arm angle at 0 % open. Typically 0° = arm vertical against the wall. |
 | **Arm Angle When Fully Open** | 175° | 0–180° | Arm angle at 100 % open. |
 | **Housing Offset Above Window** | 0.0 m | 0.0–1 m | Vertical offset of the pivot above the window top. Set 0 when the housing sits flush with the window top. |

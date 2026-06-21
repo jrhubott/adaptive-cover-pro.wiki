@@ -37,6 +37,19 @@ Field of View (FOV) defines the horizontal angular range where the integration a
 
 **Example:** A south-facing window set into a 60 cm thick wall may only allow direct sun within ±40° of perpendicular. Setting FOV Left and FOV Right to 40° each ensures the blind is always active during those hours, rather than the wider 90° default which would leave gaps.
 
+#### Generate Field of View from Measurements
+
+If you would rather not estimate the angles by eye, the Sun Tracking step has a **Generate field of view from measurements** button that computes them from two physical measurements:
+
+- **Window width** — the visible glass width.
+- **Reveal depth** — how far the glass is recessed from the outer wall face (the depth of the reveal). A flush window has a reveal depth of `0`, which yields the full 90° per side.
+
+Tick the button and submit. The integration fills **Field of View Left** and **Field of View Right** from the geometry — `fov = atan(width / depth)` — then clears the button so you can fine-tune either angle independently. The FOV sliders stay visible and editable throughout, so the generated values are a starting point, not a lock.
+
+A deeper reveal (or a narrower window) blocks direct sun sooner on each side and produces a tighter FOV; a wide, shallow window produces a wider one.
+
+> **Upgrading from a version before v2.28.0?** The earlier formula under-reported the angle by roughly half. Re-open Sun Tracking for any cover you configured from measurements and confirm the FOV looks right after upgrading.
+
 ## Minimize Movements
 
 By default, sun tracking repositions the cover continuously: as the sun drifts, the calculated position changes by a percent or two, and the cover nudges to follow it. Over a day that adds up to a lot of small motor movements. Some motors are noisy, some are slow, and some users simply prefer the cover to settle and stay put.

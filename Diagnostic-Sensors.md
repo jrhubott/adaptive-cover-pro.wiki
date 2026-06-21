@@ -172,8 +172,12 @@ Standalone sensor whose state mirrors `decision_trace`'s state. Useful when you 
 | --------- | ------- |
 | `active_temperature`, `temperature_unit` | The temperature value driving the decision. |
 | `indoor_temperature`, `outdoor_temperature`, `temp_switch` | Both readings and which direction (`summer` / `winter`) the comparison is using. |
+| `temp_low`, `temp_high`, `temp_summer_outside` | The configured comfort setpoints (rounded to one decimal). Always present, so automations can read the thresholds without re-deriving them. |
+| `inactive_reason` | A typed slug explaining why the climate handler is not driving the position right now: `active`, `mode_off`, `outside_time_window`, `thresholds_not_met`, `other_mode_active`, or `readings_unavailable`. Use this in automations instead of string-matching the state. |
 | `is_presence`, `is_sunny` | Presence-entity state and weather-state-matches-sunny-conditions flag. |
 | `lux_active`, `irradiance_active` | True when the corresponding sensor is below its low-light threshold (only present when configured). |
+
+The setpoint and `inactive_reason` attributes are reported even when the handler is inactive, so a dashboard or automation always has the thresholds and the reason on hand.
 
 #### sensor.{device}_motion_status
 
