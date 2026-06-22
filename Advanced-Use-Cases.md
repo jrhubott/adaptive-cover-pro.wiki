@@ -10,3 +10,4 @@ Recipes for wiring Adaptive Cover Pro to other Home Assistant entities and autom
 - [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days): reduce yo-yo behavior when lux sensors react to passing clouds
 - [Venetian Tilt-Only on Overcast Days](Advanced-Use-Cases-Venetian-Tilt-Only): open the slats fully when cloudy while solar tracking keeps positioning the blind
 - [Forecast-Based Shading](Advanced-Use-Cases-Forecast-Based-Shading): shade on days that *will* be hot, driven by the forecast maximum instead of the live outdoor temperature
+- [Custom Position Only When Sun Is in FOV](Advanced-Use-Cases-Sun-In-FOV-Custom-Position): gate a custom-position slot on the sun being in the window's field of view, using the built-in Sun Infront sensor
