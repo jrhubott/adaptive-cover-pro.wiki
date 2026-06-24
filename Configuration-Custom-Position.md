@@ -123,3 +123,4 @@ Each slot supports three trigger types that can be mixed:
 - A Somfy cover uses its stored My preset when a specific scene is active
 - Multiple sensors at different priorities let you stack logic (e.g. "watching TV" overrides general solar but a "morning coffee" sensor takes priority over both)
 - A safety-priority slot (priority 100) closes all covers when a storm sensor or alarm input fires, even outside the automation schedule window
+- A terrace/balcony door contact holds the blind fully open (position 100) while the door is open, so it can't close over an open door — see [Suppress Closing While a Door Is Open](Advanced-Use-Cases-Door-Open-Lockout-Suppression)

@@ -58,6 +58,7 @@
 - [Venetian Tilt-Only on Overcast Days](Advanced-Use-Cases-Venetian-Tilt-Only)
 - [Forecast-Based Shading](Advanced-Use-Cases-Forecast-Based-Shading)
 - [Custom Position When Sun in FOV](Advanced-Use-Cases-Sun-In-FOV-Custom-Position)
+- [Suppress Closing While a Door Is Open](Advanced-Use-Cases-Door-Open-Lockout-Suppression)
 
 **🎨 Dashboard**
 - [Dashboard Cards](Dashboard-Cards)
