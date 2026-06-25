@@ -4,7 +4,7 @@ Nine numeric threshold fields accept a Home Assistant Jinja2 template in place o
 
 A tenth field, the **Motion Occupancy Template** on the Automation screen, takes a *condition* template (truthy/falsy) rather than a number. It is documented at the bottom of this page.
 
-> **Available in v2.28.0-beta.5 and later.** This is a beta feature; behaviour may change before the stable v2.28.0 release.
+> Numeric threshold templates shipped in **v2.28.0**. The boolean-state templates (Is Sunny / Presence / Is Raining / Is Windy) shipped in **v2.29.0** — see [Boolean-state templates](#boolean-state-templates) below.
 
 ---
 
@@ -80,6 +80,38 @@ The **Motion Occupancy Template** field on the [Automation](Configuration-Automa
 ```
 
 Truthiness follows Home Assistant's usual condition rules (`on`, `true`, `1` count as true). An empty field, a non-template value, or a render failure all read as falsy, so a broken template can never wedge the room into permanent occupancy. The template can be used on its own, with no motion sensors configured, when occupancy is something you compute upstream.
+
+---
+
+### Boolean-state templates
+
+> **Available in v2.29.0 and later.**
+
+Four more condition fields take a truthy/falsy Jinja template, each one paired with the entity it sits next to on the same screen. Where the numeric fields above render to a number, these render to a *state*: a truthy result means the named condition is true.
+
+| Screen | Field | Truthy means | Feeds |
+| ------ | ----- | ------------- | ----- |
+| [Climate → Light & Cloud](Configuration-Climate) | Is Sunny template | sun is on the window | Cloud suppression (sun absent ⇒ cloudy ⇒ suppress) |
+| [Climate → Temperature & Climate](Configuration-Climate) | Presence template | the space is occupied | Climate mode (presence) |
+| [Weather Safety](Configuration-Weather-Safety) | Is Raining template | it is raining | Weather-safety override |
+| [Weather Safety](Configuration-Weather-Safety) | Is Windy template | it is windy | Weather-safety override |
+
+Each field is optional and unset by default. A template that is empty, isn't Jinja, or fails to render gives **no opinion** — the field falls through to its companion entity, and then to that screen's built-in logic. A broken template can never force the condition on or off.
+
+**Combine mode.** Each template field has a companion *logic* selector (`OR` / `AND`) that decides how the template folds in with the entity beside it:
+
+- **OR** (the default) — the condition is true when the template is truthy **or** the entity reads active.
+- **AND** — the condition is true only when the template is truthy **and** the entity reads active (the template gates the entity).
+
+With no companion entity configured, the template alone decides in either mode. The mode only has an effect when a template is actually set.
+
+```jinja
+{# Is Sunny: bright enough AND the forecast isn't overcast #}
+{{ states('sensor.outdoor_lux') | float(0) > 15000
+   and not is_state('weather.home', 'cloudy') }}
+```
+
+This is distinct from the **Motion Occupancy Template** above (which feeds the motion manager) — the **Presence template** here feeds climate-mode presence.
 
 ---
 

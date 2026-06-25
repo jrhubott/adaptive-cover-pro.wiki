@@ -6,6 +6,7 @@
 | -------- | ------- | ----- | ----------- |
 | Default Position | 60 | 0–100 | Cover position when sun is not in front of the window |
 | Sunset Position | 0 | 0–100 | Cover position from sunset to sunrise |
+| End-of-Window Position | _none_ | 0–100 | Cover position to set when the operational **end time** is reached, regardless of astronomical sunset. Clear the slider to disable. *Added in v2.29.0 — see [End-of-window position](#end-of-window-position) below.* |
 | Use My Preset at Sunset | False | | Send the Somfy My position command instead of the Sunset Position value |
 | My Position Value | None | 1–99 | Somfy My preset position (%). Used by the sunset toggle and by any Custom Position slot with "Use My Preset" enabled. See [My Position Support](My-Position-Support-Somfy-RTS). |
 | Offset Sunset Time | 0 | -120–120 | Additional minutes before (negative) or after (positive) sunset |
@@ -38,11 +39,35 @@ The [Sun2 integration](https://github.com/pnbruckner/ha-sun2) is the typical sou
 3. In ACP's Position step, set **Sunset Time Entity** to that sensor; same for the sunrise side.
 4. Leave `Offset Sunset Time` at 0 (or add a small fixed offset on top).
 
+### End-of-window position
+
+*Added in v2.29.0.* Sometimes the operational **end time** (the close of the automation window, on the [Automation](Configuration-Automation) step) lands well before astronomical sunset — for example 19:30 in midsummer. **End-of-Window Position** lets you set a fixed position the cover takes from the end time onward, independent of the sunset behaviour.
+
+- It requires **"Move covers to current default position when end time is reached"** to be enabled.
+- When both End-of-Window Position and Sunset Position are set, the end-of-window value applies **from the end time until astronomical sunset**, then the Sunset Position takes over.
+- `0%` = closed (blinds lowered / awning retracted), `100%` = open (blinds raised / awning extended).
+- Clear the slider (leave it empty) to disable — the default. Existing installs keep their prior behaviour.
+
+### Daytime gate (sunset/sunrise)
+
+*Added in v2.29.0.* By default the sunset/sunrise window is purely time-driven (astronomical, or the elevation-defined entities above). The **daytime gate** lets a binary sensor or a Jinja template decide when it's "day" — useful when you want the close to follow real darkness (a lux sensor, a Sun2 dark sensor) rather than a clock.
+
+Configured on the **Behaviour (Timing & Thresholds)** step:
+
+| Field | Default | Meaning |
+| ----- | ------- | ------- |
+| **Daytime gate sensors** | _none_ | One or more binary sensors. `on` / active = daytime (track the sun); `off` = treat as night and apply the sunset position. |
+| **Daytime gate template (optional)** | _none_ | A Jinja template; truthy = daytime. |
+| **Daytime gate template logic** | OR | How the template combines with the sensors — `OR` (either says day) or `AND` (both must say day). |
+
+When the gate reads dark while the clock window is still open, the integration dispatches the night/custom position rather than continuing to sun-track; a gate state change triggers an immediate reposition rather than waiting for the next cycle. Leave all three fields unset (the default) and behaviour is unchanged — the window stays purely time-driven.
+
 ### Position Limits
 
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
 | Minimum Position | 0 | 0–99 | Lowest position the cover will move to automatically |
+| Min Position During Sun Tracking | _none_ | 0–99 | Optional separate floor that applies only while the sun is in the field of view. When set, it replaces **Minimum Position** for sun-tracking calculations; leave blank to use Minimum Position for both. Useful when a cover has a mechanical dead zone at the bottom of travel that sun-tracking should skip while still allowing a full close at sunset. |
 | Maximum Position | 100 | 1–100 | Highest position the cover will move to automatically |
 | Apply limits only during sun tracking | False | | When ON: min and max only clamp the solar handler. Climate, cloud suppression, custom positions, and default state can go outside the limits. |
 
@@ -55,6 +80,8 @@ The [Sun2 integration](https://github.com/pnbruckner/ha-sun2) is the typical sou
 > **⚠️ Footgun:** With the toggle ON, cloud suppression, climate strategies (winter open to 100%, summer close to 0%), or a custom-position slot can move the cover outside the configured min/max range. If you configured a minimum position to keep covers partially open for privacy, that guarantee only holds during active sun tracking.
 
 > **Note:** The configured **sunset position** is always exempt from min/max limits regardless of the toggle; it is sent as-is so covers can fully close (or open) at night even if a minimum is set.
+
+> **v2.29.0:** The **summer climate close** path now honours the sun-tracking minimum before returning its final position, so a raised sun-tracking floor (above) is no longer over-closed when summer climate mode decides to shut the cover.
 
 **Common use cases** (with the toggle OFF):
 - **Minimum Position** (e.g., 20%): Prevents cover from fully closing, maintains some natural light, protects from jamming at the bottom

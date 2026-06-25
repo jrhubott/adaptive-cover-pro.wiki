@@ -29,8 +29,19 @@ Because the angle is derived from position, the fixed **Awning Angle** field use
 | **Arm Angle When Closed** | 0° | 0–180° | Arm angle at 0 % open. Typically 0° = arm vertical against the wall. |
 | **Arm Angle When Fully Open** | 175° | 0–180° | Arm angle at 100 % open. |
 | **Housing Offset Above Window** | 0.0 m | 0.0–1 m | Vertical offset of the pivot above the window top. Set 0 when the housing sits flush with the window top. |
+| **Pivot Offset From Window** | 0.0 m | 0.0–2 m | Horizontal standoff of the arm pivot (fabric plane) from the window glass. Set 0 when the fabric hangs flush against the glass. *Added in v2.29.0.* |
 
 Lengths are shown in the unit Home Assistant is configured for (metric or US-customary).
+
+### Pivot offset (standoff from the glass)
+
+*Added in v2.29.0.* A wall-mounted drop-arm awning often pivots some distance **in front of** the window — the housing stands off the wall, and the window may itself be inset behind a reveal. **Pivot Offset From Window** captures that horizontal gap (0–2 m).
+
+At low sun the fabric drops in front of the glass rather than against it, so its shadow projects **lower** on the pane. With the offset set, the integration accounts for that standoff and shades further down the window at shallow sun angles; with it at 0 the fabric is treated as hanging flush against the glass (the prior behaviour).
+
+Set it to the housing/arm standoff from the wall **plus** any window inset/reveal — for example `0.7 m` for an arm mounted well off the wall. Existing installs are unaffected: the field defaults to `0.0 m`, reproducing the earlier model exactly.
+
+A companion correction shipped alongside it: the solver now enforces monotone coverage, eliminating a false mid-sweep optimum that could drive some installs to a partial angle at very low sun instead of full extension.
 
 > The bound cover entity should support `set_cover_position` so intermediate positions across the arc can be commanded. If no bound cover advertises `set_position`, only open/close is issued and the awning can't track the sun smoothly — a warning is shown during setup.
 

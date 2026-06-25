@@ -24,6 +24,27 @@ Weather(90) → Manual(80) → Custom(1–100) → Motion(75) → Cloud(60) → 
 
 Custom position slots are evaluated in descending priority order. A slot at priority 100 fires before Weather (90). A slot at default priority 77 fires after Manual (80) but before Motion (75). Multiple slots can be configured at different priorities to stack logic.
 
+### Reordering the built-in handlers
+
+*Added in v2.29.0.* The priorities shown above are the **defaults**, not fixed values. Each of the seven built-in handlers has a configurable priority you can change per cover in the **🔀 Handler Priorities** step of the options flow. This lets you re-order the decision chain — for example, raise Climate above Cloud Suppression, or drop Glare Zone below Solar.
+
+| Handler | Default priority | Option key |
+| ------- | ---------------- | ---------- |
+| Weather | 90 | `weather_priority` |
+| Manual Override | 80 | `manual_override_priority` |
+| Motion Timeout | 75 | `motion_timeout_priority` |
+| Cloud Suppression | 60 | `cloud_suppression_priority` |
+| Climate | 50 | `climate_priority` |
+| Glare Zone | 45 | `glare_zone_priority` |
+| Solar | 40 | `solar_priority` |
+
+- **Range:** each priority accepts **1–99**.
+- **100 is reserved** for the custom-slot safety semantic (see [Safety Priority](#safety-priority-the-force-override-replacement)), so a built-in handler caps at 99.
+- **Priority 0 — the always-last `default` handler — is not configurable.** It is the floor of the chain and always evaluates last, guaranteeing a fallback position.
+- **Clearing a value restores the default.** Leave a field unset (or clear it) and the handler reverts to its class-default priority from the table above.
+
+When two handlers would both apply on the same cycle, the one with the **higher** effective priority wins the position. Custom position slots (1–100) interleave into this same ordering, so a custom slot's priority is directly comparable to a built-in handler's.
+
 ## Automatic Control and the schedule window
 
 These are two separate gates, and custom position slots interact with them differently.
@@ -98,6 +119,10 @@ Venetian covers also have a global **Tilt-only** control method (set under the v
 ### Decision trace
 
 A tilt-only slot won't appear as the *position* winner (that's solar, by design). Instead it shows up as a matched `custom_position` step on the tilt axis in `sensor.{your_device}_decision_trace` — look for the slot reporting the fixed slat angle with the position handed off to sun tracking.
+
+### Control Status annotation
+
+*Added in v2.29.0.* Because a tilt-only slot never wins the position axis, it used to be invisible on the Control Status — the position winner owned the whole status string. The active tilt-only slot is now surfaced there too: the `reason` attribute on `sensor.{your_device}_control_status` is annotated with **` — tilt fixed by Custom #N`** (where *N* is the slot number), appended to whatever the position winner reported. A solar-tracked venetian with slot 2 supplying the tilt reads like `Solar Tracking — tilt fixed by Custom #2`. The same fact also appears in the position explanation as `tilt fixed at {tilt}% by Custom #N`.
 
 ## Multi-sensor OR and condition templates
 

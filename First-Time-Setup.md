@@ -1,15 +1,60 @@
 ## Setup
 
-Adaptive Cover Pro supports four cover types: **Vertical** (roller blinds / shades / shutters / curtains), **Horizontal** (awnings), **Venetian** (slatted blinds with tilt), and **Tilt-only**. Creating an instance takes two screens — pick the cover, then answer three measurements.
+Adaptive Cover Pro supports four cover types: **Vertical** (roller blinds / shades / shutters / curtains), **Horizontal** (awnings), **Venetian** (slatted blinds with tilt), and **Tilt-only**. Creating an instance starts with a name and cover type, then asks how much you want to configure now — **Quick Setup** gets you running in a handful of screens, **Full Setup** walks the complete pipeline.
 
 You can find your window's compass bearing with the [Open Street Map Compass](https://osmcompass.com/) tool.
 
-### Screen 1 — Pick the cover
+### Create New Cover — name and type
 
-The first screen is a single field: the HA cover entity Adaptive Cover Pro should manage. Two optional fields ride along:
+The first screen names the instance:
 
 - **Name** — leave blank and the integration fills it in: device name (preferred), then entity friendly name with an "Adaptive" prefix.
-- **Attach helper entities to the cover's device** — defaults **on**. When on, the sensors / switches / buttons the integration creates appear under the cover's device in HA. When off, they live on a standalone "Adaptive Cover Pro" device.
+
+Adaptive Cover Pro detects the cover type from the cover entity's HA `device_class` once you pick the entity on the next screen — see the [detection table](#cover-type-detection) below.
+
+### Quick vs Full setup
+
+Right after naming, a **Setup Mode** screen offers two paths:
+
+- **Quick Setup — Window basics + sun tracking only** (recommended for first-time setup). Five screens: covers & device, geometry, sun tracking, position settings, then the summary. Everything else takes its default and can be tuned later.
+- **Full Setup — All options including climate, overrides, and automation.** The same start, then every layer of the pipeline in order before the summary.
+
+Whichever you pick, nothing is locked in — every screen is reachable afterward from the instance's **Configure** menu, organised by the same four layers below.
+
+### The four-layer setup
+
+Both paths follow the same staged model. Each layer answers one question about the cover:
+
+**Layer 1 — "What am I?" (physical setup).** The unchanging facts about the window and cover.
+
+- **Covers & Device** — the HA cover entity (or entities) this instance controls, and an optional link to a physical device so the helper sensors / switches / buttons appear under it. Multiple covers can share one instance; they use the same settings and move independently.
+- **Cover Geometry** — window/awning dimensions used to calculate how far to lower or extend the cover. See the per-type [Cover Types](Cover-Types) pages.
+- **Sun Tracking** — the window's azimuth (compass bearing) and the angular field of view where the sun is visible. See [Sun Tracking](Configuration-Sun-Tracking).
+- **Blind Spot** (Full only, when enabled) — angular ranges where an obstacle (tree, roof overhang) blocks the sun. See [Blindspot](Configuration-Blindspot). *Quick setup skips this screen.*
+
+**Layer 2 — "Where can I go / how do I behave?"**
+
+- **Position Settings** — the default resting position, min/max limits, and sunset behaviour. See [Position](Configuration-Position). *Quick setup ends here and jumps to the summary.*
+- **Behaviour (Timing & Thresholds)** (Full only) — sunset/sunrise timing offsets, position-match tolerance, the daytime gate, and inverse-state. Target positions all live on Position Settings, not here.
+- **Position Calibration** (Full only, when enabled) — maps calculated positions to the values actually sent to a non-standard cover.
+
+**Layer 3 — "How do I decide?" (the override handlers, highest priority first).** Full setup walks these in pipeline-priority order:
+
+- **Weather Override** (90) — retract on wind / rain / severe weather. See [Weather Safety](Configuration-Weather-Safety).
+- **Manual Override** (80) — pause automatic control when you move the cover yourself.
+- **Custom Positions** (1–100 per slot) — sensor/template triggers that drive specific positions. See [Custom Position](Configuration-Custom-Position).
+- **Motion Override** (75) — occupancy-based control with a timeout.
+- **Light Sensors & Cloud Suppression** (60) — skip sun tracking in low light / heavy cloud.
+- **Temperature & Climate Mode** (50) — seasonal heating/cooling strategy. See [Climate Mode](Climate-Mode).
+- **Glare Zones** (45, when supported and enabled) — protect specific floor areas from direct sun. See [Glare Zones](Configuration-Glare-Zones).
+
+How these compete is explained in [How It Decides](How-It-Decides). The **Configure** menu adds a *🔀 Handler Priorities* screen here to re-order the chain (see [Custom Position → Reordering the built-in handlers](Configuration-Custom-Position#reordering-the-built-in-handlers)); it isn't part of first-time setup.
+
+**Layer 4 — "How do I move?" (global motion constraints).**
+
+- **Movement & Schedule** — delta-position / delta-time gates, movement minimisation, and the operational time window. Applied after the pipeline picks a position, regardless of which handler won. See [Automation](Configuration-Automation).
+
+### Cover-type detection
 
 Adaptive Cover Pro detects the cover type from the entity's HA `device_class`:
 
@@ -21,21 +66,11 @@ Adaptive Cover Pro detects the cover type from the entity's HA `device_class`:
 | missing / unknown        | **Asks you** — pick from 4 options |
 | `garage` / `gate` / `door` / `damper` | Rejected (unsupported) |
 
-If detection is unambiguous, the flow jumps straight to Screen 2. Otherwise a small disambiguation prompt appears with the four cover types as a single-select.
+If detection is unambiguous the type is set automatically; otherwise the **Create New Cover** screen shows the four types as a single-select.
 
-### Screen 2 — Window basics
+### After setup
 
-Three measurements:
-
-- **Window azimuth** — compass bearing of the window (0=N, 90=E, 180=S, 270=W).
-- **Window height** (or **awning length** for awnings) — the primary dimension. Default 2.1 m.
-- **Maximum sunlight reach** — how far into the room direct sunlight is allowed. Default 0.5 m.
-
-Awnings see "awning length" instead of "window height" — everything else is the same.
-
-### Beyond the basics
-
-That's the whole creation flow. Everything else — climate mode, motion overrides, weather safety, glare zones, custom positions, sun-tracking field of view, position limits, etc. — lives in the integration's **Configure** menu and can be tuned at any time. See the sidebar's [Configuration](Configuration-Sun-Tracking) pages for the details.
+Everything you didn't touch keeps its default and can be tuned at any time from the instance's **Configure** menu — organised by the same four layers above. See the sidebar's [Configuration](Configuration-Sun-Tracking) pages for field-level detail.
 
 ### Migration from older versions
 

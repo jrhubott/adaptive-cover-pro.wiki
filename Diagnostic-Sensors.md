@@ -75,6 +75,8 @@ Standalone sensor whose state mirrors `decision_trace`'s state. Useful when you 
 | `position_delta_from_last_action`, `seconds_since_last_action` | How close the current calculation is to triggering a fresh command. |
 | `last_updated` | Timestamp of the last full update cycle. |
 
+**Tilt-only slot annotation (venetian, v2.29.0).** When a Custom Position slot runs in tilt-only mode — fixing the slat angle while a different handler owns the carriage position — the `reason` attribute is annotated with ` — tilt fixed by Custom #N`, where `N` is the 1-based slot. The base reason still reflects whichever handler drives the position, so the value reads like `Manual Override — tilt fixed by Custom #3`. This only appears for venetian covers, and only when the position winner didn't already set its own tilt (otherwise the tilt-only slot defers and the annotation is absent). See [Custom Position](Configuration-Custom-Position) tilt-only mode.
+
 #### sensor.{device}_last_cover_action
 
 **State:** short summary of the most recent move, e.g. `set_cover_position → living_room_blind at 14:23:07`.

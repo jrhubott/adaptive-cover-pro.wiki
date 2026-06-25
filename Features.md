@@ -14,6 +14,7 @@
   - Configurable threshold for open/close decision (default 50%)
 - **[Tilt-only covers](Configuration-Tilt)** (Z-Wave, some KNX): entities that expose only `SET_TILT_POSITION` are routed through `set_cover_tilt_position` automatically, regardless of the configured cover type
 - **[Inverse state](Cover-Types)** support for covers that report position with reversed semantics
+- **[Oscillating awning pivot offset](Configuration-Oscillating-Awning#pivot-offset-standoff-from-the-glass)**: model the arm housing's standoff from the glass (0–2 m) so the dropped fabric shades lower on the pane at low sun
 
 ### Safety & overrides
 
@@ -30,6 +31,7 @@
 - **[Climate mode](Climate-Mode)**: temperature-aware winter / summer / intermediate strategy with optional presence, weather, lux, and irradiance inputs; a dedicated switch toggles it on/off and a Climate Status sensor reports the current strategy
 - **[Glare zones](Configuration-Glare-Zones)** (vertical blinds only, priority 45): protect named floor areas from direct sunlight; each zone has distance, width, and priority
 - **Cloud suppression** (priority 60): lux, irradiance, cloud coverage, or a weather entity's state can suppress solar tracking and return the cover to default; sensor changes trigger immediate re-evaluation
+- **[Boolean-state templates](Templated-Thresholds#boolean-state-templates)**: the Is Sunny, Presence, Is Raining, and Is Windy inputs accept a Jinja template (OR/AND-combined with the companion entity), not just an entity
 - **[Blind spot](Configuration-Blindspot)**: angular range within the field of view where a tree, pillar, or neighbouring building blocks direct sun
 
 ### Adaptive control
@@ -37,8 +39,11 @@
 - Master **Integration Enabled** kill switch + per-instance **Automatic Control** toggle
 - Optional return to default position when automatic control is disabled
 - [Start / end time window](Configuration-Automation) (fixed clock times or driven by sensors / `input_datetime`)
+- **[Daytime gate](Configuration-Position#daytime-gate-sunsetsunrise)** for sunset/sunrise: gate the close on a binary sensor or template so it follows real darkness rather than the clock
+- **[End-of-window close position](Configuration-Position#end-of-window-position)**: a fixed position applied when the operational end time is reached, independent of sunset
 - Minimum position change and minimum interval between moves
-- **[Custom positions](Configuration-Custom-Position)**: up to 4 sensor-triggered positions, each with its own priority (1–99, default 77)
+- **[Custom positions](Configuration-Custom-Position)**: up to 5 sensor-triggered positions, each with its own priority (1–100; slot 5 at 100 carries safety semantics)
+- **[Configurable handler priorities](Configuration-Custom-Position#reordering-the-built-in-handlers)**: re-order the seven built-in pipeline handlers per cover (1–99) to decide which override wins when two apply
 - **Automatic Position Verification**: every minute, confirms covers reached the commanded position; up to 3 retries before backing off; respects manual override, Automatic Control, Integration Enabled, and the time window (see [Position Verification](Position-Verification))
 
 ### Runtime configuration
@@ -51,7 +56,7 @@
 
 - **Always-on diagnostic sensors** (diagnostic entity category, no setup required): 10 always-created plus up to 3 conditional (see [Debug & Diagnostics](Configuration-Debug-Diagnostics)):
   - **Sun Position**: azimuth, elevation, gamma, FOV bounds, in_fov
-  - **Control Status**: why covers are/aren't moving, delta thresholds, time since last action
+  - **Control Status**: why covers are/aren't moving, delta thresholds, time since last action; annotates an active venetian tilt-only custom slot (`… — tilt fixed by Custom #N`)
   - **Decision Trace**: full pipeline evaluation showing which handler won and why; `position_explanation` on the Target Position sensor shows the complete chain (e.g. `"Sun tracking (45%) → Climate: Winter Heating → 100%"`)
   - **Last Skipped Action**: most recent suppressed move with reason, position delta, and thresholds
   - **Last Cover Action**: most recent cover command with full details
