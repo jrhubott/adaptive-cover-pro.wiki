@@ -68,6 +68,11 @@ For the complete change history including bug fixes, see the full release notes:
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.9.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.9.0) — 2026-06-26
+- **Standalone Decision Strip card** — a new card (`custom:adaptive-cover-pro-decision-card`) that renders just the decision pipeline for one instance, with its own visual editor and a compact mode — handy when you want the *why* on a dashboard but the full panel is too much. → [Decision Strip Card](Decision-Strip-Card)
+- **Solar Calculation diagnostic section** — renders the integration's `solar_calculation` sensor as an inputs → intermediate geometry → output trace per cover type, with a curated field view and a "show all" toggle. Opt-in `solar` section on the panel card and in the tile dialog's Advanced section; self-hides on integrations that don't expose the sensor. → [Panel Card](Panel-Card#solar-calculation-section)
+- **Travel-limit buttons on the tile** — the tile card's open/close buttons disable themselves when the cover is already fully open or closed, preventing redundant commands at the extremes. → [Tile Card](Tile-Card)
+
 ### v2.8.0 — 2026-06-16
 - **Throttle countdown in decision strip** — when the integration rate-limits consecutive adjustments, the decision-strip section shows a live countdown banner ("Next adjustment allowed in …") that ticks every second. → [Panel Card](Panel-Card#decision-strip)
 - **Clarified target labels and marker fixes** — during a manual-override divergence, the covers bar labels the solar would-be position distinctly instead of sharing a plain "Target" label; the target marker is clamped so it no longer overflows the rail at 0%/100%; the sky-compass legend gains a second "held" row when the actual cover position differs from the target. → [Panel Card](Panel-Card#cover-positions) · [Sky Compass Card](Sky-Compass-Card#what-you-see)

@@ -26,6 +26,7 @@ show_position: true                      # optional; defaults to true
 show_decision_summary: false             # optional; render the plain-English summary under the title
 show_controls: true                      # optional; defaults to true. Hide the ↑■▼ row when false
 show_badge: true                         # optional; defaults to true. Master toggle for the contextual badge
+show_solar_calc: true                    # optional; defaults to true. Solar Calculation trace in the dialog's Advanced section
 badges:                                  # optional; per-kind toggles, each defaults to true (see "Per-badge toggles")
   cloud: false                           #   hide just the Cloudy badge, etc.
 tap_action:                              # optional; full HA ActionConfig — default opens the ACP more-info dialog
@@ -101,7 +102,7 @@ The standalone **Resume** pill was removed. While a manual override is active, t
 
 ### Tap to open more info
 
-With `tap_action` unset, tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the tappable badge) opens the ACP more-info dialog with the full diagnostic surface — the sky compass, pipeline trace, cover bars, forecast strip, and overrides. See [Panel Card → More-info dialog](Panel-Card#more-info-dialog) for everything the dialog carries.
+With `tap_action` unset, tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the tappable badge) opens the ACP more-info dialog with the full diagnostic surface — the sky compass, pipeline trace, cover bars, forecast strip, and overrides. The dialog's **Advanced** section also carries the **[Solar Calculation](Panel-Card#solar-calculation-section)** trace (the integration's `solar_calculation` sensor); it's on by default and hidden with `show_solar_calc: false`, and it self-hides when the integration doesn't expose the sensor. See [Panel Card → More-info dialog](Panel-Card#more-info-dialog) for everything the dialog carries.
 
 Configure `tap_action` to route to anything else: `{action: more-info}` opens HA's native more-info on the resolved cover, `{action: navigate, navigation_path: /dashboard/blinds}` jumps to another view, and `{action: none}` makes the tile inert. `hold_action` and `double_tap_action` work the same way and run independently of `tap_action`.
 

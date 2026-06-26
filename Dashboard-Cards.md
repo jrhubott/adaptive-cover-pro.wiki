@@ -1,6 +1,6 @@
 # Dashboard Cards
 
-The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a bundle of three companion dashboard cards for this integration. One reads a single ACP instance as a full glanceable panel, one shrinks it to a chip for dense dashboards, and one renders just the polar sun/FOV compass across several instances at once.
+The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a bundle of four companion dashboard cards for this integration. One reads a single ACP instance as a full glanceable panel, one shrinks it to a chip for dense dashboards, one renders just the polar sun/FOV compass across several instances at once, and one renders just the decision pipeline for a single instance.
 
 All three read the integration's existing entities over websocket and call its existing services. **Zero integration-side changes required**: the cards are pure frontend consumers and work against any Adaptive Cover Pro version ≥ v2.14.0.
 
@@ -8,13 +8,14 @@ All three read the integration's existing entities over websocket and call its e
 
 ## Cards in this bundle
 
-The same JS file registers **three** custom elements in the dashboard card picker. Install once (see [Installation](#installation) below) and all three appear.
+The same JS file registers **four** custom elements in the dashboard card picker. Install once (see [Installation](#installation) below) and all four appear.
 
 | Card | Type | Reach for it when | Reference |
 |------|------|----------|----------|
 | **Adaptive Cover Pro** | `custom:adaptive-cover-pro-card` | You want the full dashboard panel for one ACP instance: compass, decision strip, cover bars, overrides, climate. | [Panel Card](Panel-Card) |
 | **Adaptive Cover Pro — Tile** | `custom:adaptive-cover-pro-tile-card` | You want a compact chip-style row for dashboards packed with many ACP instances. | [Tile Card](Tile-Card) |
 | **Adaptive Cover Pro — Sky Compass** | `custom:adaptive-cover-pro-sky-compass-card` | You want only the polar sun/FOV compass, optionally overlaying several instances on one plot. | [Sky Compass Card](Sky-Compass-Card) |
+| **Adaptive Cover Pro — Decision Strip** | `custom:adaptive-cover-pro-decision-card` | You want only the decision pipeline for one instance — the handler trace with the winner highlighted — placed on its own. | [Decision Strip Card](Decision-Strip-Card) |
 
 ---
 
@@ -54,9 +55,19 @@ Full reference: **[Sky Compass Card](Sky-Compass-Card)** — multi-entry overlay
 
 ---
 
+## Decision Strip card
+
+`custom:adaptive-cover-pro-decision-card`
+
+Just the decision pipeline, on its own. It renders the same handler trace the panel card shows — every pipeline handler in priority order, matched/skipped state, the winning handler highlighted with its proposed position, and the optional plain-English "why this position?" summary — without the compass, cover bars, or controls around it. Reach for it when you want the *why* on a dashboard but the full panel is too much: a `compact` mode tightens the rows, and `hide_inactive_handlers` collapses the trace to just the winner and the handlers currently in play.
+
+Full reference: **[Decision Strip Card](Decision-Strip-Card)** — YAML and visual editor, every config option, and compact mode.
+
+---
+
 ## Sections layout
 
-All three cards declare their own grid sizing, so Home Assistant's **Sections** view places and resizes them correctly without manual tuning. Each card reports a sensible default column span and row count along with min/max bounds; the full panel card also grows its row count with the number of sections you've enabled. Drag a card's resize handle in the Sections editor and it snaps to those bounds instead of the one-size-fits-all default HA applies to cards that don't advertise a size.
+All four cards declare their own grid sizing, so Home Assistant's **Sections** view places and resizes them correctly without manual tuning. Each card reports a sensible default column span and row count along with min/max bounds; the full panel card also grows its row count with the number of sections you've enabled. Drag a card's resize handle in the Sections editor and it snaps to those bounds instead of the one-size-fits-all default HA applies to cards that don't advertise a size.
 
 ---
 
@@ -64,7 +75,7 @@ All three cards declare their own grid sizing, so Home Assistant's **Sections** 
 
 Hover tooltips (on the sky compass, the decision strip, badges, and other SVG elements) are drawn by the card itself rather than relying on the browser's native `title` pop-up. The native pop-ups clip at the edge of the SVG viewport, ignore your Home Assistant theme, and can't follow the cursor; the card's own tooltip follows the pointer, flips to the other side when it would overflow the screen, and inherits the active theme's colors.
 
-The default behavior needs no configuration. To tune or disable it, add a `tooltips` block to any of the three cards:
+The default behavior needs no configuration. To tune or disable it, add a `tooltips` block to any of the four cards:
 
 ```yaml
 type: custom:adaptive-cover-pro-card
@@ -75,20 +86,20 @@ tooltips:
   delay: 400           # open delay in milliseconds
 ```
 
-Omit any field to keep its default (`enabled: true`, `offset: [12, 16]`, `delay: 400`). The same block is accepted by the panel, tile, and sky-compass cards.
+Omit any field to keep its default (`enabled: true`, `offset: [12, 16]`, `delay: 400`). The same block is accepted by the panel, tile, sky-compass, and decision-strip cards.
 
 ---
 
 ## Installation
 
-Installing the bundle once registers all three cards.
+Installing the bundle once registers all four cards.
 
 ### HACS (recommended)
 
 1. In HACS, open the **⋮** menu → **Custom repositories**.
 2. Add `https://github.com/jrhubott/adaptive-cover-pro-card` with category **Dashboard**.
 3. Search for **Adaptive Cover Pro Card**, download, and refresh your browser.
-4. The cards register in the card picker as **Adaptive Cover Pro - XXX**.
+4. All four cards register in the card picker as **Adaptive Cover Pro - XXX**.
 
 ### Manual
 

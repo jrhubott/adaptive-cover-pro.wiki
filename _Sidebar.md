@@ -65,6 +65,7 @@
 - [Panel Card](Panel-Card)
 - [Tile Card](Tile-Card)
 - [Sky Compass Card](Sky-Compass-Card)
+- [Decision Strip Card](Decision-Strip-Card)
 
 **🧪 Testing & Simulation**
 - [Testing the Algorithms](Testing-the-Algorithms)

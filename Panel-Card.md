@@ -21,6 +21,7 @@ It is one of the three cards in the [Adaptive Cover Pro Card](Dashboard-Cards) b
 | **Cover positions** | Per-cover live-vs-target bars with mismatch indicator; during a manual override, the target label distinguishes the solar would-be position from a held position, and the target marker is clamped so it does not overflow at the rail extremes; click the track to set a position |
 | **Overrides** | Manual-override countdown, force-override sensor count, motion-timeout status, one-click Reset Manual Override button |
 | **Climate panel** | Auto-hidden unless climate mode is configured. Strategy (summer / winter / intermediate), active temperature, configured indoor / outdoor temperature thresholds, condition chips (presence, sunny, lux, irradiance), and — when climate control is idle — the reason it isn't currently acting |
+| **Solar calculation** *(opt-in)* | The integration's `solar_calculation` diagnostic sensor rendered as an inputs → intermediate geometry → output trace, broken out per cover type (blind, awning, tilt). Shows a curated set of fields by default with a "show all" toggle, a status chip, and a no-solar-target fallback. Off by default; add `solar` to `show_sections`. Self-hides when the integration doesn't expose the sensor |
 
 The visual editor (dashboard picker → form) exposes a dropdown of your Adaptive Cover Pro config entries, a checkbox per section, and a compact-mode toggle. You never have to write the YAML by hand.
 
@@ -97,13 +98,14 @@ Drop the card onto a dashboard and the visual editor walks you through it. Or ed
 ```yaml
 type: custom:adaptive-cover-pro-card
 entry_id: YOUR_CONFIG_ENTRY_ID           # Settings → Devices & Services → click the ACP instance → URL bar
-show_sections:                           # optional; defaults to all six
+show_sections:                           # optional; defaults to all except solar
   - sky
   - elevation
   - decision
   - covers
   - overrides
   - climate
+  - solar                                # opt-in; solar_calculation diagnostic trace
 compact: false                           # optional
 show_compass_stats: true                 # optional; hide the Azi/Elev/∠/Window stats line
 show_compass_legend: true                # optional; hide the color key below the compass
@@ -124,6 +126,12 @@ When `show_decision_summary` is on (the default), the decision strip prefixes it
 Each segment names the handler, the position it would have produced, and — for custom-position slots that are floor-constrained right now — a trailing `floor`. When a slot's bound binary sensor has a friendly name (and the integration is v2.22.1 or later), the slot label uses that name instead of `#N`, so a slot bound to `binary_sensor.table_extension` reads as **Custom Position · Table extension** rather than **Custom Position #1**.
 
 If no handler matched (rare — usually means the integration is still warming up), the line falls back to the trace's raw `reason` text. Set `show_decision_summary: false` to hide the line entirely if you find it noisy on small dashboards.
+
+### Solar calculation section
+
+Add `solar` to `show_sections` to render the integration's `solar_calculation` diagnostic sensor as a section. It lays out the solar math the integration ran to pick a target — the **inputs** (sun geometry, window geometry), the **intermediate** values it derived, and the final **output** position — broken out per cover type (blind, awning, tilt, including the venetian dual-axis). By default it shows a curated subset of the most useful fields with a **show all** toggle to expand to the full set, plus a status chip and a fallback line when there's no active solar target.
+
+The section is opt-in (not in the default section set) and self-hides when the integration doesn't expose the `solar_calculation` sensor, so adding it is safe on older integration builds. The same trace is also available in the [more-info dialog's Advanced section](#more-info-dialog) and on the [Tile card](Tile-Card) via `show_solar_calc`.
 
 ---
 
