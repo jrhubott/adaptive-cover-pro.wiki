@@ -69,17 +69,28 @@ When the gate reads dark while the clock window is still open, the integration d
 | Minimum Position | 0 | 0–99 | Lowest position the cover will move to automatically |
 | Min Position During Sun Tracking | _none_ | 0–99 | Optional separate floor that applies only while the sun is in the field of view. When set, it replaces **Minimum Position** for sun-tracking calculations; leave blank to use Minimum Position for both. Useful when a cover has a mechanical dead zone at the bottom of travel that sun-tracking should skip while still allowing a full close at sunset. |
 | Maximum Position | 100 | 1–100 | Highest position the cover will move to automatically |
-| Apply limits only during sun tracking | False | | When ON: min and max only clamp the solar handler. Climate, cloud suppression, custom positions, and default state can go outside the limits. |
+| Apply min only during sun tracking | False | | When ON: **Minimum Position** only clamps the solar (sun-tracking) handler. The default/rest state, climate, cloud suppression, motion timeout, and glare can then go below the minimum. |
+| Apply max only during sun tracking | False | | When ON: **Maximum Position** only clamps the solar handler. The other calculated handlers can then go above the maximum. |
 
-> **v4 note:** In v3 there were two independent toggles (`enable_min_position` and `enable_max_position`). They were merged into a single `apply_limits_during_tracking_only` toggle on upgrade — the migration sets it to True if **either** of the v3 booleans was True (the more conservative interpretation).
+These two toggles are independent: you can enforce the floor everywhere while only sun-tracking the ceiling, or vice versa.
 
-**Toggle OFF (default, recommended)**: the limits apply to **all handler outputs**: solar tracking, climate mode, cloud suppression, motion timeout, custom positions, the default state, everything. The cover never goes below the configured minimum or above the maximum.
+#### What the limits clamp
 
-**Toggle ON (advanced)**: the limits apply **only to the solar handler** (priority 40). Climate mode, cloud suppression, motion timeout, custom positions, and the default state see the full 0–100% range.
+**Toggle OFF (default, recommended)**: the limit clamps every **calculated** position — solar tracking, the default/rest state, climate mode, cloud suppression, motion timeout, glare, and manual-override recovery. None of those goes below the configured minimum (or above the maximum).
 
-> **⚠️ Footgun:** With the toggle ON, cloud suppression, climate strategies (winter open to 100%, summer close to 0%), or a custom-position slot can move the cover outside the configured min/max range. If you configured a minimum position to keep covers partially open for privacy, that guarantee only holds during active sun tracking.
+**Toggle ON (advanced)**: the limit clamps **only the solar handler** (priority 40). The other calculated handlers see the full 0–100% range.
 
-> **Note:** The configured **sunset position** is always exempt from min/max limits regardless of the toggle; it is sent as-is so covers can fully close (or open) at night even if a minimum is set.
+> **⚠️ Important — explicitly-configured fixed targets are NOT clamped.** Regardless of either toggle, ACP sends these positions exactly as you configure them, even when they fall below Minimum Position (or above Maximum Position):
+> - **Sunset Position** — exempt by design so covers can fully close (or open) at night. If you leave Sunset Position blank it falls back to the **Default Position**, which at night is also sent unclamped — so a Default Position below your minimum will go below it at night.
+> - **Custom Position** slots (exact mode) — set each slot's value within your min/max range yourself, or use the slot's *minimum position mode* (a floor that only raises the winner, never lowers it).
+> - **Weather Override** position — same: set it within range, or use its minimum position mode.
+> - **My / hardware preset** — sent as the cover's stored preset.
+>
+> To make **Minimum Position a true hard floor for every ACP action** (e.g. to protect a cover that must never drop below a safe height), also set each of the above at or above your minimum. The clamp on calculated positions then combines with in-range fixed targets so the cover never goes below the floor.
+
+> **Note on Venetian blinds & `close_cover`:** On a position-capable cover ACP always uses `set_cover_position` with the resolved value — it never issues a bare `close_cover`. The Venetian **drift reset** only rotates the slats (tilt axis); it never lowers the carriage. So neither path bypasses Minimum Position.
+
+> **⚠️ Footgun (toggle ON):** With a toggle ON, cloud suppression or a climate strategy (winter open to 100%, summer close) can move the cover outside the configured range. If you set a minimum to keep covers partially open for privacy, that guarantee only holds during active sun tracking while the toggle is ON.
 
 > **v2.29.0:** The **summer climate close** path now honours the sun-tracking minimum before returning its final position, so a raised sun-tracking floor (above) is no longer over-closed when summer climate mode decides to shut the cover.
 
