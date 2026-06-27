@@ -62,9 +62,13 @@ Priority-100 slots also retry via the reconciliation path when a cover misses a 
 Any custom position slot whose priority is set to **100** inherits the former Force Override safety semantics:
 
 - Commands fire **outside the configured start/end schedule window** — a safety-priority slot is never blocked by the time window.
+- **Manual override is ignored** — the slot fires even while you've manually moved the cover, so a position you set by hand will be overridden when the trigger goes active.
+- The **automatic-control toggle is ignored** — the slot fires even when Automatic Control is switched OFF.
 - Both the **delta-position** and **delta-time** send gates are bypassed — the command goes out immediately regardless of how recently the cover was last commanded.
 - Commands are **retried by the reconciliation loop** if the cover missed them (e.g. during transit).
 - When the slot deactivates, the cover returns immediately to the pipeline-calculated position, bypassing the delta gates on release as well.
+
+> ⚠️ **Caution — a safety-priority slot overrides everything.** Because priority 100 bypasses the auto-control toggle, manual override, *and* the time window, a slot bound to a sensor that flips on its own (a temperature threshold, a sun-elevation helper, an alarm input) can move the cover at any hour — including the middle of the night, with Automatic Control off. If you only want a slot to act while ACP is tracking and inside your schedule, give it a priority **below 100** (the default 77 is a good choice). Reserve priority 100 for genuine safety inputs (storm, wind, security) that truly must act regardless of every other setting. (This is the cause behind issue #711: an outside-temperature threshold sensor on a priority-100 slot opened a blind at 4 am.)
 
 **Slot 5 at priority 100** is the default migration target. If your install had Force Override configured before v2.28.0-beta.7, the v3.2 migration copied your sensors and position into slot 5 automatically. No action required — your Force Override behaviour is preserved exactly.
 
