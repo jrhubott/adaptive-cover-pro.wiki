@@ -3,36 +3,58 @@
 
 ### Branch Strategy
 
-We use a feature-branch workflow:
+We use two long-lived branches:
 
 ```
-main (production releases)
-  ├── feature/new-feature
-  ├── feature/bug-fix
-  └── feature/enhancement
+main     ← last shipped stable release (hands-off between releases)
+develop  ← active integration; all daily work lands here
+  ├── feature/my-new-feature   (branched from develop)
+  ├── fix/some-bug             (branched from develop)
+  └── docs/update-something    (branched from develop)
 ```
+
+| Branch | Role | Updated by |
+|---|---|---|
+| `main` | Last shipped stable release. Nothing else lands here. | Merge from `develop` at stable-release time; hotfix PRs |
+| `develop` | Active integration. Features, fixes, and beta releases. | PRs from `feature/*` / `fix/*` branches off `develop` |
 
 **Rules:**
-- `main` branch contains stable, production-ready code
-- Create feature branches for all changes
-- Beta releases are created from feature branches
-- Production releases are created from `main` branch only
+- **All daily work goes to `develop`.** Branch off `develop`, and open your PR against `develop`.
+- **`main` is hands-off** between releases. It only moves when a stable release is cut (`develop` → `main`) or a hotfix lands directly on it.
+- Beta releases are cut from `develop`; stable releases are cut from `main`.
+
+> ⚠️ **Open your PR against `develop`, not `main`.** `main` is GitHub's default branch (it's what the repo shows first), so the "Compare & pull request" prompt will pre-select `main` — change the base to `develop`. A CI safety net auto-retargets any contributor PR opened against `main` over to `develop` and leaves a comment, but please set the base correctly up front. The only PRs that legitimately target `main` are maintainer hotfixes and the `develop` → `main` release merge.
 
 ### Creating a Feature Branch
 
 ```bash
-# Update main
-git checkout main
-git pull origin main
+# Start from up-to-date develop
+git checkout develop
+git pull origin develop
 
-# Create feature branch
-git checkout -b feature/my-new-feature
+# Create your branch off develop
+git checkout -b feature/my-new-feature   # or fix/... , docs/...
 
 # Make changes, commit, push
 git add .
 git commit -m "feat: Add new feature"
 git push origin feature/my-new-feature
+
+# Open the PR with develop as the base branch:
+gh pr create --base develop
 ```
+
+**Branch naming:**
+
+| Type | Prefix | Example |
+|------|--------|---------|
+| New feature | `feature/` | `feature/add-shade-control` |
+| Bug fix | `fix/` | `fix/climate-mode-bug` |
+| Docs | `docs/` | `docs/update-readme` |
+| Issue (bug) | `fix/issue-NNN-` | `fix/issue-123-sensor-unavailable` |
+| Issue (feature) | `feature/issue-NNN-` | `feature/issue-67-entity-picture` |
+
+> **Hotfixes** are the exception: branch off `main` (not `develop`), PR against `main`, then forward-merge `main` → `develop` so the fix carries into ongoing work.
 
 ### Commit Message Conventions
 
