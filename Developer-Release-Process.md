@@ -141,7 +141,7 @@ None
 
 **Characteristics:**
 - Built from the tip of `develop` daily at ~07:00 UTC (also runnable via `workflow_dispatch`)
-- Version format: `X.Y.Z-nightly.<UTCtimestamp>`, where `X.Y.Z` is one patch above the current manifest version with any pre-release suffix stripped — this guarantees the nightly sorts above the installed stable so HACS offers it as an update
+- Version format: `X.Y.Z.dev<UTCtimestamp>` (PEP 440 dev release). If the manifest carries a `-beta.N` suffix, `X.Y.Z` is the in-progress release core (suffix stripped); on a clean stable it is one patch above the current version. The `.dev<timestamp>` suffix sorts **below** the current beta and the eventual stable in AwesomeVersion (the library HACS uses), so a nightly never appears as the newest version to stable/beta users — they must select the exact `.dev` tag by hand
 - Marked as "prerelease" on GitHub
 - Only the newest 3 nightly releases are kept; older ones are deleted automatically (tag and release)
 
@@ -149,7 +149,7 @@ None
 
 **What the workflow does:**
 
-1. **Compute & gate** — checks out `develop`, computes the `-nightly` version, and counts commits since the last `v*-nightly.*` tag. If `develop` is unchanged, it sets `should_run=false` and stops — no empty nightly.
+1. **Compute & gate** — checks out `develop`, computes the `.dev` version, and counts commits since the last nightly tag (`v*.dev*`, plus legacy `v*-nightly.*` during the transition). If `develop` is unchanged, it sets `should_run=false` and stops — no empty nightly.
 2. **Test gate** — reuses `tests.yml`. The nightly is only published if the full suite passes.
 3. **Tag & publish** — writes the nightly version into `manifest.json`, makes an ephemeral `chore: nightly build` commit, tags it, and pushes **only the tag** (never the commit) so `develop` history stays clean. `publish-release.yml` then builds and publishes the pre-release. The tag is pushed with `RELEASE_PAT`, not `GITHUB_TOKEN` — a tag pushed with the default token would not trigger `publish-release.yml`.
 4. **Prune** — deletes all but the three most recent nightly releases.
