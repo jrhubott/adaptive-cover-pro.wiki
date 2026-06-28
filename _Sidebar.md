@@ -19,10 +19,12 @@
 - [Vertical](Configuration-Vertical)
 - [Horizontal](Configuration-Horizontal)
 - [Oscillating Awning](Configuration-Oscillating-Awning)
+- [Roof / Skylight Window](Configuration-Roof-Window)
 - [Tilt](Configuration-Tilt)
 - [Venetian (Dual-Axis)](Venetian-Blinds)
 
 **⚙️ Configuration**
+- [Building Profile](Building-Profile)
 - [Sun Tracking](Configuration-Sun-Tracking)
 - [Position](Configuration-Position)
 - [Position Matching](Configuration-Position-Matching)

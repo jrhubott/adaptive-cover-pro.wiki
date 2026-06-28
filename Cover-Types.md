@@ -12,3 +12,7 @@
 ### Oscillating (drop-arm) awning
 
 A variant of the horizontal awning whose arm **sweeps through an arc** as it opens, so the fabric angle is a function of the open percentage rather than a fixed value (e.g. Somfy PositionableScreen). Choose **Oscillating awning (drop-arm)** in the cover-type picker. See [Oscillating Awning](Configuration-Oscillating-Awning) for the geometry parameters and the angle-vs-position model.
+
+### Roof / skylight window
+
+A position-only cover for a window set into a **sloped roof** (skylight, Velux-style roof window). The engine computes sun illumination and shade projection against the tilted plane rather than a vertical pane, so tracking starts and stops at the right times for the roof pitch. Choose **Roof window** in the cover-type picker. See [Roof / Skylight Window](Configuration-Roof-Window) for the pitch and ridge-height settings and the tilted-plane model.
