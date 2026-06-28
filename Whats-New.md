@@ -68,6 +68,10 @@ For the complete change history including bug fixes, see the full release notes:
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.10.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.10.0) — 2026-06-28
+- **Venetian dual-axis tilt control** — venetian covers gain a live slat-angle track beneath the position row in the panel cover bar, the tile card, and the more-info dialog. It reads each cover's `current_tilt_position` and commands the angle through the integration's `set_tilt` service; click or drag to set. The track self-hides unless the integration exposes a tilt sensor (`sensor.*_cover_tilt`), so single-axis covers see nothing new. The tile card adds a `show_tilt` option (default on) to suppress it. → [Tile Card](Tile-Card#tilt-bar-venetian) · [Panel Card](Panel-Card#cover-positions)
+- **German UI language** — the card UI now renders in German alongside English and French, resolved automatically from your Home Assistant language with no card config required. → [Dashboard Cards](Dashboard-Cards)
+
 ### [v2.9.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.9.0) — 2026-06-26
 - **Standalone Decision Strip card** — a new card (`custom:adaptive-cover-pro-decision-card`) that renders just the decision pipeline for one instance, with its own visual editor and a compact mode — handy when you want the *why* on a dashboard but the full panel is too much. → [Decision Strip Card](Decision-Strip-Card)
 - **Solar Calculation diagnostic section** — renders the integration's `solar_calculation` sensor as an inputs → intermediate geometry → output trace per cover type, with a curated field view and a "show all" toggle. Opt-in `solar` section on the panel card and in the tile dialog's Advanced section; self-hides on integrations that don't expose the sensor. → [Panel Card](Panel-Card#solar-calculation-section)

@@ -27,6 +27,7 @@ show_decision_summary: false             # optional; render the plain-English su
 show_controls: true                      # optional; defaults to true. Hide the ↑■▼ row when false
 show_badge: true                         # optional; defaults to true. Master toggle for the contextual badge
 show_solar_calc: true                    # optional; defaults to true. Solar Calculation trace in the dialog's Advanced section
+show_tilt: true                          # optional; defaults to true. Inline slat-angle bar for venetian covers (self-hides without a tilt sensor)
 badges:                                  # optional; per-kind toggles, each defaults to true (see "Per-badge toggles")
   cloud: false                           #   hide just the Cloudy badge, etc.
 tap_action:                              # optional; full HA ActionConfig — default opens the ACP more-info dialog
@@ -76,6 +77,14 @@ In the visual editor these are grouped under a collapsible **Badges** section.
 Combine `show_controls: false`, `show_badge: false`, and `show_position: false` to reduce the tile to just an icon + name + optional summary — handy when you're stacking many instances in a narrow column and only need the headline.
 
 When you do keep the controls, the tile measures its own width (a CSS container query, not the viewport) and drops the `↑■↓` control row onto its own line below a narrow threshold. This keeps the icons and labels from truncating when the card lands in a narrow Sections column, where viewport-based breakpoints can't see the actual column width.
+
+---
+
+### Tilt bar (venetian)
+
+For venetian covers — where the slats tilt independently of the carriage — the tile renders an inline `TILT %` mini-bar beneath the position. It reads the cover's live `current_tilt_position` and commands the slat angle through the integration's `set_tilt` service; click or drag to set the angle.
+
+The bar only appears when the integration exposes a tilt sensor (`sensor.<instance>_cover_tilt`) for that instance — single-axis blinds and awnings never see it. Set `show_tilt: false` to suppress it even on a venetian cover (for example, when the dialog already gives you the larger tilt control and you want the tile minimal). The same dual-axis control appears as a stacked Tilt row in the [panel cover bar](Panel-Card#cover-positions) and the more-info dialog.
 
 ---
 
