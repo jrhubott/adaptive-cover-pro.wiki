@@ -3,15 +3,26 @@
 
 The release process is fully automated with the `./scripts/release` tool.
 
+## Versioning & Cadence
+
+The project uses **CalVer** — `Year.Month.Patch`, the same scheme as Home Assistant itself (e.g. `2026.7.0`, `2026.10.0`; the month is **not** zero-padded). The first CalVer release is `2026.7.0`, a clean break from the old SemVer line (`2.30.2`).
+
+- **Monthly stable** `YYYY.M.0` ships on the **first Tuesday of each month**, cut from `develop` (merged into `main`).
+- **In-month patches** `YYYY.M.1`, `.2`, … ship as needed during the month — **bug fixes only**.
+- **Enhancements** are held for the **next month's** `YYYY.M.0`.
+- **Betas** `YYYY.M.0-beta.N` are cut from `develop` ahead of the monthly drop.
+
+**Stable releases are driven by an explicit version** — `./scripts/release 2026.7.0`. The SemVer bump words (`patch` / `minor` / `major`) are rejected for CalVer projects (they don't map to a calendar scheme); `beta` is kept as a convenience that auto-increments the `-beta.N` suffix. The script detects CalVer automatically (first version segment is a 4-digit year ≥ 2000). HACS update detection handles CalVer natively — it compares versions numerically, so existing `2.x` installs are correctly offered the `2026.x` update.
+
 ### Quick Start
 
 ```bash
 # Create beta release (interactive, opens editor for notes)
 ./scripts/release beta --editor
 
-# Create production release from main
+# Create the monthly stable release from main (explicit Year.Month.Patch)
 git checkout main
-./scripts/release patch --editor
+./scripts/release 2026.7.0 --editor
 ```
 
 ### Release Script Overview
@@ -29,13 +40,11 @@ The release script automates:
 ./scripts/release [VERSION_SPEC] [OPTIONS]
 ```
 
-**VERSION_SPEC:**
-- `patch` - Increment patch version (X.Y.Z+1)
-- `minor` - Increment minor version (X.Y+1.0)
-- `major` - Increment major version (X+1.0.0)
-- `beta` - Auto-increment beta version
-- `X.Y.Z` - Explicit version number
-- `X.Y.Z-beta.N` - Explicit beta version
+**VERSION_SPEC** (CalVer — `Year.Month.Patch`):
+- `YYYY.M.PATCH` - Explicit stable version (monthly drop `YYYY.M.0`; in-month fix `YYYY.M.N`)
+- `YYYY.M.PATCH-beta.N` - Explicit beta version
+- `beta` - Auto-increment the `-beta.N` suffix of the current version
+- `patch` / `minor` / `major` - **rejected** for CalVer projects; the script prints the explicit-version command to use instead
 - *(omit for interactive mode)*
 
 **OPTIONS:**
@@ -51,11 +60,11 @@ The release script automates:
 
 #### Beta Releases
 
-**When to use:** Testing new features on feature branches
+**When to use:** Testing new features ahead of the monthly drop (cut from `develop`)
 
 **Characteristics:**
-- Created from feature branches
-- Version format: `X.Y.Z-beta.N`
+- Cut from `develop` (preferred; allowed from any branch with a warning)
+- Version format: `YYYY.M.PATCH-beta.N`
 - Marked as "prerelease" on GitHub
 - Includes testing instructions
 - Not recommended for production use
@@ -63,14 +72,15 @@ The release script automates:
 **Example workflow:**
 
 ```bash
-# On feature branch
-git checkout feature/new-feature
+# On develop
+git checkout develop
+git pull
 
-# Create beta release (auto-increment)
+# Create beta release (auto-increment the -beta.N suffix)
 ./scripts/release beta --editor
 
-# Or with explicit version
-./scripts/release 2.5.1-beta.1 --editor
+# Or with an explicit version (e.g. the first beta of the upcoming monthly)
+./scripts/release 2026.7.0-beta.1 --editor
 ```
 
 **Release notes template:**
@@ -97,8 +107,8 @@ Download `adaptive_cover_pro.zip` from assets below.
 **When to use:** Stable releases from main branch
 
 **Characteristics:**
-- Created from `main` branch only
-- Version format: `X.Y.Z`
+- Created from `main` branch only (after merging `develop` in)
+- Version format: `YYYY.M.PATCH` (explicit)
 - Not marked as prerelease
 - Production-ready
 - Full release notes
@@ -106,15 +116,16 @@ Download `adaptive_cover_pro.zip` from assets below.
 **Example workflow:**
 
 ```bash
-# Merge feature branch to main
+# Merge develop to main
 git checkout main
-git merge feature/new-feature
+git pull
+git merge develop --no-ff
 git push origin main
 
-# Create production release
-./scripts/release patch --editor
-# or
-./scripts/release 2.5.0 --editor
+# Create the production release (explicit Year.Month.Patch)
+./scripts/release 2026.7.0 --editor   # monthly drop
+# or an in-month bug-fix patch:
+./scripts/release 2026.7.1 --editor
 ```
 
 **Release notes template:**
@@ -141,7 +152,7 @@ None
 
 **Characteristics:**
 - Built from the tip of `develop` daily at ~07:00 UTC (also runnable via `workflow_dispatch`)
-- Version format: `X.Y.Z.dev<UTCtimestamp>` (PEP 440 dev release). If the manifest carries a `-beta.N` suffix, `X.Y.Z` is the in-progress release core (suffix stripped); on a clean stable it is one patch above the current version. The `.dev<timestamp>` suffix sorts **below** the current beta and the eventual stable in AwesomeVersion (the library HACS uses), so a nightly never appears as the newest version to stable/beta users — they must select the exact `.dev` tag by hand
+- Version format: `YYYY.M.PATCH.dev<UTCtimestamp>` (PEP 440 dev release). If the manifest carries a `-beta.N` suffix, the core is the in-progress release (suffix stripped); on a clean stable the core is the next in-month patch above the current version (e.g. `2026.7.0` → `2026.7.1.dev…`). The `.dev<timestamp>` suffix sorts **below** the current beta and the eventual stable in AwesomeVersion (the library HACS uses), so a nightly never appears as the newest version to stable/beta users — they must select the exact `.dev` tag by hand
 - Marked as "prerelease" on GitHub
 - Only the newest 3 nightly releases are kept; older ones are deleted automatically (tag and release)
 
@@ -220,13 +231,13 @@ Here's what happens when you run the release script:
 #### Example 1: Beta Release (Interactive)
 
 ```bash
-# On feature branch with new feature
-git checkout feature/diagnostic-sensors
+# On develop (or a feature branch with new feature)
+git checkout develop
 
 # Run release script in interactive mode
 ./scripts/release
 
-# Select "1) Beta"
+# Select "3) Beta" (CalVer menu)
 # Opens editor with template
 # Edit release notes, save, and close
 # Confirms and creates release
@@ -245,18 +256,18 @@ git checkout feature/diagnostic-sensors
 # Ensure on main branch
 git checkout main
 
-# Create patch release with editor
-./scripts/release patch --editor
+# Create the monthly stable release with editor (explicit Year.Month.Patch)
+./scripts/release 2026.7.0 --editor
 
 # Edit release notes with full changelog
 # Confirms and creates production release
 ```
 
-#### Example 4: Explicit Version
+#### Example 4: Explicit Beta Version
 
 ```bash
-# Create specific version
-./scripts/release 2.6.0-beta.1 --editor
+# Create a specific beta version
+./scripts/release 2026.7.0-beta.1 --editor
 ```
 
 #### Example 5: Release Notes from File
@@ -264,7 +275,7 @@ git checkout main
 ```bash
 # Prepare release notes
 cat > /tmp/release-notes.md << 'EOF'
-# Adaptive Cover Pro v2.5.0
+# Adaptive Cover Pro v2026.7.0
 
 ## What's New
 - New diagnostic sensors for troubleshooting
@@ -277,7 +288,7 @@ cat > /tmp/release-notes.md << 'EOF'
 EOF
 
 # Create release with notes from file
-./scripts/release 2.5.0 --notes /tmp/release-notes.md --yes
+./scripts/release 2026.7.0 --notes /tmp/release-notes.md --yes
 ```
 
 #### Example 6: Dry Run (Safe Testing)
@@ -303,13 +314,13 @@ Before creating a release:
 - [ ] Working directory clean: `git status`
 
 For beta releases:
-- [ ] On feature branch
-- [ ] Version will be X.Y.Z-beta.N
+- [ ] On `develop`
+- [ ] Version will be `YYYY.M.PATCH-beta.N`
 
 For production releases:
-- [ ] On main branch
+- [ ] On `main` (with `develop` merged in)
 - [ ] Beta testing completed successfully
-- [ ] Version will be X.Y.Z (no beta suffix)
+- [ ] Version will be `YYYY.M.PATCH` (no beta suffix)
 
 ### Troubleshooting Releases
 
@@ -344,16 +355,16 @@ git stash
 #### Problem: Tag already exists
 
 ```
-✗ Tag already exists locally: v2.5.0
+✗ Tag already exists locally: v2026.7.0
 ```
 
 **Solution:** Use a different version:
 ```bash
 # Delete local tag if it's a mistake
-git tag -d v2.5.0
+git tag -d v2026.7.0
 
 # Or use a different version
-./scripts/release 2.5.1
+./scripts/release 2026.7.1
 ```
 
 #### Problem: GitHub CLI not authenticated

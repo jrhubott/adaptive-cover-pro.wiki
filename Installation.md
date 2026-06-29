@@ -13,9 +13,13 @@ Add the folder to `config/custom_components/`.
 
 Restart Home-Assistant and add the integration.
 
+### Release cadence
+
+Adaptive Cover Pro uses **CalVer** versioning (`Year.Month.Patch`, like Home Assistant itself — e.g. `2026.7.0`). A stable release ships on the **first Tuesday of each month**, with in-month patch releases as needed for bug fixes. New features land in the following month's release.
+
 ### Beta releases
 
-Pre-release builds are tagged `vX.Y.Z-beta.N` and published alongside stable releases. They exist to validate fixes and refactors before they roll up into the next stable. Most users should stay on stable — see the pinned [Beta releases discussion](https://github.com/jrhubott/adaptive-cover-pro/discussions) for when to install one.
+Pre-release builds are tagged `vYYYY.M.PATCH-beta.N` and published alongside stable releases. They exist to validate fixes and refactors before they roll up into the next stable. Most users should stay on stable — see the pinned [Beta releases discussion](https://github.com/jrhubott/adaptive-cover-pro/discussions) for when to install one.
 
 **Install a beta in HACS:**
 
@@ -31,7 +35,7 @@ Pre-release builds are tagged `vX.Y.Z-beta.N` and published alongside stable rel
 
 ### Nightly builds
 
-A scheduled workflow builds a pre-release from the tip of the `develop` branch every morning (~07:00 UTC), tagged `vX.Y.Z.dev<timestamp>` (a PEP 440 dev release, e.g. `v2.31.0.dev202606280700`). The full test suite must pass before the nightly is published, and the build is skipped entirely on days when nothing new has landed on `develop`. Only the three most recent dev builds are kept; older ones are pruned automatically.
+A scheduled workflow builds a pre-release from the tip of the `develop` branch every morning (~07:00 UTC), tagged `vYYYY.M.PATCH.dev<timestamp>` (a PEP 440 dev release, e.g. `v2026.7.1.dev202607080700`). The full test suite must pass before the nightly is published, and the build is skipped entirely on days when nothing new has landed on `develop`. Only the three most recent dev builds are kept; older ones are pruned automatically.
 
 A nightly carries everything merged to `develop` — including work that hasn't been bundled into a beta yet. That makes it the least-validated build available: handy for confirming a fix the moment it merges, but not something to leave a production blind sitting on. If you're not chasing a specific change, stay on a beta or stable.
 

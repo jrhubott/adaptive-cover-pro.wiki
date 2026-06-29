@@ -90,7 +90,7 @@ git commit -m "fix: Correct manual override detection for open/close-only covers
 git commit -m "docs: Update README with new diagnostic sensors"
 
 # Chore
-git commit -m "chore: Bump version to v2.5.0-beta.7"
+git commit -m "chore: Bump version to v2026.7.0-beta.1"
 ```
 
 ### Pre-commit Hooks
