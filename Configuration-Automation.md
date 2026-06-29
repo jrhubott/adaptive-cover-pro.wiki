@@ -2,8 +2,8 @@
 
 | Variables                                  | Default      | Range | Description                                                                                    |
 | ------------------------------------------ | ------------ | ----- | ---------------------------------------------------------------------------------------------- |
-| Minimum Delta Position                     | 2            | 1-90  | Minimum position change required before another change can occur                               |
-| Minimum Delta Time                         | 2            |       | Minimum time gap between position change                                                       |
+| Minimum Delta Position                     | 2            | 1-90  | Minimum position change required before another change can occur. Throttles **normal** moves only — forced moves bypass it (see note below).                              |
+| Minimum Delta Time                         | 2            |       | Minimum time gap between position changes. Throttles **normal** moves only — forced moves bypass it (see note below).                                                      |
 | Position Match Tolerance                   | 3            | 0-20  | Dead-band (in %) within which a cover is treated as already _at_ the target, so no command is (re)sent. Raise this when a motor settles a few percent short of fully open/closed (e.g. reports 98% when commanded to 100%) and keeps emitting repeated commands / audible relay clicks. Applies to **every** command path, including force and weather-safety overrides — if the cover is within tolerance of the safety target, no command fires. Also used by the [Position Verification](Position-Verification) reconciliation loop. Default 3 preserves the long-standing reconciliation tolerance. |
 | Start Time                                 | `"00:00:00"` |       | Earliest time a cover can be adjusted after midnight                                           |
 | Start Time Entity                          | None         |       | The earliest moment a cover may be changed after midnight. _Overrides the `start_time` value_  |
@@ -19,3 +19,10 @@
 | Motion Sensors for Occupancy Control       | None (empty) |       | List of binary sensors that control sun positioning based on room occupancy. When ANY sensor detects motion, covers use automatic positioning. When ALL sensors show no motion for the timeout duration, covers return to default position. Leave empty to disable feature. |
 | Motion Occupancy Template                  | None         |       | Optional Jinja2 condition template treated as an extra occupancy source. When it renders truthy the room counts as occupied, OR'd with the Motion Sensors above. Renders falsy / fails safely (an empty or broken template never holds the room occupied), and can be used on its own with no motion sensors set. See [Templated Thresholds](Templated-Thresholds#motion-occupancy-template). |
 | Motion Timeout Duration                    | `300`        | 30-3600 | Duration (in seconds) to wait after last motion before returning covers to default position. Prevents rapid position changes when motion sensors toggle frequently. Default: 300 seconds (5 minutes). |
+
+> **Forced moves bypass the delta gates.** *Minimum Delta Position* and *Minimum Delta Time* throttle only **normal** sun-tracking and climate moves. Some moves are *forced* and fire immediately regardless of either delta — by design, so safety and explicit triggers are never delayed:
+>
+> - **Weather / safety overrides** and any [Custom Position](Configuration-Custom-Position) at **priority 100** (the "safety" level).
+> - A **custom-position sensor edge that wins the pipeline** — when a custom-position binary sensor changes state and that slot is the active decision, the move is sent right away.
+>
+> So if covers move more often than *Minimum Delta Time* seems to allow, the cause is usually one of these forced paths — most often a binary sensor flickering near dawn/dusk — not the delta setting being ignored. The *Position Match Tolerance* dead-band still suppresses no-op commands on every path, but the time and position deltas do not apply to forced moves. See [How It Decides](How-It-Decides) for the full priority chain.
