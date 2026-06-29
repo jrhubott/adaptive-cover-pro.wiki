@@ -62,6 +62,8 @@ Configured on the **Behaviour (Timing & Thresholds)** step:
 
 When the gate reads dark while the clock window is still open, the integration dispatches the night/custom position rather than continuing to sun-track; a gate state change triggers an immediate reposition rather than waiting for the next cycle. Leave all three fields unset (the default) and behaviour is unchanged — the window stays purely time-driven.
 
+**Sensor-outage resilience** *(v2.30.2)* — if every configured gate sensor (and the template, when used) goes `unavailable` or `unknown` at once, the gate does not panic-switch. It holds its **last-known day/night verdict for two minutes**, so a brief sensor blip (a Zigbee dropout, a restart of the source integration) never triggers a spurious reposition. If the sensors recover inside that window, sensor-driven gating resumes immediately with no visible change. If they stay unavailable past two minutes, the gate falls back to the **astronomical (astral) sunrise/sunset** window — the same clock-driven behaviour you'd get with no gate configured — rather than freezing on a stale reading. When the sensors come back, the gate returns to following them.
+
 ### Position Limits
 
 | Variable | Default | Range | Description |

@@ -9,6 +9,11 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2.30.2](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.30.2) — 2026-06-29
+- **Daytime gate rides out sensor outages** — when every configured daytime-gate sensor goes unavailable at once (a Zigbee dropout, a source integration restarting), the gate now holds its last-known day/night verdict for two minutes instead of switching immediately. Sensors that recover inside the window resume gating with no visible change; sensors that stay down past two minutes hand off cleanly to the astronomical sunrise/sunset window rather than freezing on a stale reading. → [Daytime gate](Configuration-Position#daytime-gate-sunsetsunrise)
+
+This release also fixes diagnostics export during an entry reload, restores 0/100 endpoint commands when a sunset or default position lands exactly on an endpoint, scopes same-position tolerance to the endpoints only, and corrects French UI phrasing. See the [full release notes](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.30.2).
+
 ### [v2.30.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2.30.0) — 2026-06-28
 - **Roof/skylight window cover type** — a new cover type with pitch-aware sun geometry for windows set into a sloped roof. Configure the roof pitch and the window's height above the ridge so shading is computed on the tilted plane rather than a vertical pane. Closes the oldest open feature request. → [Roof / Skylight Window](Configuration-Roof-Window)
 - **Building profiles** — a new virtual entry type that holds shared building-level weather and climate sensors once, then propagates them live to every cover linked to it, instead of re-entering the same sensors on each cover. A linked cover can still override any inherited sensor locally, and an overview screen compares all linked covers side by side. → [Building Profile](Building-Profile)
