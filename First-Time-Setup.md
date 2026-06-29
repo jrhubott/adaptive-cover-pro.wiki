@@ -2,6 +2,20 @@
 
 Adaptive Cover Pro supports four cover types: **Vertical** (roller blinds / shades / shutters / curtains), **Horizontal** (awnings), **Venetian** (slatted blinds with tilt), and **Tilt-only**. Creating an instance starts with a name and cover type, then asks how much you want to configure now — **Quick Setup** gets you running in a handful of screens, **Full Setup** walks the complete pipeline.
 
+### Before you create your first cover — Building Profile
+
+If you have **more than one cover** in the same building, take two minutes to create a **Building Profile** first.
+
+A Building Profile holds the sensors that are shared across every cover in the building: the weather entity, outdoor lux/irradiance sensor, rain and wind sensors, outside-temperature sensor, and custom sunrise/sunset time entities. You configure them once on the profile, then link each cover to it. Every linked cover inherits those sensors automatically — change a sensor on the profile and all linked covers update instantly with no manual re-sync.
+
+Without a profile you would enter the same handful of entity IDs on every cover, and re-enter them every time a sensor changes.
+
+**To create a profile:** go to **Settings → Devices & Services → Adaptive Cover Pro → Add entry** and choose **Create a Building Profile**. Give it a name, fill in the shared sensors, save — the whole flow is a single screen. Then come back here and create your covers; each one will have a **Building Profile** step where you pick the profile you just created.
+
+> **Only one cover?** Skip this — a profile is not needed for a single cover.
+
+See [Building Profile](Building-Profile) for the full reference.
+
 You can find your window's compass bearing with the [Open Street Map Compass](https://osmcompass.com/) tool.
 
 ### Create New Cover — name and type

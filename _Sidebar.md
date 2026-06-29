@@ -7,6 +7,7 @@
 - [Migrating from Custom Repository](Migrating-from-Custom-Repository)
 - [Migrating from Adaptive Cover](Migrating-from-Adaptive-Cover)
 - [First-Time Setup](First-Time-Setup)
+- [Building Profile](Building-Profile) ← start here if you have multiple covers
 - [Cover Types](Cover-Types)
 
 **🧠 Core Concepts**
@@ -24,7 +25,6 @@
 - [Venetian (Dual-Axis)](Venetian-Blinds)
 
 **⚙️ Configuration**
-- [Building Profile](Building-Profile)
 - [Sun Tracking](Configuration-Sun-Tracking)
 - [Position](Configuration-Position)
 - [Position Matching](Configuration-Position-Matching)

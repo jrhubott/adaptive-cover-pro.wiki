@@ -12,6 +12,7 @@ Home Assistant custom integration that controls vertical blinds, horizontal awni
 |-|-|
 | 📰 **What's new** | [Recent features across the integration and card](Whats-New) |
 | 🚀 **New install** | [Installation](Installation) → [First-Time Setup](First-Time-Setup) → [Cover Types](Cover-Types) |
+| 🏢 **Multiple covers?** | Create a [Building Profile](Building-Profile) first — configure shared sensors once, link all covers to it |
 | 🔄 **Migrating** | [From Custom Repository](Migrating-from-Custom-Repository) · [From Adaptive Cover](Migrating-from-Adaptive-Cover) |
 | 🧠 **Understand the logic** | [How It Decides](How-It-Decides) · [Basic Mode](Basic-Mode) · [Climate Mode](Climate-Mode) · [Enhanced Geometric Accuracy](Enhanced-Geometric-Accuracy) |
 | 📐 **Cover type config** | [Vertical](Configuration-Vertical) · [Horizontal](Configuration-Horizontal) · [Tilt](Configuration-Tilt) · [Venetian](Venetian-Blinds) |
