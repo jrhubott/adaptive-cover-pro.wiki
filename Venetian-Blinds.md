@@ -299,6 +299,10 @@ this manual migration is the recommended path.
 
 ### Hardware confirmed
 
+> For the full list of motors/controllers and the settings they need — including
+> Shelly, Somfy, KNX, slow Zigbee shades, and skylights — see
+> [Hardware Compatibility](Hardware-Compatibility).
+
 These integrations have been confirmed compatible during the v2.20.0 beta cycle:
 
 - **KNX** (single cover entity exposing both services)

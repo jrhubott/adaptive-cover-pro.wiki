@@ -37,6 +37,10 @@ If a sensor stays unavailable and behavior looks wrong after startup, see [Troub
 
 ### Open/Close-Only Covers
 
+> Some limitations below are specific to particular motors/controllers. For the
+> settings each piece of hardware needs, see
+> [Hardware Compatibility](Hardware-Compatibility).
+
 Covers that support only OPEN and CLOSE commands are handled with threshold-based control:
 
 - The integration calculates position as normal (0-100%)

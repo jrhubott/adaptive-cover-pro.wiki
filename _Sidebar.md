@@ -48,6 +48,7 @@
 
 **🛠️ Operations**
 - [Known Limitations](Known-Limitations)
+- [Hardware Compatibility](Hardware-Compatibility)
 - [Troubleshooting](Troubleshooting)
 - [Diagnostic Sensors](Diagnostic-Sensors)
 - [Tips and Tricks](Tips-and-Tricks)

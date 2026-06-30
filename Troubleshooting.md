@@ -89,6 +89,10 @@ Full walkthrough, including how the ACP Card behaves with this enabled: [Tips an
 
 ### Slow Covers and Covers That Don't Report Movement
 
+> If the trouble is specific to your motor or controller brand (Shelly, Somfy,
+> KNX, slow Zigbee shades, skylights), check
+> [Hardware Compatibility](Hardware-Compatibility) for the setting it needs.
+
 Some covers take longer than the default 45-second transit window to complete a full traverse: large motorized blinds, heavy outdoor awnings, or covers on older radio-protocol motors are common examples. Others complete their transit silently, reporting only their final position when they arrive (no intermediate updates). Both can trigger a false manual override if the integration's transit-protection window closes before the cover finishes moving.
 
 **Symptom:** a cover enters manual override shortly after an automatic sunset close, a default-position reset, or any slow automatic command, even though you didn't touch the cover.
