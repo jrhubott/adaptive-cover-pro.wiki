@@ -32,7 +32,7 @@ The Target Position sensor (`cover_position`) exposes two attributes that answer
 | **`reason`** | Pipeline (override priority chain) | *Which rule won?* | `"no active condition — default position 100%"` |
 | **`position_explanation`** | Calculation engine (post-pipeline) | *Where did this number come from?* | `"Sunset Position (100%)"` |
 
-**`reason`** reflects the pipeline decision. The integration evaluates ten handlers in priority order: force override (100) → weather (90) → manual override (80) → custom position (1–99) → motion timeout (75) → cloud suppression (60) → climate (50) → glare zone (45) → solar (40) → default (0). The `reason` tells you which handler claimed control and why it won.
+**`reason`** reflects the pipeline decision. The integration evaluates the handlers in priority order: custom-position safety slot (100) → weather (90) → manual override (80) → custom position (1–100, default 77) → motion timeout (75) → cloud suppression (60) → climate (50) → glare zone (45) → solar (40) → default (0). The `reason` tells you which handler claimed control and why it won.
 
 **`position_explanation`** reflects what happened *after* the pipeline chose a position. Even when the same handler wins, the final number can differ due to sunset/sunrise position settings, min/max position limits, inverse state, interpolation, or safety margins. The `position_explanation` traces those post-pipeline adjustments.
 
@@ -87,9 +87,9 @@ State: current automation status (`active`, `automatic_control_off`, `manual_ove
 
 **`sensor.{device_name}_decision_trace`**
 
-State: the winning pipeline handler (`solar`, `default`, `manual_override`, `force_override`, `motion_timeout`, `summer`, `winter`, or `unknown`).
+State: the winning pipeline handler (`solar`, `default`, `manual_override`, `custom_position`, `motion_timeout`, `summer`, `winter`, or `unknown`).
 
-Shows the full reasoning of the override priority chain. All ten handlers are evaluated every cycle; the highest-priority handler that matches wins the cover position, while other handlers still contribute sensor data (e.g. Climate Status is always populated). This is the most detailed view of *why* the cover is at its current position.
+Shows the full reasoning of the override priority chain. Every handler is evaluated each cycle; the highest-priority handler that matches wins the cover position, while other handlers still contribute sensor data (e.g. Climate Status is always populated). This is the most detailed view of *why* the cover is at its current position.
 
 | Attribute | Description |
 | --------- | ----------- |
@@ -134,7 +134,7 @@ Use this when a cover doesn't move and you expect it to: it tells you exactly wh
 | `entity_id` | The cover that would have been commanded. |
 | `calculated_position` | The position the integration wanted to send. |
 | `current_position` | The cover's actual reported position at the moment the skip occurred. Compare to `calculated_position` to understand the gap. |
-| `trigger` | What initiated the positioning attempt: `solar`, `startup`, `sunset`, `reconciliation`, `force_override`, `end_time_default`, etc. |
+| `trigger` | What initiated the positioning attempt: `solar`, `startup`, `sunset`, `reconciliation`, `custom_position`, `end_time_default`, etc. |
 | `inverse_state_applied` | `true` if inverse-state mapping was active when the skip happened. |
 | `timestamp` | When the skip occurred. |
 
@@ -203,17 +203,6 @@ State: current climate operating mode (`Summer Mode`, `Winter Mode`, or `Interme
 
 ---
 
-**`sensor.{device_name}_force_override_triggers`** *(only created when force override sensors are configured)*
-
-State: count of force override binary sensors currently `on`. When non-zero, all automatic cover control is suspended and covers move to the configured override position.
-
-| Attribute | Description |
-| --------- | ----------- |
-| `per_sensor` | Dict of sensor entity ID → current state (`on`, `off`, or `unavailable`). |
-| `total_configured` | Total number of force override sensors configured. |
-
----
-
 **`binary_sensor.{device_name}_position_mismatch`** *(disabled by default)*
 
 State: `on` when any controlled cover's actual position differs from the target position by more than the tolerance threshold. Uses HA's `problem` device class: appears as a problem in the UI when active.
@@ -225,4 +214,4 @@ State: `on` when any controlled cover's actual position differs from the target 
 
 ---
 
-**Note:** Motion, climate, and force override sensors are only created when the corresponding features are configured. The `position_mismatch` binary sensor is created for all devices but is disabled by default; enable it in the entity registry if you want to track position drift.
+**Note:** Motion and climate sensors are only created when the corresponding features are configured. The `position_mismatch` binary sensor is created for all devices but is disabled by default; enable it in the entity registry if you want to track position drift.

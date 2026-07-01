@@ -38,7 +38,7 @@ Each command coming into the proxy gets routed through `Coordinator.async_apply_
 
 The clamp respects:
 
-- Active force-override and weather-override handlers — those still win, exactly as if you'd called the [`adaptive_cover_pro.set_position`](Runtime-Configuration-Services) service.
+- Active safety-priority custom-position and weather-override floors — those still win, exactly as if you'd called the [`adaptive_cover_pro.set_position`](Runtime-Configuration-Services) service.
 - The highest active custom-position min-mode floor across all slots.
 - The configured **Minimum Position** when **Apply Min only during sun tracking** is off. See [Position Limits](Configuration-Position#position-limits).
 

@@ -43,7 +43,7 @@ target:
 
 ## Integration-level services
 
-These four act on the integration as a whole rather than on a configuration option.
+These act on the integration as a whole rather than on a configuration option. Alongside the four below, the integration also registers direct-control services — `stop`, `set_position`, `set_tilt` — and `get_diagnostics` (see [Direct control services](#direct-control-services) at the end of this page).
 
 ### `integration_enable`
 
@@ -134,7 +134,7 @@ data:
 
 ## Configuration services
 
-Fifteen typed services each own a cohesive slice of options. Fields not passed are left unchanged; fields passed as `null` are cleared.
+Sixteen typed services each own a cohesive slice of options (the fifteen below plus `set_venetian`, which sets the venetian sequencing options — `venetian_post_settle_hold`, `venetian_tilt_skip_above`, `venetian_tilt_skip_mode`, `venetian_backrotate_publish_lag`, `venetian_mode`). Fields not passed are left unchanged; fields passed as `null` are cleared.
 
 ---
 
@@ -247,9 +247,9 @@ data:
 
 ---
 
-### `set_force_override`
+### `set_force_override` *(deprecated)*
 
-Configure the highest-priority override: when any listed sensor turns on, the cover moves to a fixed position regardless of any other logic.
+Legacy shim retained for backward compatibility. It writes `force_override_sensors` / `force_override_position` / `force_override_min_mode` into custom-position **slot 5**, pinned at safety priority 100, and logs a deprecation warning (#563). Prefer `set_custom_position` with `slot: 5`. Behaviour: when any listed sensor turns on, the cover moves to the fixed position outside the time window and bypassing the delta gates.
 
 | Field | Type | Range | Description |
 |---|---|---|---|
@@ -273,11 +273,11 @@ data:
 
 ### `set_custom_position`
 
-Update one of four independent custom-position slots. Each slot ties a binary sensor to a target position at a configurable pipeline priority.
+Update one of ten independent custom-position slots. Each slot ties a binary sensor to a target position at a configurable pipeline priority.
 
 | Field | Type | Range | Required | Description |
 |---|---|---|---|---|
-| `slot` | number | 1–4 | **yes** | Which slot to update |
+| `slot` | number | 1–10 | **yes** | Which slot to update |
 | `sensor` | binary_sensor | – | no | Trigger sensor. Set both `sensor` and `position` together, or `null` both to clear the slot |
 | `position` | number | 0–100 % | no | Target position when sensor is active |
 | `priority` | number | 1–99 | no | Pipeline priority (default 77). Higher = evaluated earlier |
@@ -534,7 +534,7 @@ Update cover geometry dimensions. Supply only the fields that apply to your cove
 |---|---|---|---|
 | `window_height` | number | 0.1–50 m | Window height |
 | `window_width` | number | 0.1–50 m | Window width |
-| `window_depth` | number | 0–0.5 m | Window reveal depth (affects sun penetration calculation) |
+| `window_depth` | number | 0–5 m | Window reveal depth (affects sun penetration calculation) |
 | `sill_height` | number | 0–50 m | Height from floor to window sill (affects effective shading height) |
 
 **Awning fields**
@@ -729,3 +729,37 @@ If a service call fails with a validation error, nothing is saved. Common mistak
 | `blind_spot_right must be greater than blind_spot_left` | Right ≤ left | Swap or increase `blind_spot_right` |
 | `field X is not valid for cover type Y` | e.g. `slat_depth` on a vertical blind | Use only the fields for your cover type (see `set_geometry`) |
 | `option X is an identity key and cannot be changed` | Trying to change `name`, `mode`, `group`, or `linked_device_id` via `set_option` | Use the Options UI for these fields |
+
+---
+
+## Direct control services
+
+Besides the option-mutation services above, the integration registers a few services that act on the covers directly rather than on stored configuration.
+
+### `stop`
+
+Sends `cover.stop_cover` to targeted covers that are currently moving (capability-checked). Unlike `emergency_stop`, it does **not** disable the integration.
+
+**Fields:** none (target only)
+
+### `set_position`
+
+Applies a user position to targeted covers, routed through the same path as a manual move (so it engages manual-override handling and respects safety-priority custom-position and weather floors).
+
+| Field | Type | Range | Required | Description |
+|---|---|---|---|---|
+| `position` | number | 0–100 % | **yes** | Target cover position |
+
+### `set_tilt`
+
+Applies a tilt position to targeted covers that support tilt.
+
+| Field | Type | Range | Required | Description |
+|---|---|---|---|---|
+| `tilt_position` | number | 0–100 % | **yes** | Target tilt position |
+
+### `get_diagnostics`
+
+Returns the current diagnostic snapshot for targeted instances as service-response data (usable from Developer Tools → Actions or a `response_variable` in an automation).
+
+**Fields:** none (target only)
