@@ -13,7 +13,7 @@ Adaptive Cover Pro is a Home Assistant custom integration that automatically con
                           │
 ┌─────────────────────────▼───────────────────────────────────────┐
 │                  Config Flow (UI Setup)                         │
-│  - Multi-step wizard for vertical/horizontal/tilt covers        │
+│  - Multi-step wizard for all cover types                        │
 │  - Options flow for configuration updates                       │
 └─────────────────────────┬───────────────────────────────────────┘
                           │
@@ -28,7 +28,7 @@ Adaptive Cover Pro is a Home Assistant custom integration that automatically con
    │          │           │            │
    ▼          ▼           ▼            ▼
 State      Managers    Pipeline    Diagnostics
-Providers  (7 classes) (10 handlers) Builder
+Providers  (9 classes) (9 handlers) Builder
 ```
 
 ## Core Components
@@ -102,8 +102,9 @@ Focused classes extracted from the coordinator, each owning one responsibility:
 | `toggles.py` | `ToggleManager` | Boolean feature toggles (climate mode, motion control) |
 | `weather.py` | `WeatherManager` | Wind/rain/severe weather evaluation with clear-delay timeout |
 | `cover_command.py` | `CoverCommandService` | Cover service calls, capability detection, delta checks |
-| `dual_axis_sequencer.py` | `DualAxisSequencer` | Position→settle→tilt sequencer for venetian dual-axis covers (owned by `VenetianPolicy`) |
 | `position_verification.py` | `PositionVerificationManager` | Detects covers that report a position but never reach it |
+
+The venetian `DualAxisSequencer` (position→settle→tilt) lives **outside** `managers/`, co-located with the policy that owns it at `cover_types/venetian/sequencer.py`.
 
 ### 5. Override Pipeline (`pipeline/`)
 
@@ -126,10 +127,10 @@ A pluggable priority chain replaces the previous `if/elif` override logic.
 
 | Handler | Priority | Condition |
 |---------|----------|-----------|
-| `force_override.py` | 100 | Force override sensor(s) active: bypasses automatic control |
+| `custom_position.py` (safety slot) | 100 | A custom-position slot set to priority 100 acts as a safety override: runs outside the time window, bypasses delta gates (legacy Force Override migrates here, to slot 5) |
 | `weather.py` | 90 | Wind/rain/severe weather exceeds thresholds: bypasses automatic control |
 | `manual_override.py` | 80 | User manually moved the cover |
-| `custom_position.py` | 1–99 (default 77, configurable) | Sensor-driven fixed position; up to 4 slots configured in `_build_pipeline()` |
+| `custom_position.py` | 1–100 (default 77, configurable; 100 = safety slot) | Sensor-driven fixed position; up to 10 slots configured in `_build_pipeline()` |
 | `motion_timeout.py` | 75 | No motion detected within configured timeout |
 | `cloud_suppression.py` | 60 | Low light / cloud coverage: no direct sun present |
 | `climate.py` | 50 | Climate mode active and triggered |
@@ -167,15 +168,18 @@ The home of all pure calculation classes. `calculation.py` re-exports the cover 
 
 ### 8. Cover-Type Polymorphism (`cover_types/`)
 
-The integration supports four cover types today (`cover_blind`, `cover_awning`, `cover_tilt`, `cover_venetian`). All cover-type-specific behaviour lives behind `CoverTypePolicy` — code outside `cover_types/` never branches on the cover-type string.
+The integration supports six physical cover types (`cover_blind`, `cover_awning`, `cover_tilt`, `cover_venetian`, `cover_oscillating_awning`, `cover_roof_window`) plus a virtual `cover_building_profile`. All cover-type-specific behaviour lives behind `CoverTypePolicy` — code outside `cover_types/` never branches on the cover-type string.
 
 | File | Purpose |
 |------|---------|
 | `cover_types/base.py` | `CoverTypePolicy` ABC, `CoverAxis` dataclass, `CAP_*` constants, `caps_get()` accessor |
 | `cover_types/blind.py` | `BlindPolicy` (vertical) |
 | `cover_types/awning.py` | `AwningPolicy` (open=blocks-sun) |
+| `cover_types/oscillating_awning.py` | `OscillatingAwningPolicy` (awning with sweep angle) |
+| `cover_types/roof_window.py` | `RoofWindowPolicy` (pitched skylight) |
 | `cover_types/tilt.py` | `TiltPolicy` (slat-only) |
-| `cover_types/venetian.py` | `VenetianPolicy` (dual-axis, owns `DualAxisSequencer`) |
+| `cover_types/venetian/policy.py` | `VenetianPolicy` (dual-axis, owns `DualAxisSequencer`) |
+| `cover_types/building_profile.py` | `BuildingProfilePolicy` (virtual, `controls_cover=False`, registers no platforms) |
 
 **Polymorphism boundaries:**
 - HA service to call (`set_cover_position` vs `set_cover_tilt_position`) → `policy.select_default_axis(caps).service`
@@ -205,8 +209,7 @@ Typed dataclasses replacing raw dict lookups throughout the codebase:
 |------|---------|
 | `position_utils.py` | `PositionConverter`: percentage conversion and limit application |
 | `geometry.py` | `SafetyMarginCalculator`, `EdgeCaseHandler` for geometric accuracy |
-| `enums.py` | Type-safe enumerations (`CoverType`, `TiltMode`, `ClimateStrategy`, etc.) |
-| `const.py` | Named constants for thresholds, multipliers, defaults; `OPTION_RANGES` (numeric option bounds) |
+| `const.py` | Named constants for thresholds, multipliers, defaults; `OPTION_RANGES` (numeric option bounds); type-safe enumerations (`CoverType`, `TiltMode`, `ClimateStrategy`, etc.) |
 | `helpers.py` | General utility functions; `should_use_tilt`, `check_cover_features`, `state_attr` |
 | `services/configuration_service.py` | Config entry parsing, parameter extraction |
 | `services/options_service.py` | Programmatic option mutation; `FIELD_VALIDATORS` consume `const.OPTION_RANGES` |
@@ -282,7 +285,7 @@ Typed dataclasses replacing raw dict lookups throughout the codebase:
 
 **Climate Mode:** `temp_entity`, `presence_entity`, `weather_entity`, `temp_low`, `temp_high`, `weather_state`, `lux_entity`, `lux_threshold`, `irradiance_entity`, `irradiance_threshold`
 
-**Force Override:** `force_override_sensors`, `force_override_position`
+**Custom Position (incl. safety slot / legacy force override):** per-slot `custom_position_sensor_N`, `custom_position_N`, `custom_position_priority_N` (N = 1–10). Legacy `force_override_sensors` / `force_override_position` are migrated into custom slot 5 at safety priority 100 (#563).
 
 **Motion Control:** `motion_sensors`, `motion_timeout`
 
@@ -304,7 +307,7 @@ The integration provides a comprehensive multi-step configuration UI (`config_fl
 - Additional languages are added via the `acp-translate` skill on maintainer request; see the [Translations](Developer-Translations) wiki page
 
 **Configuration steps:**
-1. Initial setup: choose cover type (vertical/horizontal/tilt)
+1. Initial setup: choose cover type (vertical / horizontal / oscillating awning / roof window / tilt / venetian / building profile)
 2. Cover-specific settings: dimensions, orientation, tracking parameters
 3. Automation settings: delta position/time, manual override, start/end times
 4. Climate mode (optional): temperature, presence, weather, lux/irradiance sensors
@@ -384,8 +387,13 @@ custom_components/adaptive_cover_pro/
     base.py                          # CoverTypePolicy ABC, CoverAxis, CAP_* constants, caps_get
     blind.py                         # BlindPolicy
     awning.py                        # AwningPolicy (open=blocks-sun)
+    oscillating_awning.py            # OscillatingAwningPolicy
+    roof_window.py                   # RoofWindowPolicy
     tilt.py                          # TiltPolicy
-    venetian.py                      # VenetianPolicy (owns DualAxisSequencer)
+    venetian/                        # VenetianPolicy package
+      policy.py                      # VenetianPolicy (owns DualAxisSequencer)
+      sequencer.py                   # DualAxisSequencer (position→settle→tilt)
+    building_profile.py              # BuildingProfilePolicy (virtual, controls_cover=False)
 
   managers/                          # Focused coordinator responsibilities
     manual_override.py               # AdaptiveCoverManager
@@ -394,8 +402,7 @@ custom_components/adaptive_cover_pro/
     time_window.py                   # TimeWindowManager
     toggles.py                       # ToggleManager
     weather.py                       # WeatherManager
-    cover_command.py                 # CoverCommandService
-    dual_axis_sequencer.py           # DualAxisSequencer (venetian only)
+    cover_command/                   # CoverCommandService (package)
     position_verification.py         # PositionVerificationManager
 
   state/                             # HA boundary layer (all HA reads)
@@ -410,10 +417,9 @@ custom_components/adaptive_cover_pro/
     handler.py                       # OverrideHandler abstract base
     helpers.py                       # Shared position helpers
     handlers/
-      force_override.py              # Priority 100
       weather.py                     # Priority 90
       manual_override.py             # Priority 80
-      custom_position.py             # Priority 1–99 (default 77, up to 4 slots)
+      custom_position.py             # Priority 1–100 (default 77, up to 10 slots; 100 = safety slot)
       motion_timeout.py              # Priority 75
       cloud_suppression.py           # Priority 60
       climate.py                     # Priority 50
@@ -431,8 +437,7 @@ custom_components/adaptive_cover_pro/
   binary_sensor.py                   # Binary sensor platform
   button.py                          # Button platform
   helpers.py                         # Utility functions
-  const.py                           # Constants + OPTION_RANGES (single source of numeric bounds)
-  enums.py                           # Type-safe enumerations
+  const.py                           # Constants + OPTION_RANGES + enums (CoverType, TiltMode, …)
   geometry.py                        # Geometric utilities
   position_utils.py                  # Position conversion utilities
   services/

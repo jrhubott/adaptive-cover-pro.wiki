@@ -15,7 +15,7 @@ graph TD
 
   subgraph PIPE ["Override Pipeline (highest priority wins)"]
     direction TB
-    P1["Force override active?"] -->|Yes| R_FORCE["Fixed position"]
+    P1["Custom-position safety slot active? (priority 100)"] -->|Yes| R_FORCE["Fixed position"]
     P1 -->|No| P2["Weather override active?"]
     P2 -->|Yes| R_WEATHER["Safe retract position"]
     P2 -->|No| P3["Manual override active?"]

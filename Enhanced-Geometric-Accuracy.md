@@ -11,7 +11,7 @@ Safety margins automatically increase blind extension at extreme angles to compe
 - **High elevations**: Up to 10% increase when sun is nearly overhead (>75° elevation)
 - **Combined extremes**: Margins multiply together (e.g., 85° gamma + 8° elevation ≈ 27% total increase)
 
-Margins activate automatically, use smoothstep interpolation for smooth transitions, and are zero at normal angles (gamma < 45°, 10° < elevation < 75°). Check the "Calculated Position" diagnostic sensor's `position_explanation` attribute to see the full decision chain, or compare it to the actual cover position to see the effect of safety margins.
+Margins activate automatically, use smoothstep interpolation for smooth transitions, and are zero at normal angles (gamma < 45°, 10° < elevation < 75°). Check the "Solar Calculation" diagnostic sensor's `position_explanation` attribute to see the full decision chain, or compare it to the actual cover position to see the effect of safety margins.
 
 #### Edge Case Handling
 
@@ -32,7 +32,7 @@ For users who want maximum precision, the **Window Depth** parameter accounts fo
 Located in the vertical blind configuration screen:
 
 **Parameter:** Window Depth (Reveal)
-**Range:** 0.0 - 0.5 meters (0 - 50cm)
+**Range:** 0.0 - 5.0 meters
 **Default:** 0.0 (disabled)
 **Unit:** meters
 
@@ -134,7 +134,7 @@ All enhancements are verified to:
 #### Test Coverage
 
 - Dedicated tests for geometric accuracy
-- 1,795 total tests (all passing)
+- Full test suite passing (run the suite for the current count)
 - High code coverage on calculation engine
 
 ### Diagnostic Sensors
@@ -143,15 +143,15 @@ Use the always-on diagnostic sensors to monitor enhanced geometric accuracy:
 
 **Key sensors:**
 - `Sun Position`: state is sun azimuth; attributes include `sun_elevation` and `gamma` (angle of sun relative to window normal). `gamma` is the key input to safety margins; values above 45° or below 10° elevation trigger increased extension.
-- `Calculated Position`: raw geometric sun-tracking position before any overrides, climate adjustments, or limits; the `position_explanation` attribute on the **Cover Position** sensor shows the full decision chain after all adjustments
+- `Solar Calculation`: raw geometric sun-tracking position before any overrides, climate adjustments, or limits; the `position_explanation` attribute on the **Cover Position** sensor shows the full decision chain after all adjustments
 - `Control Status`: current automation status and why the cover is or isn't moving
 
-Compare the `Calculated Position` sensor to the actual cover position to see the effect of safety margins.
+Compare the `Solar Calculation` sensor to the actual cover position to see the effect of safety margins.
 
 ### Troubleshooting
 
 **Q: My blinds extend more than before at extreme angles**
-A: This is expected behavior. Safety margins automatically increase extension at challenging angles to ensure effective sun blocking. Check the `position_explanation` attribute on the "Calculated Position" diagnostic sensor to see the full decision chain, or compare "Calculated Position" to actual cover position to confirm margins are active.
+A: This is expected behavior. Safety margins automatically increase extension at challenging angles to ensure effective sun blocking. Check the `position_explanation` attribute on the "Solar Calculation" diagnostic sensor to see the full decision chain, or compare "Solar Calculation" to actual cover position to confirm margins are active.
 
 **Q: Should I enable window depth?**
 A: Only if you notice sun leaking at extreme angles or have deep window reveals (>10cm). Most users don't need this.

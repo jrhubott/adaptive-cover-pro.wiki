@@ -8,7 +8,7 @@ graph TD
 
   subgraph PIPE ["Override Pipeline (highest priority wins)"]
     direction TB
-    P1["Force override active?"] -->|Yes| R_FORCE["Fixed position"]
+    P1["Custom-position safety slot active? (priority 100)"] -->|Yes| R_FORCE["Fixed position"]
     P1 -->|No| P2["Weather override active?"]
     P2 -->|Yes| R_WEATHER["Safe retract position"]
     P2 -->|No| P3["Manual override active?"]
@@ -51,7 +51,7 @@ graph TD
 
 **Override handlers (priorities 100–60)**
 
-Force override, weather safety, manual override, motion timeout, and cloud suppression all behave identically in basic mode. If any condition is met, the pipeline stops there and returns its result before solar tracking runs. See the individual configuration pages for details.
+The custom-position safety slot, weather safety, manual override, motion timeout, and cloud suppression all behave identically in basic mode. If any condition is met, the pipeline stops there and returns its result before solar tracking runs. See the individual configuration pages for details.
 
 **Glare Zone handler (priority 45, vertical blinds only)**
 

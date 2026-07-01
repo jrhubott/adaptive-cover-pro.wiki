@@ -1,15 +1,15 @@
 ## How It Decides
 
-Every cover position decision runs through a **shared override pipeline** of ten handlers evaluated in priority order. The highest-priority handler that produces a result wins the cover position. Lower-priority handlers still run but don't claim the position, so their diagnostic sensors stay populated. Two calculation modes, **Basic** and **Climate**, decide what the solar and climate handlers compute.
+Every cover position decision runs through a **shared override pipeline** of nine handlers evaluated in priority order. The highest-priority handler that produces a result wins the cover position. Lower-priority handlers still run but don't claim the position, so their diagnostic sensors stay populated. Two calculation modes, **Basic** and **Climate**, decide what the solar and climate handlers compute.
 
 ### Override pipeline
 
 | Priority | Override | Behavior |
 |----------|----------|----------|
-| 100 | **Force override** | Binary sensor(s) force cover to a fixed position (or a minimum floor if minimum position mode is enabled) |
+| 100 | **Custom position (safety slot)** | Any custom-position slot set to priority 100 acts as a safety override: it runs outside the time window and bypasses the delta gates, forcing the cover to the slot's configured position (or a minimum floor). The legacy Force Override is now a custom slot at this priority. |
 | 90 | **Weather override** | Wind speed, rain rate, or severe-weather binary sensors exceed configured thresholds; covers retract to a safe position (or minimum floor), bypassing automatic control |
 | 80 | **Manual override** | If the user physically moved the cover, automatic control is paused |
-| 1–99 | **Custom position** | Up to 4 configurable binary-sensor/position pairs; when a sensor is on, the cover moves to the configured position (or uses it as a minimum floor). Each slot has an individual priority (default 77) |
+| 1–99 | **Custom position** | Up to 10 configurable binary-sensor/position pairs; when a sensor is on, the cover moves to the configured position (or uses it as a minimum floor). Each slot has an individual priority (default 77); promote a slot to priority 100 to make it a safety override (see top row) |
 | 75 | **Motion timeout** | If all occupancy sensors report no motion for the configured timeout, cover returns to default position |
 | 60 | **Cloud suppression** | Lux, irradiance, cloud coverage, or weather state indicates no direct sun; solar tracking is skipped and cover returns to default |
 | 50 | **Climate** | Active when Climate mode is enabled: applies temperature/presence/light strategy (see below); defers sun-tracking decisions to glare zone and solar handlers |
