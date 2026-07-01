@@ -28,7 +28,7 @@ Edit this file to create the test scenarios you need.
 This integration uses pytest for automated testing.
 
 **For comprehensive test documentation, see [UNIT_TESTS.md](UNIT_TESTS.md)** which includes:
-- Detailed test descriptions for all 751 tests
+- Detailed test descriptions for the full suite
 - Fixture documentation with usage examples
 - Testing patterns and best practices
 - Coverage goals and future expansion plans
@@ -75,25 +75,17 @@ pytest -v
 - `tests/test_diagnostics/` - Diagnostics builder tests
 - `tests/test_engine/` - Engine module tests (SunGeometry, VenetianCoverCalculation)
 
-**Total: 751 tests** (all passing)
+**5,200+ tests** (all passing)
 
 #### Test Coverage
 
-Current test coverage status:
+Coverage numbers drift with every change, so rather than freeze them here, generate the current report:
 
-| Module | Coverage | Status |
-|--------|----------|--------|
-| **calculation.py** | 87% | ✅ Comprehensive |
-| **helpers.py** | 100% | ✅ Complete |
-| **const.py** | 100% | ✅ Complete |
-| **inverse_state** | 100% | ✅ Complete |
-| **pipeline/** | ~100% | ✅ Complete |
-| **managers/** | ~96% | ✅ Mostly complete |
-| **state/** | ~95% | ✅ Mostly complete |
-| **diagnostics/** | ~90% | ✅ Mostly complete |
-| **engine/** | ~90% | ✅ Mostly complete |
-| **coordinator.py** | ~34% | 🔄 Future work |
-| **Overall** | 61% | 🔄 In progress |
+```bash
+venv/bin/python -m pytest tests/ -n auto --cov=custom_components/adaptive_cover_pro --cov-report=term
+```
+
+Coverage is strongest in the pure layers (`pipeline/`, `engine/`, `managers/`, `state/`, `const.py`, `helpers.py`) and thinnest in `coordinator.py`, which is the HA-orchestration glue. Note that `calculation.py` is now a thin re-export shim — the calculation logic lives under `engine/covers/`.
 
 See [UNIT_TESTS.md](UNIT_TESTS.md) for detailed coverage information and future expansion plans.
 
@@ -174,12 +166,12 @@ The release script supports dry-run mode for safe testing:
 # Test beta release (no changes made)
 ./scripts/release beta --dry-run
 
-# Test with explicit version
-./scripts/release 2.5.1-beta.1 --dry-run
+# Test with an explicit version (CalVer)
+./scripts/release 2026.7.0-beta.1 --dry-run
 
-# Test production release (requires main branch)
+# Test a production (stable) release — explicit CalVer version, from main
 git checkout main
-./scripts/release patch --dry-run
+./scripts/release 2026.7.0 --dry-run
 ```
 
 ### Jupyter Notebooks

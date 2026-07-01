@@ -3,7 +3,7 @@
 
 ### Python Style Guide
 
-We use **Ruff** for linting and formatting, configured in `pyproject.toml`.
+We use **Ruff** for linting and formatting, configured in `.ruff.toml` (which takes precedence over `pyproject.toml`).
 
 **Configuration:**
 - Select: `["ALL"]` - Enable all rules by default

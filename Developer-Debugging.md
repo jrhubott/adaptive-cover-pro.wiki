@@ -38,7 +38,7 @@ logger:
 **Cause:** Threshold or state comparison
 
 **Solution:**
-- Check `manual_override_threshold` setting
+- Check `manual_threshold` setting
 - Verify cover entity reports position correctly
 - Enable Last Cover Action diagnostic sensor
 - Check logs for "Manual override detected" messages
@@ -101,7 +101,7 @@ Context-aware debugging of the currently open test file. Fast iteration on speci
 
 ##### 3. Debug All Tests
 
-Runs the entire test suite (172 tests) with debugger support.
+Runs the entire test suite with debugger support.
 
 **Usage:**
 - Press F5 and select "Debug All Tests"
@@ -121,7 +121,7 @@ Debug a single test or group of tests by name/pattern using pytest's `-k` flag.
 
 ##### 5. Debug calculation.py Tests
 
-Quick access to the most frequently debugged tests (129 calculation tests, 91% coverage).
+Quick access to the most frequently debugged tests (the calculation-engine suite).
 
 **Usage:**
 - Press F5 and select "Debug calculation.py Tests"
@@ -225,7 +225,7 @@ self.data
 ##### Test Explorer
 
 1. Open Test Explorer (beaker icon in sidebar)
-2. Wait for test discovery (finds all 172 tests)
+2. Wait for test discovery (discovers the full suite)
 3. Click play icon to run individual tests or test files
 4. Click debug icon to debug with breakpoints
 5. View test results inline (✓ pass, ✗ fail)
@@ -272,7 +272,7 @@ Access tasks via Terminal → Run Task (or Cmd+Shift+P → "Tasks: Run Task"):
 |------|-------------|-------------------|
 | **Run Home Assistant on port 8123** | Start development server | - |
 | **Lint with Ruff** | Run linting with click-to-navigate errors | - |
-| **Run All Tests** | Execute full test suite (172 tests) | - |
+| **Run All Tests** | Execute the full test suite | - |
 | **Run Tests with Coverage** | Generate coverage reports (HTML + terminal) | - |
 | **Format Code** | Auto-format all files with ruff | - |
 | **Check Pre-commit Hooks** | Validate pre-commit configuration | - |
@@ -299,7 +299,7 @@ The integrated terminal is pre-configured for development:
 ```bash
 # Check venv
 which python
-# Should output: /Users/jasonrhubottom/Repositories/adaptive-cover/venv/bin/python
+# Should output: /Users/jrhubott/Repositories/adaptive-cover-pro/venv/bin/python
 
 # Check PYTHONPATH
 echo $PYTHONPATH
@@ -374,7 +374,7 @@ The workspace includes optimized settings for development:
 2. **Verify workspace folder:**
    - Open Command Palette
    - "File: Open Folder"
-   - Ensure `/Users/jasonrhubottom/Repositories/adaptive-cover` is the workspace root
+   - Ensure `/Users/jrhubott/Repositories/adaptive-cover-pro` is the workspace root
 
 3. **Check terminal PYTHONPATH:**
    ```bash
@@ -581,6 +581,6 @@ self.hass.bus.async_listeners()
 | `.vscode/tasks.json` | Development tasks |
 | `.vscode/extensions.json` | Recommended extensions |
 | `venv/bin/python` | Python interpreter |
-| `tests/` | Test suite (172 tests) |
+| `tests/` | Test suite (5,200+ tests) |
 | `config/` | Development HA instance |
 

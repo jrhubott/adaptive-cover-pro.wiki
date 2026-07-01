@@ -27,12 +27,12 @@ Home Assistant custom integration that controls vertical blinds, horizontal awni
 
 ## Highlights
 
-- **Four cover types**: vertical blinds, horizontal awnings, tilt covers, venetian (dual-axis)
+- **Six cover types**: vertical blinds, horizontal awnings, tilt, venetian (dual-axis), oscillating awning, roof window — plus a virtual building-profile aggregator
 - **Basic & Climate modes**: geometric sun tracking + a temperature-aware strategy for winter / summer / intermediate
-- **10-handler override pipeline**: force override → weather → manual → custom position → motion → cloud suppression → climate → glare zones → solar → default
-- **Safety overrides**: force override (rain/wind/fire), weather safety, manual override that pauses on physical/app/voice moves
+- **Priority override pipeline**: custom-position safety slot → weather → manual → custom position → motion → cloud suppression → climate → glare zones → solar → default
+- **Safety overrides**: custom-position safety slots (rain/wind/fire), weather safety, manual override that pauses on physical/app/voice moves
 - **Always-on diagnostics**: decision trace, sun position, position verification; debug mode without YAML
-- **15 runtime services** (v2.18.0+): change any setting from automations without opening the Options UI
+- **16 runtime services**: change any setting from automations without opening the Options UI
 - **Enhanced geometric accuracy**: angle-dependent safety margins, optional window depth and sill height
 
 Full feature list → **[Features](Features)**.

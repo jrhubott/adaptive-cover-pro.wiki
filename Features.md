@@ -2,7 +2,7 @@
 
 ### Core sun tracking
 
-- Individual service devices for [`vertical`, `horizontal`, `tilted`, and `oscillating drop-arm awning` covers](Cover-Types)
+- Individual service devices for [`vertical`, `horizontal`, `tilt`, `venetian`, `oscillating awning`, and `roof window` covers](Cover-Types), plus a virtual building-profile device
 - Two calculation modes, [Basic and Climate](How-It-Decides), both wrapped by a shared override pipeline
 - Binary sensor tracking when the sun is in front of the window
 - `start` and `end` time sensors
@@ -18,7 +18,7 @@
 
 ### Safety & overrides
 
-- **[Force Override](Configuration-Force-Override)**: binary sensors (rain, wind, window-open, fire-alarm, etc.) move covers to a configured safe position at top priority (100)
+- **[Custom-position safety slot](Configuration-Custom-Position)**: a custom-position slot set to priority 100 lets binary sensors (rain, wind, window-open, fire-alarm, etc.) move covers to a configured safe position at top priority — it acts outside the time window and bypasses the delta gates. ("Force Override" is now the legacy name for this safety custom slot.)
   - Default position 0% (fully retracted) or customizable (e.g. 100% for security sensors)
   - **Minimum position mode**: treat the override position as a floor rather than a fixed target
   - Manual control still works during force override
@@ -42,13 +42,13 @@
 - **[Daytime gate](Configuration-Position#daytime-gate-sunsetsunrise)** for sunset/sunrise: gate the close on a binary sensor or template so it follows real darkness rather than the clock
 - **[End-of-window close position](Configuration-Position#end-of-window-position)**: a fixed position applied when the operational end time is reached, independent of sunset
 - Minimum position change and minimum interval between moves
-- **[Custom positions](Configuration-Custom-Position)**: up to 5 sensor-triggered positions, each with its own priority (1–100; slot 5 at 100 carries safety semantics)
+- **[Custom positions](Configuration-Custom-Position)**: up to 10 sensor-triggered positions, each with its own priority (1–100; a slot at 100 carries safety semantics)
 - **[Configurable handler priorities](Configuration-Custom-Position#reordering-the-built-in-handlers)**: re-order the seven built-in pipeline handlers per cover (1–99) to decide which override wins when two apply
 - **Automatic Position Verification**: every minute, confirms covers reached the commanded position; up to 3 retries before backing off; respects manual override, Automatic Control, Integration Enabled, and the time window (see [Position Verification](Position-Verification))
 
 ### Runtime configuration
 
-- **15 runtime configuration services**: `adaptive_cover_pro.set_position_limits`, `set_sunset_sunrise`, `set_automation_timing`, `set_manual_override`, `set_force_override`, `set_custom_position`, `set_motion`, `set_light_cloud`, `set_climate`, `set_weather_safety`, `set_sun_tracking`, `set_blind_spot`, `set_interpolation`, `set_geometry`, and the `set_option` escape hatch
+- **16 runtime configuration services**: `adaptive_cover_pro.set_position_limits`, `set_sunset_sunrise`, `set_automation_timing`, `set_manual_override`, `set_force_override` (deprecated shim), `set_custom_position`, `set_motion`, `set_light_cloud`, `set_climate`, `set_weather_safety`, `set_sun_tracking`, `set_blind_spot`, `set_interpolation`, `set_geometry`, `set_venetian`, and the `set_option` escape hatch
 - Change any setting from automations, scripts, or templates without opening the Options UI; all changes persist across restarts and trigger a full integration reload
 - See [Runtime Configuration Services](Runtime-Configuration-Services) for the full reference
 
@@ -64,7 +64,6 @@
   - **Position Verification**: last check time and retry count per cover
   - **Motion Status**: motion control state; shows `not_configured` when no motion sensors are set up
   - **Climate Status** *(when climate mode is configured)*: active temperature and climate strategy
-  - **Force Override Triggers** *(when force override sensors are configured)*: count and per-sensor status
   - **Position Mismatch** binary sensor *(disabled by default)*: true when any cover is outside the position tolerance
 - **Debug Mode**: toggle INFO-level category logs (manual override, reconciliation, pipeline, motion) + a rolling ring buffer included in diagnostics downloads; no `configuration.yaml` edits required
 
