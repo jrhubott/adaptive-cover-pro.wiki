@@ -52,7 +52,7 @@ Three distinct cases depending on the protocol:
 
 - **RTS (open/close/stop only):** RTS motors have no `set_cover_position`, so any mid-range target collapses to 0 % or 100 %. Configure a third landing spot with **My Position** (`my_position_value`) plus the opt-in `sunset_use_my` / `custom_position_use_my_*` flags — ACP triggers the stored "My" preset via `stop_cover` while the cover is stationary. Full details: [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS). ([#199](https://github.com/jrhubott/adaptive-cover-pro/issues/199), [#197](https://github.com/jrhubott/adaptive-cover-pro/issues/197))
 - **IO via Tahoma:** these motors close vertically then back-rotate to set tilt, and publish a late `current_position` burst (~27 s after settling). ACP tolerates the late publish automatically (a publish-lag window); no setting is normally required. ([#357](https://github.com/jrhubott/adaptive-cover-pro/issues/357), [#408](https://github.com/jrhubott/adaptive-cover-pro/issues/408))
-- **J4 exterior venetian (via Shelly 2PM):** mechanically coupled tilt + lift — see the Shelly section above and [#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748).
+- **J4 exterior venetian (via Shelly 2PM):** mechanically coupled tilt + lift, so a tilt command at the fully-open endpoint drags the carriage off its resting position (100 → ~97). Set **Skip-Tilt Mode → `suppress`** so ACP sends no tilt at the open endpoint, and enable **Inverse Tilt** if daytime shading is inverted. See the [Shelly section](Hardware-Compatibility#shelly-2pm--2pm-gen4) above and [#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748).
 
 ### KNX (including MDT actuators)
 
