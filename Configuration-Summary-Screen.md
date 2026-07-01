@@ -24,18 +24,18 @@ The summary is organized into four sections:
 - ✋ Manual override: pause duration, position threshold, and reset behavior
 - 🚶 Motion-based control: sensor count, timeout, and fallback position
 - 🌧️ Weather safety: active weather conditions (wind speed, rain rate, binary sensors) and retract position
-- 🔒 Force override: sensor count, target position, and the note that it overrides everything else
+- 🎯 Custom positions: each configured slot's trigger, target position, and priority — a priority-100 slot gets a 🔒 safety note that it acts outside the time window and bypasses the auto-control toggle (this is where the legacy Force Override now lives, slot 5)
 
 Only rules that are configured and active are shown. Unconfigured features are omitted.
 
 **Position Limits**: a compact one-line summary of the default position, min/max range (with a note if the range only applies during sun tracking), minimum position change, minimum interval between moves, and any active flags (inverse state, interpolation).
 
-**Decision Priority**: a single line showing all 10 pipeline handlers in priority order with ✅ (active in your config) or ❌ (not configured) for each:
+**Decision Priority**: a single line showing the pipeline handlers in priority order with ✅ (active in your config) or ❌ (not configured) for each. Each configured custom-position slot is interleaved at its own priority as `Custom#N(priority)`, and Glare appears only for cover types that support glare zones:
 ```
-✅Force(100) → ✅Weather(90) → ✅Manual(80) → ❌Custom(77) → ❌Motion(75) → ✅Cloud(60)
+✅Custom#5(100) → ✅Weather(90) → ✅Manual(80) → ❌Motion(75) → ✅Cloud(60)
  → ✅Climate(50) → ❌Glare(45) → ✅Solar(40) → ✅Default(0)
 ```
-This answers the common question: *"what overrides what?"* The leftmost ✅ handler that fires wins.
+This answers the common question: *"what overrides what?"* The leftmost ✅ handler that fires wins. (There is no separate Force handler — a priority-100 custom slot, shown here as `Custom#5(100)`, is the top safety override.)
 
 ### When it's useful
 

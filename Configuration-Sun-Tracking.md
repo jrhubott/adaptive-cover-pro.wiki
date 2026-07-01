@@ -2,13 +2,15 @@
 
 ![Field of View and Blind Spot diagram](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro/main/images/diagram_fov.svg)
 
+> **Where these fields live:** **Window Azimuth**, **Field of View**, and **Shaded Distance** moved from the Sun Tracking step to the **Geometry** step in v2.28+ (#778). They're documented here because they shape sun tracking, but you'll configure them on the Geometry step (see your cover type's configuration page). The elevation limits, blind-spot/glare toggles, and Minimize Movements options below remain on the Sun Tracking step.
+
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
-| Window Azimuth | 180 | 0–359 | Compass direction the window faces. Discoverable via [Open Street Map Compass](https://osmcompass.com/) |
-| Field of View Left | 90 | 0–180 | Unobstructed arc from window centre to the left, in degrees |
-| Field of View Right | 90 | 0–180 | Unobstructed arc from window centre to the right, in degrees |
+| Window Azimuth | 180 | 0–359 | *(Geometry step)* Compass direction the window faces. Discoverable via [Open Street Map Compass](https://osmcompass.com/) |
+| Field of View Left | 90 | 0–180 | *(Geometry step)* Unobstructed arc from window centre to the left, in degrees |
+| Field of View Right | 90 | 0–180 | *(Geometry step)* Unobstructed arc from window centre to the right, in degrees |
 | Minimal Elevation | None | 0–90 | Sun must be above this angle before tracking activates |
-| Maximum Elevation | None | 1–90 | Sun must be below this angle for tracking to activate |
+| Maximum Elevation | None | 0–90 | Sun must be below this angle for tracking to activate |
 | Enable Blind Spot | False | | Enables the [Blind Spot](Configuration-Blindspot) step: define an angular range where an obstruction blocks direct sun |
 | Enable Glare Zones | False | | Enables the [Glare Zones](Configuration-Glare-Zones) step (vertical blinds only): protect named floor areas from direct sun |
 | Minimize Movements | False | | Opt-in. Snaps sun tracking to a few fixed coverage levels instead of following the sun continuously — far fewer motor movements. See [Minimize Movements](Configuration-Sun-Tracking#minimize-movements) below |
@@ -39,7 +41,7 @@ Field of View (FOV) defines the horizontal angular range where the integration a
 
 #### Generate Field of View from Measurements
 
-If you would rather not estimate the angles by eye, the Sun Tracking step has a **Generate field of view from measurements** button that computes them from two physical measurements:
+If you would rather not estimate the angles by eye, the Geometry step has a **Generate field of view from measurements** button that computes them from two physical measurements:
 
 - **Window width** — the visible glass width.
 - **Reveal depth** — how far the glass is recessed from the outer wall face (the depth of the reveal). A flush window has a reveal depth of `0`, which yields the full 90° per side.
@@ -48,7 +50,7 @@ Tick the button and submit. The integration fills **Field of View Left** and **F
 
 A deeper reveal (or a narrower window) blocks direct sun sooner on each side and produces a tighter FOV; a wide, shallow window produces a wider one.
 
-> **Upgrading from a version before v2.28.0?** The earlier formula under-reported the angle by roughly half. Re-open Sun Tracking for any cover you configured from measurements and confirm the FOV looks right after upgrading.
+> **Upgrading from a version before v2.28.0?** The earlier formula under-reported the angle by roughly half. Re-open the Geometry step for any cover you configured from measurements and confirm the FOV looks right after upgrading.
 
 ## Minimize Movements
 

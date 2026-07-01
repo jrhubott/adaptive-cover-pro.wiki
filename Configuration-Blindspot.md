@@ -2,11 +2,14 @@
 
 > The blind spot is shown as an orange shaded area within the FOV in the diagram above (see [Sun Tracking](Configuration-Sun-Tracking) section). It represents an angular range within the field of view where obstructions (trees, buildings) block direct sunlight.
 
-| Variables            | Default | Range                 | Example | Description                                                                                                          |
-| -------------------- | ------- | --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
-| Blind Spot Left      | None    | 0-max(fov_right, 180) |         | Start point of the blind spot on the predefined field of view, where 0 is equal to the window azimuth - fov left.    |
-| Blind Spot Right     | None    | 1-max(fov_right, 180) |         | End point of the blind spot on the predefined field of view, where 1 is equal to the window azimuth - fov left + 1 . |
-| Blind Spot Elevation | None    | 0-90                  |         | Minimal elevation of the sun for the blindspot area.                                                                 |
+You can configure **up to 3 blind-spot slots** per instance (#701) — useful when more than one obstruction (say a tree and a neighbouring building) blocks different parts of the arc. Each slot carries the same fields:
+
+| Variables            | Default | Range                        | Example | Description                                                                                                          |
+| -------------------- | ------- | ---------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| Blind Spot Left      | None    | 0 to (fov_left + fov_right − 1) |      | Start point of the blind spot on the predefined field of view, where 0 is equal to the window azimuth − fov left. (Defaults to 0–179 with the standard 90/90 FOV.) |
+| Blind Spot Right     | None    | 1 to (fov_left + fov_right)  |         | End point of the blind spot on the predefined field of view, where 1 is equal to the window azimuth − fov left + 1. (Defaults to 1–180 with the standard 90/90 FOV.) |
+| Blind Spot Elevation | None    | 0-90                         |         | Elevation threshold for the blind-spot area.                                                                        |
+| Blind Spot Elevation Mode | below | below / above           |         | `below` (default) suppresses tracking while the sun is *below* the elevation threshold (a low obstruction such as a fence or building); `above` suppresses while the sun is *above* it (a high obstruction such as an overhang). (#702) |
 
 ### Geometry: how the blind spot is measured
 

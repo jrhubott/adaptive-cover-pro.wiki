@@ -1,20 +1,20 @@
 ## Custom Position
 
-Up to 5 custom position slots, each pairing a trigger (one or more binary sensors, an optional Jinja2 condition template, or both) with a fixed cover position. When the slot is active, the cover moves to the configured position; each slot has an independently configurable priority (1–100).
+Up to 10 custom position slots, each pairing a trigger (one or more binary sensors, an optional Jinja2 condition template, or both) with a fixed cover position. When the slot is active, the cover moves to the configured position; each slot has an independently configurable priority (1–100). Slots 6–10 behave identically to slots 1–5 — the same fields, the same priority and safety semantics — they simply give you more independent rules per cover.
 
 **Slot 5 at priority 100 is the safety-priority slot** — it inherits the semantics of the former [Force Override](Configuration-Force-Override) feature. If you were using Force Override, your configuration has been migrated to slot 5 automatically. See [Safety Priority](#safety-priority-the-force-override-replacement) below.
 
 | Variable | Default | Range | Description |
 | --------- | ------- | ----- | ----------- |
-| Trigger Sensors 1–5 | None | | One or more binary sensors. When **any** sensor in the list is `on`, the slot is triggered (OR logic). Can be combined with a condition template. |
-| Condition Template 1–5 | None | | Optional Jinja2 condition template. Renders once per cycle; a truthy result triggers the slot. Combined with the sensor list via the **Combine Mode** setting. |
-| Combine Mode 1–5 | OR | OR / AND | How sensor state and template result are combined. **OR** (default): the slot is active if either the sensor list OR the template is truthy. **AND**: the slot is active only when both are truthy simultaneously. |
-| Custom Position 1–5 | 0 | 0–100 | Cover position (%) to move to when the slot is active. |
-| Custom Position Priority 1–5 | 77 | 1–100 | Pipeline evaluation priority. Higher = evaluated before lower-priority handlers. Priority 100 enables safety semantics (see below). |
-| Minimum Mode 1–5 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. |
-| Use My Preset 1–5 | Off | | When enabled, sends the **Somfy My position** command instead of the numeric position value. Requires **My Position Value** to be set in [Position settings](Configuration-Position). See [My Position Support](My-Position-Support-Somfy-RTS). |
-| Tilt for Slot 1–5 | Unset | 0–100 | **Venetian covers only** — ignored for other cover types. Tilt angle (%) to set when the slot is active. Leave unset to let the engine calculate tilt automatically. |
-| Tilt Only 1–5 | Off | | **Venetian covers only.** When enabled, the slot fixes *only* the slat angle and does not claim the carriage position — solar tracking still decides how far the blind hangs. Overrides Minimum Mode and Use My Preset for that slot. See [Tilt-only mode](#tilt-only-mode-venetian) below. |
+| Trigger Sensors 1–10 | None | | One or more binary sensors. When **any** sensor in the list is `on`, the slot is triggered (OR logic). Can be combined with a condition template. |
+| Condition Template 1–10 | None | | Optional Jinja2 condition template. Renders once per cycle; a truthy result triggers the slot. Combined with the sensor list via the **Combine Mode** setting. |
+| Combine Mode 1–10 | OR | OR / AND | How sensor state and template result are combined. **OR** (default): the slot is active if either the sensor list OR the template is truthy. **AND**: the slot is active only when both are truthy simultaneously. |
+| Custom Position 1–10 | 0 | 0–100 | Cover position (%) to move to when the slot is active. |
+| Custom Position Priority 1–10 | 77 | 1–100 | Pipeline evaluation priority. Higher = evaluated before lower-priority handlers. Priority 100 enables safety semantics (see below). |
+| Minimum Mode 1–10 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. |
+| Use My Preset 1–10 | Off | | When enabled, sends the **Somfy My position** command instead of the numeric position value. Requires **My Position Value** to be set in [Position settings](Configuration-Position). See [My Position Support](My-Position-Support-Somfy-RTS). |
+| Tilt for Slot 1–10 | Unset | 0–100 | **Venetian covers only** — ignored for other cover types. Tilt angle (%) to set when the slot is active. Leave unset to let the engine calculate tilt automatically. |
+| Tilt Only 1–10 | Off | | **Venetian covers only.** When enabled, the slot fixes *only* the slat angle and does not claim the carriage position — solar tracking still decides how far the blind hangs. Overrides Minimum Mode and Use My Preset for that slot. See [Tilt-only mode](#tilt-only-mode-venetian) below. |
 
 ### How it fits in the pipeline
 

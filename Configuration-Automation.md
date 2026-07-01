@@ -9,7 +9,7 @@
 | Start Time Entity                          | None         |       | The earliest moment a cover may be changed after midnight. _Overrides the `start_time` value_  |
 | Manual Override Duration                   | `2 hours`    |       | Minimum duration for manual control status to remain active                                    |
 | Manual Override reset Timer                | False        |       | Resets duration timer each time the position changes while the manual control status is active |
-| Manual Override Threshold                  | None         | 1-99  | Minimal position change to be recognized as manual change                                      |
+| Manual Override Threshold                  | None         | 0-99  | Minimal position change to be recognized as manual change                                      |
 | Manual Override ignore intermediate states | False        |       | Ignore StateChangedEvents that have state `opening` or `closing`                               |
 | Only engage manual override from ACP commands | False     |       | When enabled, only position changes routed through the ACP proxy entity or the `adaptive_cover_pro.set_position` service engage manual override; changes from other automations, the default HA cover card, and physical/RF remotes are ignored. Enable this — and drive covers via the [Proxy Cover Entity](Proxy-Cover-Entity) or the [ACP Card](Dashboard-Cards) — if you get false manual overrides. See [Troubleshooting → workaround](Troubleshooting#workaround--stop-unexpected-manual-overrides-entirely). |
 | End Time                                   | `"00:00:00"` |       | Latest time a cover can be adjusted each day                                                   |

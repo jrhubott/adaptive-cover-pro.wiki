@@ -58,7 +58,7 @@ Select only the categories relevant to the symptom. Running all four at once pro
 
 | Option | Default | Range |
 |--------|---------|-------|
-| `debug_event_buffer_size` | 50 events | 10–200 (step 10) |
+| `debug_event_buffer_size` | 250 events | 10–1000 (step 10) |
 
 Controls how many recent manual-override detection events are kept in a rolling ring buffer. Each event records:
 - Timestamp
@@ -130,10 +130,10 @@ The realistic concern most users have is that **entity IDs can leak room names**
 |---|---|
 | `config_data.name` | The instance name you chose when adding the integration (e.g. "Living Room Blinds"). |
 | `config_options.group` | List of cover entity IDs this instance controls. |
-| `config_options.motion_sensors`, `force_override_sensors`, `custom_position_sensor_1..4`, climate / presence / weather / lux / irradiance / cloud entities | Entity IDs of the sensors wired into the integration. |
+| `config_options.motion_sensors`, `custom_position_sensor_1..10`, climate / presence / weather / lux / irradiance / cloud entities | Entity IDs of the sensors wired into the integration. |
 | `configuration.*` (azimuth, FOV, elevation limits, blind spot, position limits) | Your window geometry and tracking limits. |
 | `last_cover_action`, `last_skipped_action`, `covers`, `cover_commands`, `manual_override_state`, `primary_axis_suppression_last_24h` | Keyed by cover entity ID, same entity-name vector as above. |
-| `event_timeline` | Recent override, pipeline, and motion events. Each entry has a timestamp and entity ID. Buffer is bounded (10–200 entries, default 50). |
+| `event_timeline` | Recent override, pipeline, and motion events. Each entry has a timestamp and entity ID. Buffer is bounded (10–1000 entries, default 250). |
 | `sun_azimuth`, `sun_elevation`, `gamma` | Sun position rounded to 0.1°. Already visible on your HA frontend. |
 | `temperature_details.inside_temperature` / `outside_temperature` | A single current-temperature reading at export time. |
 | `climate_conditions.is_presence` | Boolean snapshot of whether the configured presence entity currently reads "home". |

@@ -91,11 +91,10 @@ When multiple zones are active, the one whose nearest sun-facing edge is **close
 
 > **Enable Glare Zones** is configured in [Sun Tracking](Configuration-Sun-Tracking) settings, not here. The glare zones step is hidden in the options menu until that master toggle is on.
 
-Up to 4 zones per instance:
+Up to 4 zones per instance. The **Window Width** used for the sun-ray reachability check is not set here — it comes from the **Window Width** field on the Geometry step (range 0.1–50.0 m).
 
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
-| Window Width | 1.0 m | 0.1–5.0 m | Width of the window opening. Used to geometrically check whether a sun ray at the current angle can physically reach a zone through the window. |
 | Zone Name 1–4 | (empty) | | Friendly name (e.g. "Sofa", "Desk"). Required to activate the zone: unnamed slots are ignored. Creates an HA switch entity for per-zone on/off control. |
 | Zone X 1–4 | 0 m | −5.0 to 5.0 m | Horizontal offset from window centre. Positive = right when facing window from inside. |
 | Zone Y 1–4 | 1.0 m | 0.0–10.0 m | Distance into the room from the window glass. Must be positive. |
