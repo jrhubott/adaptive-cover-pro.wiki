@@ -104,4 +104,4 @@ Several defaults exist specifically because of hardware behaviour. Understand th
 
 ## Hardware not listed here?
 
-If your motor or controller needs a setting that isn't documented above — or works perfectly on defaults and you'd like it confirmed — please open an [issue](https://github.com/jrhubott/adaptive-cover-pro/issues) or post on the dual-axis tracking thread [#33](https://github.com/jrhubott/adaptive-cover-pro/issues/33) so this page can grow.
+If your motor or controller needs a setting that isn't documented above — or works perfectly on defaults and you'd like it confirmed — please open an [issue](https://github.com/jrhubott/adaptive-cover-pro/issues) so this page can grow.
