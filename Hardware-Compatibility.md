@@ -14,7 +14,7 @@ Each row is a knob you change **only** when your hardware needs it. Defaults are
 
 | Setting | Default | Change to | When / hardware | Issues |
 | --- | --- | --- | --- | --- |
-| Skip-Tilt Mode (`venetian_tilt_skip_mode`) | `neutral` | `suppress` *(ships in the next release)* | Coupled-axis exterior venetian where a tilt command at the open endpoint drags the carriage off rest (Somfy J4 + Shelly 2PM) | [#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748) · [#777](https://github.com/jrhubott/adaptive-cover-pro/pull/777) |
+| Skip-Tilt Mode (`venetian_tilt_skip_mode`) | `neutral` | `suppress` | Coupled-axis exterior venetian where a tilt command at the open endpoint drags the carriage off rest (Somfy J4 + Shelly 2PM) | [#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748) · [#777](https://github.com/jrhubott/adaptive-cover-pro/pull/777) |
 | Enforce delta at endpoints (`enforce_delta_at_endpoints`) | Off | On | Coupled venetian that can't physically reach 0/100 (closest is ~3/100), so ACP keeps chasing it | [#679](https://github.com/jrhubott/adaptive-cover-pro/issues/679) · [#680](https://github.com/jrhubott/adaptive-cover-pro/pull/680) |
 | Inverse Tilt (`inverse_tilt`) | Off | On | Venetian whose tilt axis is wired opposite the HA convention (slats shade the wrong way) | [#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748) |
 | Inverse the state (`inverse_state`) | Off | On | Cover with a reversed 0/100 position mapping (100 % opens instead of closes) | [#344](https://github.com/jrhubott/adaptive-cover-pro/issues/344) |
@@ -40,7 +40,7 @@ Each row is a knob you change **only** when your hardware needs it. Defaults are
 
 Confirmed working for vertical covers and dual-axis venetians. The Shelly publishes `current_position` frequently (~1 Hz) and fast actuators back-rotate quickly — ACP's settle detection accounts for both.
 
-- **Coupled exterior venetian "pumps" at rest (100 ↔ 97):** the carriage and slats share one motor, so any tilt move shifts position ~3 %. Set **Skip-Tilt Mode → `suppress`** *(ships in the next release)* so no tilt is sent at the fully-open endpoint, and enable **Inverse Tilt** if daytime shading is inverted. ([#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748))
+- **Coupled exterior venetian "pumps" at rest (100 ↔ 97):** the carriage and slats share one motor, so any tilt move shifts position ~3 %. Set **Skip-Tilt Mode → `suppress`** so no tilt is sent at the fully-open endpoint, and enable **Inverse Tilt** if daytime shading is inverted. ([#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748))
 - **Cover can't reach 0/100 and keeps chasing it:** enable **Enforce delta at endpoints** so the coupled cover parks at its nearest reachable point (~3/100) instead of being re-commanded. ([#679](https://github.com/jrhubott/adaptive-cover-pro/issues/679))
 - **Prefers tilt-first operation:** set **Operating Mode → `tilt_only`** for hardware that should hold height and only track slat angle. ([#357](https://github.com/jrhubott/adaptive-cover-pro/issues/357))
 
