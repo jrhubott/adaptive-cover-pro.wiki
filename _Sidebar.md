@@ -8,6 +8,7 @@
 - [Migrating from Adaptive Cover](Migrating-from-Adaptive-Cover)
 - [First-Time Setup](First-Time-Setup)
 - [Building Profile](Building-Profile) ← start here if you have multiple covers
+- [Copy Settings to Other Covers](Copy-Settings-to-Other-Covers)
 - [Cover Types](Cover-Types)
 
 **🧠 Core Concepts**

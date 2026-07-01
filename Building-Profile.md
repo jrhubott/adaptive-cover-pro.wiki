@@ -90,6 +90,7 @@ Removing a profile **does not break** its linked covers. Each linked cover keeps
 
 ### Related
 
+- [Copy Settings to Other Covers](Copy-Settings-to-Other-Covers) — a one-time copy of settings between covers, as opposed to the live-linked sensors a profile shares
 - [Weather Safety](Configuration-Weather-Safety) — the rain/wind sensors a profile can share
 - [Climate](Configuration-Climate) — the outside-temperature input a profile can share
 - [Templated Thresholds](Templated-Thresholds) — sensor templates that also live on a profile
