@@ -65,7 +65,7 @@ This keeps the blind closed from 22:00 to 07:00 every day. Replace 22 and 7 with
 
 ### Step 2: Configure the Custom Position slot
 
-Open the integration's options for your bedroom cover and configure one of the four Custom Position slots:
+Open the integration's options for your bedroom cover and configure one of the ten Custom Position slots:
 
 | Setting | Value |
 |---------|-------|
@@ -75,14 +75,14 @@ Open the integration's options for your bedroom cover and configure one of the f
 
 At priority 77, the sleep mode sits above the solar (40), climate (50), cloud suppression (60), and motion timeout (75) handlers, so it overrides all of those. Manual Override runs at priority 80 and Weather Override at 90, both still take precedence, so you can open the blind manually during sleep hours if needed, and weather safety remains active.
 
-If you want the sleep mode to hold regardless of manual interaction, raise the priority to 81. You would then need Force Override (priority 100) or disabling the integration entirely to open the blind during sleep hours.
+If you want the sleep mode to hold regardless of manual interaction, raise the priority to 81. You would then need a custom slot at safety priority (100) or disabling the integration entirely to open the blind during sleep hours.
 
 ---
 
 ### How it fits in the pipeline
 
 ```
-Force(100) → Weather(90) → Manual(80) → Sleep Mode Custom(77) → Motion(75) → Cloud(60) → Climate(50) → Glare(45) → Solar(40) → Default(0)
+Safety Custom(100) → Weather(90) → Manual(80) → Sleep Mode Custom(77) → Motion(75) → Cloud(60) → Climate(50) → Glare(45) → Solar(40) → Default(0)
 ```
 
 While `binary_sensor.bedroom_sleep_mode` is `on`, the Custom Position handler fires at priority 77 and holds the cover at 0%. Solar, climate, and glare handlers run but don't claim the position. The decision trace in the [dashboard card](Panel-Card) or [diagnostics panel](Configuration-Debug-Diagnostics) will show `custom_position` as the active handler with the sensor name.

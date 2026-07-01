@@ -8,7 +8,7 @@ When the door closes, the slot steps aside and the integration resumes normal ad
 
 ### The recipe in one slot
 
-Open your cover's options and configure one of the five [Custom Position](Configuration-Custom-Position) slots:
+Open your cover's options and configure one of the ten [Custom Position](Configuration-Custom-Position) slots:
 
 | Setting | Value |
 |---------|-------|

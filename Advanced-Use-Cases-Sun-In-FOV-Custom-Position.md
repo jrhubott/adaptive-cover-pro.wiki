@@ -78,8 +78,8 @@ If you'd rather build the whole condition in a single template (e.g. for a stand
 {# Direct — the dedicated binary sensor #}
 {{ is_state('binary_sensor.living_room_sun_infront', 'on') }}
 
-{# Or via the Control Status sensor's attribute #}
-{{ state_attr('sensor.living_room_control_status', 'in_field_of_view') }}
+{# Or via the Decision Trace sensor's attribute #}
+{{ state_attr('sensor.living_room_decision_trace', 'in_field_of_view') }}
 ```
 
 A standalone Template binary sensor that ANDs sun-in-FOV with another condition, then wired into the slot's **Trigger Sensor**:
