@@ -39,7 +39,7 @@ This is the standard wall-solar azimuth (also called Horizontal Shadow Angle / H
 
 Downstream formulas use `cos(gamma)` and `abs(gamma)` exclusively, so the sign convention (which is the negation of the ASHRAE convention) has no effect on computed positions.
 
-**Issue found:** The docstring (line 65-66) says "Positive values indicate sun to the right of window normal, negative to the left." This is backwards. With `win_azi - sol_azi`, if the sun is at azimuth 190 and window faces 180, gamma = 180 - 190 + 180 mod 360 - 180 = -10, meaning the sun is 10 degrees clockwise (to the right looking out) but the value is negative. Documentation-only bug; no behavioral impact.
+**Issue found (since fixed):** The docstring formerly said "Positive values indicate sun to the right of window normal, negative to the left," which was backwards. It now reads correctly at `engine/sun_geometry.py:158-163` ("Positive values indicate sun to the left of window normal (looking outward), negative to the right"). This was always documentation-only, with no behavioral impact.
 
 ---
 
@@ -179,10 +179,10 @@ The actual astronomical calculations (solar declination, hour angle, atmospheric
 
 ## Issues Found
 
-### Bug: Gamma docstring sign convention is backwards
-**File:** `engine/sun_geometry.py:65-66`
+### Bug: Gamma docstring sign convention is backwards *(fixed)*
+**File:** `engine/sun_geometry.py:158-163`
 **Severity:** Low (documentation only, no behavioral impact)
-**Details:** Docstring says "Positive values indicate sun to the right of window normal" but the formula produces the opposite. Should read positive = sun to the LEFT, or the formula could be switched to `(sol_azi - win_azi + 180) % 360 - 180` to match ASHRAE convention.
+**Details:** The docstring previously said "Positive values indicate sun to the right of window normal" while the formula produced the opposite. It has since been corrected to read positive = sun to the LEFT (looking outward), so the docstring and formula now agree.
 
 ---
 

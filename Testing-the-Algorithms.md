@@ -43,7 +43,7 @@ lat = 40.7128                  # Your latitude
 lon = -74.0060                 # Your longitude
 
 # Window properties
-windown_azimuth = 180          # 180 = South-facing
+window_azimuth = 180           # 180 = South-facing
 window_fov_left = 90           # Field of view (degrees)
 window_fov_right = 90
 window_height = 3              # meters
