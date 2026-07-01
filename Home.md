@@ -20,7 +20,7 @@ Home Assistant custom integration that controls vertical blinds, horizontal awni
 | 🔌 **Entities & services** | [Entities](Entities) · [Runtime Services](Runtime-Configuration-Services) · [Position Verification](Position-Verification) · [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS) |
 | 🎨 **Dashboard** | [Dashboard Cards](Dashboard-Cards) · [Panel Card](Panel-Card) · [Tile Card](Tile-Card) · [Sky Compass Card](Sky-Compass-Card) |
 | 🔧 **Advanced use cases** | [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds) · [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window) · [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode) |
-| 🛠️ **Something wrong?** | [Troubleshooting](Troubleshooting) · [Known Limitations](Known-Limitations) |
+| 🛠️ **Something wrong?** | [Troubleshooting](Troubleshooting) · [Hardware Compatibility](Hardware-Compatibility) · [Known Limitations](Known-Limitations) |
 | 🧪 **Testing & simulation** | [Testing the Algorithms](Testing-the-Algorithms) · [Simulation Notebook](Simulation-Notebook) |
 | 📚 **Reference** | [References](References) · [Credits](Credits) · [Solar Math Review](Solar-Math-Review) |
 | 👩‍💻 **For developers** | [Overview](For-Developers) · [Setup](Developer-Setup) · [Workflow](Developer-Workflow) · [Testing](Developer-Testing) · [Release Process](Developer-Release-Process) · [AI-Assisted Development](AI-Assisted-Development) |
