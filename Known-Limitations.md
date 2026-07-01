@@ -67,6 +67,10 @@ The "Inverse the state" option inverts the calculated position **before** compar
 
 Enable this if your cover's OPEN and CLOSE commands appear to work backwards.
 
+**Repeated commands on covers that never report position:**
+
+Covers that never report a genuine position back to Home Assistant — state stays `unknown`/`unavailable` forever — used to receive the same OPEN/CLOSE command on every update cycle. The same-position check had nothing live to compare against, so it could never confirm the cover was already where ACP wanted it. This is common on RTS-style open/close/stop-only motors, but it applies to **any** cover without position feedback — a position-capable cover with broken or absent feedback hits the identical path. ACP now falls back to the last command it sent, so a no-feedback cover is only re-commanded when the calculated position actually changes — no more constant radio traffic and motor wear. ([#779](https://github.com/jrhubott/adaptive-cover-pro/issues/779))
+
 ### Minimum-mode floor is not enforced on external service calls
 
 Custom-position [Minimum Mode](Configuration-Custom-Position) is a pipeline-layer floor. It constrains the position ACP itself sends to a cover, but it cannot intercept direct `cover.set_cover_position` calls made from dashboards, scripts, or external automations — those calls reach the cover unchanged and also mark the cover as manually overridden, pausing ACP automation.
