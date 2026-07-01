@@ -38,6 +38,7 @@ their single-axis counterparts.
 | Slat Depth | 3 cm | 0.1–15 cm | Width of each slat (front to back) |
 | Slat Distance | 2 cm | 0.1–15 cm | Vertical centre-to-centre between slats |
 | Tilt Mode | Bi-directional | mode1 / mode2 | mode1 = 0–90°, mode2 = 0–180° |
+| **Tilt Safety Margin** | 0.0 | 0.0–1.0 | Closes the slats a little further than the exact grazing angle so a sliver of direct sun does not leak past at extreme sun angles (low elevation, edge of FOV). `0.0` (default) keeps the exact grazing angle — a byte-for-byte no-op, so existing setups are unchanged. Raise toward `1.0` to apply the full geometry-aware margin the vertical axis already uses, in the slat-closing direction. See [Tilt safety margin](#tilt-safety-margin) below. |
 | Skip Tilt Above Position | 95 % | 50–100 % | Skip the tilt command when the commanded position exceeds this value. At high positions the slats are retracted into the housing — tilting is physically meaningless and causes an unnecessary motor back-drive. Increase this threshold if your blind can still tilt near the top; decrease it if the motor tries to tilt when fully raised. |
 | **Post-settle Hold** | 2.0 s | 0.0–10.0 s | How long to wait after the carriage reports it has settled before sending the tilt command. Most motors (KNX, Somfy IO, Shelly 2PM) back-rotate the slats for ~1–2 s after vertical motion stops; the hold lets that firmware reassert finish so the tilt command lands *after* it instead of being overwritten. Raise this if you observe the slats snapping back to a stale angle a second or two after a position change (FGR223 with slower actuator firmware has been seen needing 3–4 s). Lower it toward 0 if your actuator commits to its final position instantly. |
 | **Operating Mode** | position and tilt | position_and_tilt / tilt_only | See [Operating modes](#operating-modes) below. |
@@ -68,6 +69,36 @@ The cover closes completely to position 0% whenever the sun is in the tracking w
 - Non-solar pipeline decisions (weather, manual override, force override, custom position) still work normally — the position rewrite only applies when the solar handler drives the result
 
 > **Tilt is SOLAR-only**: the tilt angle is only calculated and sent when the solar handler wins the pipeline. For all other control methods (default position, weather safety, manual override, force override, climate, etc.) no tilt command is issued — the slats remain at whatever angle the last solar cycle set them to.
+
+### Tilt safety margin
+
+The tilt axis calculates the *exact* grazing slat angle — the shallowest tilt
+that still blocks direct sun through the slat gap. With no slack, common slat
+geometries land at or near horizontal, and at the edge of the field of view or
+at low sun elevation a sliver of direct sun can leak past onto the floor.
+
+The **Tilt Safety Margin** (Geometry step) closes the slats a little further
+than that exact angle to absorb real-world geometry error and off-axis sun. It
+reuses the same angle-dependent geometry margin the vertical position axis
+already applies (via `SafetyMarginCalculator`), but in the slat-*closing*
+direction — the extra closure concentrates at the extreme angles where leaks
+happen and is zero at benign midday angles.
+
+- **`0.0` (default)** — off. The slat angle is exactly today's grazing value; a
+  byte-for-byte no-op, so upgrading changes nothing for existing setups.
+- **`1.0`** — the full geometry margin. This is capped at exactly the magnitude
+  the vertical axis uses, so tilt can never be pushed more aggressively than the
+  already-proven vertical curve.
+- **In between** — scales that margin proportionally. Start around `0.3–0.5` if
+  you see residual sun and raise until it clears.
+
+Prefer this geometry-aware margin over manually forcing the slats flatter with a
+blunt maximum-tilt cap: the margin adds closure only when the geometry needs it,
+where a fixed cap over-closes the slats all day. The margin is applied before
+the tilt min/max clamp, so any tilt cap you set still wins as a hard ceiling.
+
+This option is **venetian only** — standalone `cover_tilt` covers are
+unaffected. It surfaces in both the initial setup wizard and the options flow.
 
 ### How dual-axis sequencing works
 
