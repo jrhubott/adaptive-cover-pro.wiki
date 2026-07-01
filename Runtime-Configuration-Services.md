@@ -452,7 +452,7 @@ Update azimuth, field-of-view, elevation limits, shaded-area distance, and the s
 | Field | Type | Range | Description |
 |---|---|---|---|
 | `enable_sun_tracking` | boolean | – | Master toggle for solar-position-based cover control |
-| `azimuth` | number | 0–359 ° | Compass direction the window faces (renamed from `set_azimuth` in v4) |
+| `azimuth` | number | 0–359 ° | Compass direction the window faces |
 | `fov_left` | number | 0–180 ° | Degrees left of the azimuth within which the sun affects this cover |
 | `fov_right` | number | 0–180 ° | Degrees right of the azimuth within which the sun affects this cover |
 | `min_elevation` | number | 0–90 ° | Sun elevation below which the cover is not moved. `null` = no minimum |

@@ -1,6 +1,6 @@
 ## Setup
 
-Adaptive Cover Pro supports four cover types: **Vertical** (roller blinds / shades / shutters / curtains), **Horizontal** (awnings), **Venetian** (slatted blinds with tilt), and **Tilt-only**. Creating an instance starts with a name and cover type, then asks how much you want to configure now — **Quick Setup** gets you running in a handful of screens, **Full Setup** walks the complete pipeline.
+Adaptive Cover Pro supports six cover types — **Vertical** (roller blinds / shades / shutters / curtains), **Horizontal** (awnings), **Oscillating Awning** (drop-arm), **Roof Window** (skylight), **Tilt** (slatted blinds), and **Venetian** (dual-axis position + tilt) — plus a virtual **Building Profile** entry that shares sun/shade data across covers. Creating an instance starts with a name and cover type, then asks how much you want to configure now — **Quick Setup** gets you running in a handful of screens, **Full Setup** walks the complete pipeline.
 
 ### Before you create your first cover — Building Profile
 
@@ -24,7 +24,7 @@ The first screen names the instance:
 
 - **Name** — leave blank and the integration fills it in: device name (preferred), then entity friendly name with an "Adaptive" prefix.
 
-Adaptive Cover Pro detects the cover type from the cover entity's HA `device_class` once you pick the entity on the next screen — see the [detection table](#cover-type-detection) below.
+You pick the cover type from a dropdown on the first screen (before selecting the cover entity); there is no automatic `device_class` detection.
 
 ### Quick vs Full setup
 
@@ -42,8 +42,8 @@ Both paths follow the same staged model. Each layer answers one question about t
 **Layer 1 — "What am I?" (physical setup).** The unchanging facts about the window and cover.
 
 - **Covers & Device** — the HA cover entity (or entities) this instance controls, and an optional link to a physical device so the helper sensors / switches / buttons appear under it. Multiple covers can share one instance; they use the same settings and move independently.
-- **Cover Geometry** — window/awning dimensions used to calculate how far to lower or extend the cover. See the per-type [Cover Types](Cover-Types) pages.
-- **Sun Tracking** — the window's azimuth (compass bearing) and the angular field of view where the sun is visible. See [Sun Tracking](Configuration-Sun-Tracking).
+- **Cover Geometry** — window/awning dimensions plus the window's azimuth (compass bearing), field of view, and shaded distance (moved here in #778), all used to calculate how far to lower or extend the cover. See the per-type [Cover Types](Cover-Types) pages.
+- **Sun Tracking** — the sun-elevation limits (min/max) and whether a blind spot applies. Azimuth, field of view, and shaded distance now live on the Cover Geometry step. See [Sun Tracking](Configuration-Sun-Tracking).
 - **Blind Spot** (Full only, when enabled) — angular ranges where an obstacle (tree, roof overhang) blocks the sun. See [Blindspot](Configuration-Blindspot). *Quick setup skips this screen.*
 
 **Layer 2 — "Where can I go / how do I behave?"**
@@ -68,19 +68,9 @@ How these compete is explained in [How It Decides](How-It-Decides). The **Config
 
 - **Movement & Schedule** — delta-position / delta-time gates, movement minimisation, and the operational time window. Applied after the pipeline picks a position, regardless of which handler won. See [Automation](Configuration-Automation).
 
-### Cover-type detection
+### Choosing the cover type
 
-Adaptive Cover Pro detects the cover type from the entity's HA `device_class`:
-
-| `device_class`           | Cover type             |
-|--------------------------|------------------------|
-| `awning`                 | Horizontal             |
-| `shutter` / `curtain` / `shade` | Vertical        |
-| `blind`                  | **Asks you** — roller or venetian |
-| missing / unknown        | **Asks you** — pick from 4 options |
-| `garage` / `gate` / `door` / `damper` | Rejected (unsupported) |
-
-If detection is unambiguous the type is set automatically; otherwise the **Create New Cover** screen shows the four types as a single-select.
+On the first screen you pick the cover type from a dropdown of all six physical types (Vertical, Horizontal, Oscillating Awning, Roof Window, Tilt, Venetian); Building Profile is a separate top-level menu choice. The type is chosen up front — you select the actual cover entity on a later step. There is no automatic `device_class` detection.
 
 ### After setup
 
@@ -88,17 +78,7 @@ Everything you didn't touch keeps its default and can be tuned at any time from 
 
 ### Migration from older versions
 
-Adaptive Cover Pro automatically migrates older config entries to the v4 layout when you upgrade. The renames are:
-
-| Old option key       | New option key                         |
-|----------------------|----------------------------------------|
-| `group`              | `covers`                               |
-| `set_azimuth`        | `azimuth`                              |
-| `enable_min_position` + `enable_max_position` | `apply_limits_during_tracking_only` (merged) |
-| `mode` (in options)  | removed (cover type lives in entry data) |
-| `sensor_type` (in data) | `cover_type`                        |
-
-You don't need to do anything — the migration runs on first load after the upgrade. Existing instances keep working with no manual reconfiguration.
+Adaptive Cover Pro migrates older config entries automatically on first load after an upgrade — no manual reconfiguration is needed and no option keys are renamed. The migrations convert dimensions from centimetres to metres, seed defaults for upgrading installs (My-preset entities, position matching, weather override), and fold the legacy force-override config into custom-position slot 5. Existing instances keep working unchanged.
 
 ### Example summary
 
@@ -119,6 +99,6 @@ Position Limits
 Range: 0%–100% · Default: 60% · Min change: 2% · Min interval: 2 min
 
 Decision Priority (highest wins, ✅ active ❌ not configured)
-❌Force(100) → ❌Weather(90) → ❌Manual(80) → ❌Custom(77) → ❌Motion(75) → ❌Cloud(60)
+❌Weather(90) → ❌Manual(80) → ❌Motion(75) → ❌Cloud(60)
 → ❌Climate(50) → ❌Glare(45) → ✅Solar(40) → ✅Default(0)
 ```
