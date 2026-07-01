@@ -304,7 +304,7 @@ The integration provides a comprehensive multi-step configuration UI (`config_fl
 **Translation support:**
 - English is the single source of truth: `translations/en.json`
 - Shipped languages: English (en), German (de), French (fr)
-- Additional languages are added via the `acp-translate` skill on maintainer request; see the [Translations](Developer-Translations) wiki page
+- Additional languages are added via the `acp-translate` skill on maintainer request
 
 **Configuration steps:**
 1. Initial setup: choose cover type (vertical / horizontal / oscillating awning / roof window / tilt / venetian / building profile)

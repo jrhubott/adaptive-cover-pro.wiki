@@ -43,7 +43,7 @@ target:
 
 ## Integration-level services
 
-These act on the integration as a whole rather than on a configuration option. Alongside the four below, the integration also registers direct-control services — `stop`, `set_position`, `set_tilt` — and `get_diagnostics` (see [Direct control services](#direct-control-services) at the end of this page).
+These act on the integration as a whole rather than on a configuration option. Alongside the four below, the integration also registers direct-control services — `stop`, `set_position`, `set_tilt` — and `get_diagnostics` (see [Direct control services](Runtime-Configuration-Services#direct-control-services) at the end of this page).
 
 ### `integration_enable`
 

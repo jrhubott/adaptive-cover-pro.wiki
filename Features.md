@@ -21,7 +21,7 @@
 - **[Custom-position safety slot](Configuration-Custom-Position)**: a custom-position slot set to priority 100 lets binary sensors (rain, wind, window-open, fire-alarm, etc.) move covers to a configured safe position at top priority — it acts outside the time window and bypasses the delta gates. ("Force Override" is now the legacy name for this safety custom slot.)
   - Default position 0% (fully retracted) or customizable (e.g. 100% for security sensors)
   - **Minimum position mode**: treat the override position as a floor rather than a fixed target
-  - Manual control still works during force override
+  - Manual control still works while a safety custom-position slot is active
 - **[Weather safety](Configuration-Weather-Safety)** (priority 90): wind speed, rain rate, or severe-weather binary sensors trigger retraction with a configurable recovery timeout
 - **Manual override** (priority 80): automatic detection of physical/app/voice cover moves pauses automatic control; persists across HA reboots and integration reloads
 - **Motion-based automatic control** (priority 75): OR logic across any number of occupancy sensors; when none have detected motion for the configured timeout (30–3600 s, default 300 s), covers return to default. Leave the sensor list empty to disable.

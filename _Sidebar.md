@@ -54,6 +54,7 @@
 - [Tips and Tricks](Tips-and-Tricks)
 
 **🔧 Advanced Use Cases**
+- [Overview](Advanced-Use-Cases)
 - [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds)
 - [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window)
 - [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode)

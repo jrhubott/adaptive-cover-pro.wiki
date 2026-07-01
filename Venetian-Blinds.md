@@ -67,9 +67,9 @@ The cover closes completely to position 0% whenever the sun is in the tracking w
 
 - Position is forced to 0% (closed) while the sun is in the FOV
 - Slat angle tracks the sun continuously on every update cycle
-- Non-solar pipeline decisions (weather, manual override, force override, custom position) still work normally — the position rewrite only applies when the solar handler drives the result
+- Non-solar pipeline decisions (weather, manual override, custom position) still work normally — the position rewrite only applies when the solar handler drives the result
 
-> **Tilt is SOLAR-only**: the tilt angle is only calculated and sent when the solar handler wins the pipeline. For all other control methods (default position, weather safety, manual override, force override, climate, etc.) no tilt command is issued — the slats remain at whatever angle the last solar cycle set them to.
+> **Tilt is SOLAR-only**: the tilt angle is only calculated and sent when the solar handler wins the pipeline. For all other control methods (default position, weather safety, manual override, custom position, climate, etc.) no tilt command is issued — the slats remain at whatever angle the last solar cycle set them to.
 
 ### Tilt safety margin
 

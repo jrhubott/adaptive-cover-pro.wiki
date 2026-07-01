@@ -55,7 +55,7 @@ The custom-position safety slot, weather safety, manual override, motion timeout
 
 **Glare Zone handler (priority 45, vertical blinds only)**
 
-When active glare zones are configured, this handler lowers the blind further than the solar position alone would. It uses the geometry of the closest zone in the sun's path: if that zone is nearer to the window than the cover's base tracking distance, the blind deploys enough to put the zone in shadow. If all zones are already in shadow from normal solar tracking, the handler returns no result and the pipeline continues to Solar. See [Glare Zones](Configuration-Glare-Zone).
+When active glare zones are configured, this handler lowers the blind further than the solar position alone would. It uses the geometry of the closest zone in the sun's path: if that zone is nearer to the window than the cover's base tracking distance, the blind deploys enough to put the zone in shadow. If all zones are already in shadow from normal solar tracking, the handler returns no result and the pipeline continues to Solar. See [Glare Zones](Configuration-Glare-Zones).
 
 **Solar handler (priority 40)**
 
