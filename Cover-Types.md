@@ -1,6 +1,6 @@
 ## Cover Types
 
-> **Auto-detection (v4):** Since v4, cover type is inferred from the cover entity's HA `device_class` at creation time. `awning` → Horizontal; `shutter` / `curtain` / `shade` → Vertical; `blind` triggers a disambiguation prompt (roller vs. venetian); `garage` / `gate` / `door` / `damper` are rejected as unsupported. You can still override the inferred type during the disambiguation step if needed.
+> **Choosing a type:** You pick the cover type from a dropdown when you add an instance (there is no automatic `device_class` inference). Choose the entry whose movement matches your hardware — see the table and sections below.
 
 > **Specific motor or controller?** See [Hardware Compatibility](Hardware-Compatibility) for the settings particular hardware (Shelly, Somfy, KNX, Zigbee shades, skylights) needs to work correctly.
 
@@ -18,3 +18,7 @@ A variant of the horizontal awning whose arm **sweeps through an arc** as it ope
 ### Roof / skylight window
 
 A position-only cover for a window set into a **sloped roof** (skylight, Velux-style roof window). The engine computes sun illumination and shade projection against the tilted plane rather than a vertical pane, so tracking starts and stops at the right times for the roof pitch. Choose **Roof window** in the cover-type picker. See [Roof / Skylight Window](Configuration-Roof-Window) for the pitch and ridge-height settings and the tilted-plane model.
+
+### Building Profile (virtual)
+
+A **virtual** instance that does not drive any cover directly (`controls_cover = False`) and registers no cover platforms. It computes shared sun/shade data once and lets multiple physical cover instances link to it, so you configure geometry and sensors in one place instead of per cover. Choose **Building Profile** from the top-level menu when adding an instance. See [Building Profile](Building-Profile) for the shared-sensor and link/override model.
