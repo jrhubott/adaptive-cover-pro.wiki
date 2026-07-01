@@ -27,7 +27,7 @@ Each row is a knob you change **only** when your hardware needs it. Defaults are
 | Use open/close at endpoints (`endpoint_use_open_close`) | On | leave On | Default-On; sends `open_cover`/`close_cover` for 100/0 for a cleaner mechanical reset | [#697](https://github.com/jrhubott/adaptive-cover-pro/issues/697) |
 | Enable position matching (`enable_position_matching`) | Off | On | Covers that stop short of the commanded position and need re-sending to arrive | [#591](https://github.com/jrhubott/adaptive-cover-pro/issues/591) |
 | Min position during sun tracking (`min_position_sun_tracking`) | falls back to min | set (e.g. 25 %) | Roller shutters with a bottom slat-slack "dead zone" — skip it while tracking but still close fully at night | [#467](https://github.com/jrhubott/adaptive-cover-pro/issues/467) |
-| Transit timeout (`transit_timeout_seconds`) | 45 s | raise | Slow Zigbee battery shades flagged as manually overridden before the motor even engages | [#433](https://github.com/jrhubott/adaptive-cover-pro/issues/433) |
+| Transit timeout (`transit_timeout`) | 45 s | raise | Slow Zigbee battery shades flagged as manually overridden before the motor even engages | [#433](https://github.com/jrhubott/adaptive-cover-pro/issues/433) |
 | **Cover type** selection | Vertical | Venetian / Horizontal / Oscillating Awning / Roof Window | The cover type itself is the first hardware-correct setting — see [Cover Types](Cover-Types) | [#33](https://github.com/jrhubott/adaptive-cover-pro/issues/33) · [#337](https://github.com/jrhubott/adaptive-cover-pro/issues/337) · [#212](https://github.com/jrhubott/adaptive-cover-pro/issues/212) |
 | Roof pitch / ridge height (`roof_pitch` / `roof_height_above`) | — | set | Velux/Roto skylights set into a sloped roof | [#696](https://github.com/jrhubott/adaptive-cover-pro/pull/696) |
 | Arm length (`arm_length`) | — | real arm length (up to 6 m) | Drop-arm / oscillating awnings with a 3–4 m arm | [#636](https://github.com/jrhubott/adaptive-cover-pro/issues/636) |
@@ -64,7 +64,7 @@ Confirmed working as a single cover entity exposing both position and tilt servi
 
 ### Slow Zigbee battery shades
 
-Battery-powered Zigbee shades can take longer than the 45 s transit timeout to even start moving, and may emit a `closing → open → closing` ack flap. That can be misread as a manual override on ACP's own command. Raise **Transit timeout** (`transit_timeout_seconds`) above your shade's worst-case engagement delay. ([#433](https://github.com/jrhubott/adaptive-cover-pro/issues/433), [#271](https://github.com/jrhubott/adaptive-cover-pro/issues/271))
+Battery-powered Zigbee shades can take longer than the 45 s transit timeout to even start moving, and may emit a `closing → open → closing` ack flap. That can be misread as a manual override on ACP's own command. Raise **Transit timeout** (`transit_timeout`) above your shade's worst-case engagement delay. ([#433](https://github.com/jrhubott/adaptive-cover-pro/issues/433), [#271](https://github.com/jrhubott/adaptive-cover-pro/issues/271))
 
 ### Velux / Roto roof windows
 

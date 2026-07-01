@@ -21,30 +21,30 @@ If you're not sure where to look, start with `decision_trace`.
 
 #### sensor.{device}_decision_trace
 
-**State:** the winning pipeline handler's identifier — one of `solar`, `default`, `manual_override`, `force_override`, `weather_override`, `cloud_suppression`, `custom_position`, `glare_zone`, `motion_timeout`, `summer`, `winter`. `unknown` until the first pipeline run.
+**State:** the winning pipeline handler's identifier — one of `solar`, `default`, `manual_override`, `weather_override`, `cloud_suppression`, `custom_position`, `glare_zone`, `motion_timeout`, `summer`, `winter`. `unknown` until the first pipeline run.
 
 | Attribute | Meaning |
 | --------- | ------- |
 | `trace` | List of every handler evaluated in priority order. Each entry has `handler`, `matched` (true/false), `reason` (why it matched or was skipped), `position` (what it would have proposed), and optionally `tilt`. |
 | `reason` | One-line explanation of why the winning handler won. |
 | `enabled_handlers` | Which handlers are configured for this entry (the rest are skipped before the pipeline even runs). |
-| `bypass_auto_control` | True when the winning handler bypasses the Automatic Control switch (Force Override and Weather Override do; safety handlers must always fire). |
+| `bypass_auto_control` | True when the winning handler bypasses the Automatic Control switch (a priority-100 safety Custom Position slot and Weather Override do; safety handlers must always fire). |
 | `default_position`, `configured_default`, `configured_sunset_pos`, `is_sunset_active` | The fallback the pipeline would use absent any override, plus whether the sunset window is currently active. |
 | `in_time_window` | True when inside the configured operational hours. |
 | `sun_azimuth`, `sun_elevation`, `gamma` | Current solar geometry — see also `sun_position`. |
 | `in_field_of_view`, `elevation_valid`, `in_blind_spot`, `sunset_window_active` | Sun-validity flags the solar/default handlers consult. |
 | `sun_state` | One-word classification of the sun's relationship to the window, derived from the validity primitives: `hitting` (direct sun is valid and the solar handler is engaging), `in_fov_not_valid` (sun is within the field of view but not driving the cover — e.g. elevation out of range, blind spot, or sunset window active), or `outside_fov` (sun is outside the tracking arc). Mirrored into the downloaded diagnostics under `sun_validity`. |
 | `weather_active_conditions`, `weather_in_clear_delay` | Only present when the weather handler is winning. |
-| `custom_position_active_slot` | Only present when a Custom Position handler wins. 1-based slot number (1–4) identifying which custom position slot is in control. Lets automations and the companion card branch on the active slot without parsing the reason string. |
+| `custom_position_active_slot` | Only present when a Custom Position handler wins. 1-based slot number (1–10) identifying which custom position slot is in control. Lets automations and the companion card branch on the active slot without parsing the reason string. |
 | `custom_position_minimum_mode` | Only present when the winning slot uses minimum mode. `true` when the configured floor is raising the cover above the raw autonomous calculation (floor is actively constraining); `false` when the raw calc already meets or exceeds the floor (floor is a no-op). Absent in exact mode or on the `use_my` path. |
 
 Example `trace` shape:
 
 ```yaml
 trace:
-  - handler: force_override
+  - handler: manual_override
     matched: false
-    reason: "no configured sensor active"
+    reason: "no cover in manual override"
     position: null
   - handler: weather_override
     matched: false
@@ -56,9 +56,7 @@ trace:
     position: 67
 ```
 
-#### sensor.{device}_control_method *(legacy alias)*
-
-Standalone sensor whose state mirrors `decision_trace`'s state. Useful when you want a single string in an automation trigger without parsing attributes. Same value set as above, plus the historical names `solar` and `default` for the calculated/idle cases.
+> **Tip:** the `decision_trace` state is itself the single winning-method string — use it directly in an automation trigger without parsing any attributes.
 
 #### sensor.{device}_control_status
 
@@ -147,15 +145,6 @@ Standalone sensor whose state mirrors `decision_trace`'s state. Useful when you 
 | --------- | ------- |
 | `per_entity` | Dict of `cover_entity_id → ISO timestamp` for every cover currently in manual override. |
 
-#### sensor.{device}_force_override_triggers
-
-**State:** count of configured Force Override sensors that are currently `on`. `null` when no Force Override sensors are configured.
-
-| Attribute | Meaning |
-| --------- | ------- |
-| `per_sensor` | Dict of `sensor_entity_id → state` for every configured Force Override sensor. |
-| `total_configured` | How many Force Override sensors the entry has configured. |
-
 #### binary_sensor.{device}_manual_override
 
 `on` when any managed cover is currently in manual-override state. Attribute `manual_controlled` lists the affected entity_ids.
@@ -221,7 +210,7 @@ See [Position Verification](Position-Verification) for the reconcile loop's full
 | `effective_distance` | The distance used by the solver after sill-height offset. Useful when the calculated position seems off for a given window geometry. |
 | `actual_positions` | Dict of `cover_entity_id → current reported position` for every managed cover. |
 | `all_at_target` | `true` when every cover is within position tolerance of the target. `false` means at least one cover is still moving or stuck. |
-| `reason`, `control_method`, `position_explanation` | The same fields exposed on `decision_trace` and `control_method` — mirrored here for convenience. |
+| `reason`, `control_method`, `position_explanation` | The same fields exposed on the Target Position sensor and `decision_trace` — mirrored here for convenience. |
 
 ### Symptom → sensor lookup
 
@@ -235,7 +224,7 @@ For step-by-step diagnosis, start at [Troubleshooting](Troubleshooting). The tab
 | Cover is in manual mode and won't release | `manual_override_end_time.per_entity` |
 | Climate mode isn't switching to summer/winter | `climate_status.active_temperature` + `temp_switch` |
 | Motion timeout never fires | `motion_status.state` + `last_motion_time` |
-| A Force Override sensor isn't taking effect | `force_override_triggers.per_sensor` |
+| A safety Custom Position slot isn't taking effect | `decision_trace.state` = `custom_position` + `decision_trace.custom_position_active_slot` |
 | Calculated position is right but cover isn't moving there | `position_verification.per_entity` + `binary_sensor.{device}_position_mismatch` |
 | Solar tracking is paused | `control_status.sun_validity_status` + `sun_position.in_fov` |
 | Outside operational hours unexpectedly | `control_status.time_window_status` |

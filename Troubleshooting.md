@@ -8,7 +8,7 @@ When a cover is at an unexpected position, use the diagnostic sensors to trace e
 
 ### Step 1: Check the Decision Trace
 
-The `sensor.{device_name}_decision_trace` sensor is the starting point. Its **state** is the winning pipeline handler's identifier — `solar`, `default`, `manual_override`, `force_override`, `summer`, `winter`, `glare_zone`, `weather_override`, `cloud_suppression`, `custom_position`, `motion_timeout`. For the full state set with descriptions, see [Diagnostic Sensors → decision_trace](Diagnostic-Sensors#sensordevice_decision_trace).
+The `sensor.{device_name}_decision_trace` sensor is the starting point. Its **state** is the winning pipeline handler's identifier — `solar`, `default`, `manual_override`, `summer`, `winter`, `glare_zone`, `weather_override`, `cloud_suppression`, `custom_position`, `motion_timeout`. For the full state set with descriptions, see [Diagnostic Sensors → decision_trace](Diagnostic-Sensors#sensordevice_decision_trace).
 
 The **`trace` attribute** lists every handler evaluated in priority order — read it top to bottom to see why each one won or was skipped.
 
@@ -37,11 +37,11 @@ If the decision trace shows `summer`, `winter`, or the cover is at an unexpected
 
 > **Glare zones and presence.** If a presence sensor is configured, glare zones follow the same rule as regular glare control; they do not activate when nobody is home. If glare zones aren't triggering when expected, check that `is_presence` is `true` in the climate status sensor.
 
-### Step 5: Force Override Active
+### Step 5: Safety Custom Position Slot Active
 
-If the decision trace shows `force_override`, check [`sensor.{device_name}_force_override_triggers`](Diagnostic-Sensors#sensordevice_force_override_triggers). The **`per_sensor` attribute** shows every configured binary sensor and its current state. Any sensor reporting `on` will override automatic control and move covers to the configured override position.
+If the decision trace shows `custom_position` with `custom_position_active_slot` at your safety slot, a Custom Position slot is in control. A slot set to priority 100 acts as a safety override — it fires outside the time window and bypasses the delta gates. Check `decision_trace.trace` for the slot's match reason and inspect its bound binary sensors; any sensor reporting `on` triggers the slot and moves covers to its configured position. (The legacy Force Override is now Custom Position slot 5; the deprecated `set_force_override` service still works as a shim into that slot.)
 
-**Minimum position mode not behaving as expected.** If "Minimum position mode" is enabled for force override but covers are moving all the way to the override position instead of staying at their current (higher) position, check whether sun tracking is disabled; the minimum position mode calculation requires the correct base position and can behave unexpectedly when sun tracking is off. Ensure you're on the latest release and re-test.
+**Minimum Mode not behaving as expected.** If Custom Position **Minimum Mode** is enabled but covers are moving all the way to the slot position instead of staying at their current (higher) position, check whether sun tracking is disabled; the minimum-floor calculation requires the correct base position and can behave unexpectedly when sun tracking is off. Ensure you're on the latest release and re-test.
 
 ### Step 6: Motion Control Unexpected
 
