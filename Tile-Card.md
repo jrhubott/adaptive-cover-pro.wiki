@@ -4,7 +4,7 @@
 
 The tile card is a single-row chip optimised for dense dashboards where you might have eight or more ACP instances side-by-side. It strips the full panel down to the bits you read at a glance: icon, name, position, an `↑■↓` control row, and one contextual badge that follows the live decision.
 
-It is one of the three cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle. Installing the bundle registers all three; see [Dashboard Cards → Installation](Dashboard-Cards#installation).
+It is one of the four cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle. Installing the bundle registers all four; see [Dashboard Cards → Installation](Dashboard-Cards#installation).
 
 ![Tile card across four automation states](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/tile-gallery.png)
 
@@ -96,7 +96,7 @@ Each tile carries exactly one contextual badge, derived from the integration's p
 |---|---|
 | `Auto` (green) | Default operation, no override is constraining the cover. |
 | `Manual · HH:MM` (orange) | Manual override is active. HH:MM is the local-time clock at which the override expires. |
-| `Force` (red) | A force-override sensor is asserting position. |
+| `Force` (red) | *Legacy value.* Force Override was merged into a priority-100 safety Custom Position slot (#563), which now surfaces as the `Custom` badge — so this badge effectively never fires on current releases. |
 | `Sun protection` (red) | The weather safety handler is keeping the cover closed against wind / rain / heat. |
 | `Glare` (red) | A glare-zone is currently being shielded. |
 | `Climate` (teal) | The climate handler is in control (e.g. winter open-when-cold-and-sunny). |

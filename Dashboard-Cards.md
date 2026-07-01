@@ -2,7 +2,7 @@
 
 The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a bundle of four companion dashboard cards for this integration. One reads a single ACP instance as a full glanceable panel, one shrinks it to a chip for dense dashboards, one renders just the polar sun/FOV compass across several instances at once, and one renders just the decision pipeline for a single instance.
 
-All three read the integration's existing entities over websocket and call its existing services. **Zero integration-side changes required**: the cards are pure frontend consumers and work against any Adaptive Cover Pro version ≥ v2.14.0.
+All four read the integration's existing entities over websocket and call its existing services. **Zero integration-side changes required**: the cards are pure frontend consumers and work against any Adaptive Cover Pro version ≥ v2.14.0.
 
 ---
 
