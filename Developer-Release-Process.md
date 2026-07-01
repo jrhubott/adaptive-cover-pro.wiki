@@ -146,26 +146,26 @@ None
 ### Manual: Download adaptive_cover_pro.zip
 ```
 
-#### Nightly Releases (Automated)
+#### Develop Builds (Automated)
 
-**When to use:** never by hand — `.github/workflows/nightly.yml` runs it on a schedule. There is no `./scripts/release nightly` mode.
+**When to use:** never by hand — `.github/workflows/develop-build.yml` runs on every push to `develop`. There is no `./scripts/release dev` mode.
 
 **Characteristics:**
-- Built from the tip of `develop` daily at ~07:00 UTC (also runnable via `workflow_dispatch`)
-- Version format: `YYYY.M.PATCH.dev<UTCtimestamp>` (PEP 440 dev release). If the manifest carries a `-beta.N` suffix, the core is the in-progress release (suffix stripped); on a clean stable the core is the next in-month patch above the current version (e.g. `2026.7.0` → `2026.7.1.dev…`). The `.dev<timestamp>` suffix sorts **below** the current beta and the eventual stable in AwesomeVersion (the library HACS uses), so a nightly never appears as the newest version to stable/beta users — they must select the exact `.dev` tag by hand
+- Built from the new tip of `develop` on every push (also runnable via `workflow_dispatch`). A `concurrency` group cancels an in-progress build when a newer push lands, so only the latest tip gets published.
+- Version format: `YYYY.M.PATCH.dev<UTCtimestamp>` (PEP 440 dev release). If the manifest carries a `-beta.N` suffix, the core is the in-progress release (suffix stripped); on a clean stable the core is the next in-month patch above the current version (e.g. `2026.7.0` → `2026.7.1.dev…`). The `.dev<timestamp>` suffix sorts **below** the current beta and the eventual stable in AwesomeVersion (the library HACS uses), so a dev build never appears as the newest version to stable/beta users — they must select the exact `.dev` tag by hand
 - Marked as "prerelease" on GitHub
-- Only the newest 3 nightly releases are kept; older ones are deleted automatically (tag and release)
+- Only the newest 7 dev builds are kept; older ones are deleted automatically (tag and release), including any legacy `-nightly.` stragglers
 
-**How it differs from a beta:** a beta is a deliberate, human-authored cut with real release notes. A nightly is a snapshot of whatever is on `develop`, gated only by the test suite. It carries no curated notes and no "Should I install this?" guidance.
+**How it differs from a beta:** a beta is a deliberate, human-authored cut with real release notes. A dev build is a snapshot of whatever is on `develop`, gated only by the test suite. It carries no curated notes and no "Should I install this?" guidance.
 
 **What the workflow does:**
 
-1. **Compute & gate** — checks out `develop`, computes the `.dev` version, and counts commits since the last nightly tag (`v*.dev*`, plus legacy `v*-nightly.*` during the transition). If `develop` is unchanged, it sets `should_run=false` and stops — no empty nightly.
-2. **Test gate** — reuses `tests.yml`. The nightly is only published if the full suite passes.
-3. **Tag & publish** — writes the nightly version into `manifest.json`, makes an ephemeral `chore: nightly build` commit, tags it, and pushes **only the tag** (never the commit) so `develop` history stays clean. `publish-release.yml` then builds and publishes the pre-release. The tag is pushed with `RELEASE_PAT`, not `GITHUB_TOKEN` — a tag pushed with the default token would not trigger `publish-release.yml`.
-4. **Prune** — deletes all but the three most recent nightly releases.
+1. **Compute version** — checks out `develop` and computes the `.dev` version. No "did anything change?" gate is needed: the workflow only runs because a push already landed on `develop`.
+2. **Test gate** — reuses `tests.yml`. The dev build is only published if the full suite passes.
+3. **Tag & publish** — writes the dev version into `manifest.json`, makes an ephemeral `chore: develop build` commit, tags it, and pushes **only the tag** (never the commit) so `develop` history stays clean. `publish-release.yml` then builds and publishes the pre-release. The tag is pushed with `RELEASE_PAT`, not `GITHUB_TOKEN` — a tag pushed with the default token would not trigger `publish-release.yml`.
+4. **Prune** — deletes all but the seven most recent dev builds.
 
-**Why the workflow lives on `main`:** GitHub fires `on: schedule` only from the repository's default branch. Every job inside it operates on `develop` regardless (it checks out `develop` to compute the version and build the tagged commit).
+**Why push-triggered, not scheduled:** a push event runs the copy of the workflow that lives on the pushed branch, so `develop-build.yml` runs from `develop` itself. That removes the old dependency on the default branch that `on: schedule` had (schedules fire only from the repo's default branch), so the file no longer has to live on `main`.
 
 ### Release Script Workflow
 
