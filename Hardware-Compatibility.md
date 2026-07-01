@@ -52,7 +52,7 @@ Three distinct cases depending on the protocol:
 
 - **RTS (open/close/stop only):** RTS motors have no `set_cover_position`, so any mid-range target collapses to 0 % or 100 %. Configure a third landing spot with **My Position** (`my_position_value`) plus the opt-in `sunset_use_my` / `custom_position_use_my_*` flags — ACP triggers the stored "My" preset via `stop_cover` while the cover is stationary. Full details: [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS). ([#199](https://github.com/jrhubott/adaptive-cover-pro/issues/199), [#197](https://github.com/jrhubott/adaptive-cover-pro/issues/197))
 - **IO via Tahoma:** these motors close vertically then back-rotate to set tilt, and publish a late `current_position` burst (~27 s after settling). ACP tolerates the late publish automatically (a publish-lag window); no setting is normally required. ([#357](https://github.com/jrhubott/adaptive-cover-pro/issues/357), [#408](https://github.com/jrhubott/adaptive-cover-pro/issues/408))
-- **J4 exterior venetian (via Shelly 2PM):** mechanically coupled tilt + lift, so a tilt command at the fully-open endpoint drags the carriage off its resting position (100 → ~97). Set **Skip-Tilt Mode → `suppress`** so ACP sends no tilt at the open endpoint, and enable **Inverse Tilt** if daytime shading is inverted. See the [Shelly section](Hardware-Compatibility#shelly-2pm--2pm-gen4) above and [#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748).
+- **J4 exterior venetian (via Shelly 2PM):** on this motor the tilt and lift axes are mechanically coupled, so any slat tilt physically shifts the carriage — moving a fully-open blind from 100 % down to ~97 %. Correct daytime shading needs **Inverse Tilt** on (so the slats tilt away from the sun), but with it on, ACP's default neutral tilt at the open endpoint inverts to a wire tilt of 0, which drags the carriage down and pulls the blind off its resting position. The J4 also runs its own automatic slat re-adjustment, so multiple systems end up fighting over the same axis. Fix: set **Skip-Tilt Mode → `suppress`**, which tells ACP to send *no* tilt command once the blind is at or above the Skip Tilt Above Position — the blind stays put at rest while keeping the inverted daytime shading. Reported in [#748](https://github.com/jrhubott/adaptive-cover-pro/issues/748).
 
 ### KNX (including MDT actuators)
 
@@ -60,7 +60,7 @@ Confirmed working as a single cover entity exposing both position and tilt servi
 
 - **Wrong tilt re-appears after the carriage stops (KNX FGR223):** raise **Post-settle Hold** so the tilt command is sent after the actuator's re-assert, not before it. ([#370](https://github.com/jrhubott/adaptive-cover-pro/issues/370), [#504](https://github.com/jrhubott/adaptive-cover-pro/issues/504))
 - **Tilt-only KNX/Z-Wave entity under a Vertical config:** if the entity exposes only tilt, choose the **Tilt** cover type so ACP routes `set_cover_tilt_position` instead of `set_cover_position`. ([#234](https://github.com/jrhubott/adaptive-cover-pro/pull/234))
-- The default **Skip-Tilt Mode → `neutral`** is *correct* for KNX — see the appendix on why.
+- The default **Skip-Tilt Mode → `neutral`** is *correct* for KNX: above the Skip Tilt Above Position, ACP deliberately sends a neutral fully-open tilt to overwrite the actuator's cached slat angle, which KNX motors otherwise re-assert on a raised blind. Leave it on `neutral` unless your blind is a mechanically-coupled exterior venetian.
 
 ### Slow Zigbee battery shades
 
