@@ -742,6 +742,65 @@ Sends `cover.stop_cover` to targeted covers that are currently moving (capabilit
 
 **Fields:** none (target only)
 
+### `engage_manual_override`
+
+Engages (or extends) manual override on the targeted covers **without sending any cover command** — automatic control pauses and the cover holds exactly where it is. This covers two cases a manual nudge can't: pinning a cover that is already at the position you want, and extending an override that is about to expire without moving the cover twice (#793).
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `end_time` | datetime | no | Absolute time the override should end. See [Timezone behavior](Runtime-Configuration-Services#timezone-behavior) below. Wins over `duration` when both are given and it is valid and in the future. |
+| `duration` | duration | no | Extend an active override by this much, or engage fresh for this long if none is active. Always relative to now — no timezone concerns. Ignored when a valid future `end_time` is given. |
+
+With neither field set, the override runs for the configured default duration (`manual_override_duration`, see [set_manual_override](Runtime-Configuration-Services#set_manual_override)).
+
+#### Engage vs. extend
+
+- **No override active:** `duration` engages a fresh override lasting exactly that long; no fields engages for the configured default.
+- **Override already active:** `duration` **extends** the current end time by that amount — it adds to the existing end rather than restarting the clock, so repeated calls keep pushing the end further out.
+- A valid future `end_time` sets an absolute end, replacing whatever end was previously in effect.
+- A past or unparseable `end_time` is **silently ignored** — the call falls through to the `duration` rule, then to the default duration. There is no error or log, so if an override doesn't last as long as you expected, check the `end_time` value you sent for a parsing or timezone problem first.
+
+#### Timezone behavior
+
+An `end_time` with no UTC offset (no trailing `Z` or `+HH:MM`) is interpreted as **UTC**, not your Home Assistant instance's local timezone.
+
+This matters most in Developer Tools → Actions: the date/time picker submits the value you type without an offset, so it is treated as UTC. If you are east of UTC (e.g. Europe), the override ends *later* than the wall-clock time you typed; west of UTC, *earlier*.
+
+To specify a local time, pass an ISO 8601 string with an explicit offset, or render one with a template — `now()` in Home Assistant templates is timezone-aware in your configured local zone, and `.isoformat()` keeps the offset:
+
+```yaml
+# Hold until 22:00 local time in a UTC+2 zone
+service: adaptive_cover_pro.engage_manual_override
+target:
+  entity_id: cover.living_room_blind
+data:
+  end_time: "2026-07-04T22:00:00+02:00"
+```
+
+```yaml
+# Hold for 2 hours from now, timezone-safe
+service: adaptive_cover_pro.engage_manual_override
+target:
+  entity_id: cover.living_room_blind
+data:
+  end_time: "{{ (now() + timedelta(hours=2)).isoformat() }}"
+```
+
+When you just mean "N hours or minutes from now", prefer `duration` — it has no timezone dimension at all:
+
+```yaml
+service: adaptive_cover_pro.engage_manual_override
+target:
+  entity_id: cover.living_room_blind
+data:
+  duration:
+    hours: 2
+```
+
+#### Verifying what you got
+
+`sensor.{device_name}_manual_override_end_time` (see [Entities](Entities)) is a timestamp sensor, so the frontend always displays it in your local timezone regardless of how you specified `end_time` — check it after the call to confirm the override ends when you expect. `binary_sensor.{device_name}_manual_override` turns `on` as soon as the call is processed.
+
 ### `set_position`
 
 Applies a user position to targeted covers, routed through the same path as a manual move (so it engages manual-override handling and respects safety-priority custom-position and weather floors).
