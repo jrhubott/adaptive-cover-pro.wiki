@@ -23,6 +23,10 @@ A position-only cover for a window set into a **sloped roof** (skylight, Velux-s
 
 A **tilt-only** cover for a bioclimatic pergola or louvered roof ("Lamellendach") — rotating slats in a **horizontal or pitched roof plane**. It reuses the venetian slat cut-off solver but takes the profile angle against the roof plane rather than a vertical facade, so it optimizes the slat angle for a roof and drives the result through `set_cover_tilt_position`. Choose **Louvered roof** in the cover-type picker. See [Louvered Roof](Configuration-Louvered-Roof) for the slat geometry and roof-pitch settings and the slat-angle model.
 
+### Sliding curtain (horizontal)
+
+A **position-only** cover for a curtain that draws **sideways** across the window — a single panel from one edge, or two leaves parting from the centre. By default it closes fully whenever direct sun reaches the window and retracts otherwise (works on open/close-only hardware). Optionally, define a two-point floor **shade area** and a slide direction and it closes only as far as needed to keep that spot out of direct sun — a continuous percentage rather than all-or-nothing. Choose **Sliding curtain (horizontal)** in the cover-type picker. See [Sliding Curtain](Configuration-Sliding-Curtain) for the slide-direction and shade-area settings and the coverage model.
+
 ### Building Profile (virtual)
 
 A **virtual** instance that does not drive any cover directly (`controls_cover = False`) and registers no cover platforms. It computes shared sun/shade data once and lets multiple physical cover instances link to it, so you configure geometry and sensors in one place instead of per cover. Choose **Building Profile** from the top-level menu when adding an instance. See [Building Profile](Building-Profile) for the shared-sensor and link/override model.

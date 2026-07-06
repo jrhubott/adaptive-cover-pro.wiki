@@ -24,6 +24,7 @@
 - [Roof / Skylight Window](Configuration-Roof-Window)
 - [Tilt](Configuration-Tilt)
 - [Louvered Roof](Configuration-Louvered-Roof)
+- [Sliding Curtain](Configuration-Sliding-Curtain)
 - [Venetian (Dual-Axis)](Venetian-Blinds)
 
 **⚙️ Configuration**
