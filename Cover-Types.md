@@ -19,6 +19,10 @@ A variant of the horizontal awning whose arm **sweeps through an arc** as it ope
 
 A position-only cover for a window set into a **sloped roof** (skylight, Velux-style roof window). The engine computes sun illumination and shade projection against the tilted plane rather than a vertical pane, so tracking starts and stops at the right times for the roof pitch. Choose **Roof window** in the cover-type picker. See [Roof / Skylight Window](Configuration-Roof-Window) for the pitch and ridge-height settings and the tilted-plane model.
 
+### Louvered roof (bioclimatic pergola)
+
+A **tilt-only** cover for a bioclimatic pergola or louvered roof ("Lamellendach") — rotating slats in a **horizontal or pitched roof plane**. It reuses the venetian slat cut-off solver but takes the profile angle against the roof plane rather than a vertical facade, so it optimizes the slat angle for a roof and drives the result through `set_cover_tilt_position`. Choose **Louvered roof** in the cover-type picker. See [Louvered Roof](Configuration-Louvered-Roof) for the slat geometry and roof-pitch settings and the slat-angle model.
+
 ### Building Profile (virtual)
 
 A **virtual** instance that does not drive any cover directly (`controls_cover = False`) and registers no cover platforms. It computes shared sun/shade data once and lets multiple physical cover instances link to it, so you configure geometry and sensors in one place instead of per cover. Choose **Building Profile** from the top-level menu when adding an instance. See [Building Profile](Building-Profile) for the shared-sensor and link/override model.

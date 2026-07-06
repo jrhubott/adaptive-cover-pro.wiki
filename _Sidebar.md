@@ -23,6 +23,7 @@
 - [Oscillating Awning](Configuration-Oscillating-Awning)
 - [Roof / Skylight Window](Configuration-Roof-Window)
 - [Tilt](Configuration-Tilt)
+- [Louvered Roof](Configuration-Louvered-Roof)
 - [Venetian (Dual-Axis)](Venetian-Blinds)
 
 **⚙️ Configuration**
