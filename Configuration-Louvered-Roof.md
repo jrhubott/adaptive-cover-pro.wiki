@@ -31,6 +31,7 @@ The louvered roof reuses the venetian **slat** settings and adds one roof settin
 | **Maximum Tilt** | 0–100 | 100 | Upper clamp on the tilt percentage the integration will command. |
 | **Minimum Tilt** | 0–100 | 0 | Lower clamp on the tilt percentage. |
 | **Roof Pitch** | 0–90° | **0°** | The slope of the roof plane, **measured from horizontal**. `0°` is a flat pergola roof (slat angle driven purely by solar elevation, independent of sun direction). A pitched pergola sits a few degrees up; `90°` reduces exactly to a vertical [venetian](Configuration-Tilt) blind. |
+| **Maximum Slat Angle** | 0–180° | **0** (use tilt mode) | The **physical travel** of your drive, in degrees, when it is neither exactly 90° nor 180°. Leave at `0` to use the tilt mode's range (90° for Mode1, 180° for Mode2). Set it to your drive's real maximum — e.g. `160` for a pergola that rotates through the vertical turnover and 70° beyond — and the integration maps the computed geometric angle against that range and clamps anything above it, instead of relying on your controller's own percentage mapping. |
 
 > **The azimuth field is the slat-plane facing direction.** The standard **Azimuth** on the sun-tracking screen is reused as the compass direction the slats "tilt toward" (perpendicular to the horizontal rotation axis). On a flat roof (pitch `0°`) it has little effect because a flat roof is lit from every direction; on a pitched roof it orients the plane the way the roof window's azimuth does. The **field-of-view** angles behave as usual and can restrict tracking to a slice of the sky.
 
@@ -48,6 +49,24 @@ Two limits anchor the model and are verified in the test suite:
 - **Vertical (`90°`)** → the model reduces to the venetian/tilt engine **bit-for-bit**, so a louvered roof set vertical and a real venetian blind compute the same slat angle.
 
 **Illumination gate.** Because a flat roof is lit from any azimuth once the sun clears the horizon, the vertical field-of-view hemisphere test would be wrong. The louvered-roof type uses the same **angle-of-incidence** test as the roof window: direct sun is only considered when it strikes the working face of the roof plane. At pitch `0°` that reduces to "the sun is above the horizon," independent of direction; on a pitched roof it behaves like the roof-window gate.
+
+---
+
+### Sun on either side of the axis
+
+A flat roof is lit all day, and the sun crosses **from one side of the slat rotation axis to the other** as it moves across the sky. A vertical blind never has this problem — it only sees the sun on its front hemisphere — but a roof does, and the slats have to tilt **toward** whichever side the sun is on to block it.
+
+The engine handles both sides. When the sun is on the facing side of the axis it realizes the cut-off angle as **θ**; once the sun crosses to the far side it realizes it as **180° − θ** — the flipped slat face, past the horizontal (90°) turnover. This matters most in the evening: at a mid-latitude site in summer the sun can sit on the far side of the axis for hours of prime terrace time, and without the flip the slats would tilt the wrong way and let that sun straight through.
+
+Your **tilt mode** and **maximum slat angle** decide how much of the far side the hardware can actually serve:
+
+- **Mode2 (0–180°)** — the drive can rotate through the turnover, so it reaches the flipped face and blocks sun on both sides.
+- **Mode1 (0–90°)** — the drive stops at horizontal and cannot reach the far branch, so it falls back to **fully open** on that side (it simply can't shade it).
+- A drive with an in-between range (e.g. 0–160°) reaches most of the far side; set **Maximum Slat Angle** to its real travel so angles beyond it are clamped correctly.
+
+At a roof pitch of `90°` (a vertical installation) the far side is never lit — the angle-of-incidence gate excludes it — so the flip never triggers and the behavior is identical to a vertical [venetian](Configuration-Tilt) blind.
+
+The [diagnostic trace](Diagnostic-Sensors) exposes which branch is active (`louvered_far_side_branch`) alongside the computed slat angle, so you can confirm the choice against your encoder feedback.
 
 ---
 
@@ -70,9 +89,10 @@ A louvered roof requires a cover that advertises `set_cover_tilt_position`; if n
 ### Tips
 
 - **Start flat.** For a standard bioclimatic pergola with a level roof, leave **Roof Pitch** at `0°`. You only need to change it if the whole roof plane is tilted.
-- **Set the tilt mode to match the drive.** Many pergola motors travel a full 0–180° (`Mode2`); a drive that only rotates a quarter turn is `Mode1` (0–90°). The wrong mode maps angles to the wrong percentage.
+- **Use Mode2 if your slats rotate past horizontal.** Most pergola drives travel through the vertical turnover (`Mode2`, 0–180°) so they can shade the sun on **both** sides of the axis. A drive that only rotates a quarter turn is `Mode1` (0–90°) and can only shade the facing side.
+- **Set Maximum Slat Angle for anything other than 90° or 180°.** If your drive's real travel is, say, 0–160°, enter `160` rather than leaving it at `0`. Otherwise the tilt percentage is scaled against the mode's 90°/180° and lands on the wrong physical angle. Leave it at `0` when the drive genuinely matches the mode.
 - **Slat depth and spacing matter most for the cut-off point.** They set how far the slats must close before a ray is fully blocked — measure them rather than guessing.
-- **Encoder feedback helps verify.** If your controller reports `current_tilt_position` reliably, you can compare the commanded slat angle in the [diagnostic trace](Diagnostic-Sensors) against the physical angle to confirm the geometry for your latitude.
+- **Encoder feedback helps verify.** If your controller reports `current_tilt_position` reliably, compare the commanded slat angle in the [diagnostic trace](Diagnostic-Sensors) — including the `louvered_far_side_branch` flag — against the physical angle to confirm the geometry for your latitude, on both the morning and evening sides of the axis.
 
 ---
 
