@@ -1,6 +1,6 @@
 ## Louvered Roof
 
-A cover type for a **bioclimatic pergola** or louvered roof ("Lamellendach") — rotating slats mounted in a **horizontal or gently pitched roof plane**, turning around a fixed horizontal axis. The integration optimizes the **slat angle** to cut off direct sun while keeping the roof as open as possible for diffuse light and ventilation, then drives that angle through `set_cover_tilt_position`.
+A cover type for a **bioclimatic pergola** or louvered roof — rotating slats mounted in a **horizontal or gently pitched roof plane**, turning around a fixed horizontal axis. The integration optimizes the **slat angle** to cut off direct sun while keeping the roof as open as possible for diffuse light and ventilation, then drives that angle through `set_cover_tilt_position`.
 
 Choose **Louvered roof** in the cover-type picker when you add or reconfigure an instance.
 
