@@ -17,7 +17,7 @@ Adaptive Cover Pro exposes services under the `adaptive_cover_pro` domain so aut
 
 ## Targeting
 
-All services (except `export_config`) use HA's standard target block. You can target by entity, device, or area, and pass multiple IDs:
+All services (except `export_config`, `export_all_config`, and `import_config`, which target a config entry or a file instead of a cover) use HA's standard target block. You can target by entity, device, or area, and pass multiple IDs:
 
 ```yaml
 # By cover entity
@@ -39,11 +39,13 @@ target:
     - cover.office_blind
 ```
 
+> **Picking a target in the UI.** As of v2026.7.0, every target-based service also declares a `device:` selector scoped to Adaptive Cover Pro, alongside the existing `entity:` selector. That's what makes **Developer Tools → Actions**' target picker list your ACP cover instances on the **Device** tab. Before this, the Entity tab only offered ACP's own helper entities (diagnostic sensors, switches, buttons) — never the covers themselves, since Adaptive Cover Pro doesn't own the cover entity.
+
 ---
 
 ## Integration-level services
 
-These act on the integration as a whole rather than on a configuration option. Alongside the four below, the integration also registers direct-control services — `stop`, `set_position`, `set_tilt` — and `get_diagnostics` (see [Direct control services](Runtime-Configuration-Services#direct-control-services) at the end of this page).
+These act on the integration as a whole rather than on a configuration option. Alongside the six below, the integration also registers direct-control services — `stop`, `set_position`, `set_tilt` — and `get_diagnostics` (see [Direct control services](Runtime-Configuration-Services#direct-control-services) at the end of this page).
 
 ### `integration_enable`
 
@@ -129,6 +131,69 @@ service: adaptive_cover_pro.export_config
 data:
   config_entry_id: abc123def456abc123def456
 ```
+
+---
+
+### `export_all_config`
+
+Writes the full `options` of **every loaded** Adaptive Cover Pro config entry to `adaptive_cover_pro_export.json` in your Home Assistant config directory, as a single lossless JSON snapshot — no per-cover `config_entry_id` needed. The file is written atomically, so a concurrent read never sees a partial write.
+
+**Fields:** none.
+
+**Response** (also returned as service-response data for confirmation in Developer Tools):
+
+```json
+{ "file": "/config/adaptive_cover_pro_export.json", "count": 3 }
+```
+
+**File contents:**
+
+```json
+{
+  "export_version": 1,
+  "exported_at": "2026-07-07T12:00:00+00:00",
+  "entries": [
+    {
+      "entry_id": "01abc23def456...",
+      "title": "Living Room Blind",
+      "options": { "azimuth": 180, "fov_left": 90, "...": "..." }
+    }
+  ]
+}
+```
+
+```yaml
+service: adaptive_cover_pro.export_all_config
+```
+
+Run this before changing settings you might want to roll back, or to produce a file you'll hand-edit and feed to `import_config` below.
+
+---
+
+### `import_config`
+
+Reads a JSON file previously written by `export_all_config` and applies each entry's `options` back onto the **matching live config entry** (matched by `entry_id`). An `entry_id` that doesn't correspond to a current Adaptive Cover Pro config entry is skipped, not created — this restores or overwrites an existing cover's settings, it does not clone a new cover into existence.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `filename` | string | no | Path to the JSON file. Relative paths resolve against the HA config directory. Defaults to `adaptive_cover_pro_export.json` |
+
+**Behavior:**
+
+- **Full replace per entry.** Any option key present on the live entry but absent from the imported entry is dropped and reverts to its schema default on the next reload — export first and edit only the keys you want to change, rather than hand-writing a partial file from scratch.
+- **Internal markers preserved.** `_`-prefixed migration-state keys already on the live entry are kept regardless of what the import file contains.
+- **Partial validation.** Numeric keys are checked against the same min/max bounds the Options UI enforces; an out-of-range or non-numeric value records `"error: ..."` for that one entry without aborting the rest of the batch. Non-numeric options (booleans, selects, strings) are applied as-is and may still surface an error when the entry reloads.
+- **Path safety.** The resolved file must stay inside the HA config directory — a path that escapes it raises a service error.
+
+**Response:** a per-entry result dict, e.g. `{"01abc23def456...": "updated", "01xyz789...": "skipped"}`.
+
+```yaml
+service: adaptive_cover_pro.import_config
+data:
+  filename: adaptive_cover_pro_export.json
+```
+
+**Cloning a cover's settings onto another:** open the exported file, copy the source cover's `options` object over the target's `options` (leave the target's own `entry_id` untouched), save, then run `import_config`. This clones every geometry/behavior option in one shot. For copying just a few setting groups instead of the whole options set, use the Options UI's [Copy Settings to Other Covers](Copy-Settings-to-Other-Covers) flow.
 
 ---
 

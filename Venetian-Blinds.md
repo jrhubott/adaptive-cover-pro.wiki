@@ -42,6 +42,7 @@ their single-axis counterparts.
 | Skip Tilt Above Position | 95 % | 50–100 % | Skip the tilt command when the commanded position exceeds this value. At high positions the slats are retracted into the housing — tilting is physically meaningless and causes an unnecessary motor back-drive. Increase this threshold if your blind can still tilt near the top; decrease it if the motor tries to tilt when fully raised. |
 | **Tilt Skip Mode** | Neutral | neutral / suppress | What to send for the tilt axis once the position is above **Skip Tilt Above Position**. `neutral` (default) sends a benign fully-open tilt to overwrite the actuator's cached slat angle — the behaviour KNX and Shelly need so the slats don't snap back to a stale value. `suppress` sends no tilt command at all, so blinds whose position and tilt share one motor (coupled-axis) stay parked on the open endpoint instead of being nudged (issue #748). Leave on `neutral` unless a coupled-axis blind visibly re-tilts when raised past the skip threshold. |
 | **Post-settle Hold** | 3.0 s | 0.0–10.0 s | How long to wait after the carriage reports it has settled before sending the tilt command. Most motors (KNX, Somfy IO, Shelly 2PM) back-rotate the slats for ~1–2 s after vertical motion stops; the hold lets that firmware reassert finish so the tilt command lands *after* it instead of being overwritten. Raise this if you observe the slats snapping back to a stale angle a second or two after a position change (FGR223 with slower actuator firmware has been seen needing 3–4 s). Lower it toward 0 if your actuator commits to its final position instantly. |
+| **Post-settle Wait Mode** | Fixed delay | fixed_delay / entity_state | How the integration waits between the carriage settling and sending the tilt command. `fixed_delay` (default) always waits the full **Post-settle Hold** duration above — safe for every actuator. `entity_state` instead polls the cover entity's own state and sends the tilt command the moment it stops reporting `opening`/`closing`, so actuators with reliable motion states (e.g. Shelly 2PM) don't wait longer than they need to. Falls back to the fixed-delay wait if the entity's state is unavailable, or if the carriage is still moving once the Post-settle Hold budget elapses. |
 | **Operating Mode** | position and tilt | position_and_tilt / tilt_only | See [Operating modes](#operating-modes) below. |
 | **Inverse Tilt** | off | on / off | Inverts the tilt axis only. Enable when your hardware's tilt 0 means slats-open and 100 means slats-closed (opposite of the HA convention). This is separate from the position-axis "Inverse state" toggle. Most covers do not need this — only enable if the slats move the wrong way. |
 
@@ -111,7 +112,7 @@ When the engine resolves a new position for a venetian instance, the integration
    - the position stops changing for 3 consecutive samples (handles motors
      that overshoot and back-track), OR
    - the 60-second timeout fires.
-3. Waits **Post-settle Hold** seconds (default 3.0 s) after settle is reported. This lets the motor finish its back-rotate / firmware reassert before the next command lands.
+3. Waits according to **Post-settle Wait Mode**: `fixed_delay` (default) always waits **Post-settle Hold** seconds (default 3.0 s) after settle is reported; `entity_state` instead polls the cover's own state and proceeds the moment it stops reporting `opening`/`closing`, falling back to the fixed wait if the state is unavailable or still moving once the hold budget elapses. Either way, this lets the motor finish its back-rotate / firmware reassert before the next command lands.
 4. Sends `cover.set_cover_tilt_position` with the slat angle the engine derives
    for that resolved position — unless the commanded position exceeds the
    **Skip Tilt Above Position** threshold (default 95 %). Above the threshold,
@@ -126,6 +127,34 @@ Real-motor venetians (KNX, Somfy IO, Shelly 2PM) back-rotate the slats as a
 side-effect of vertical motion. Sequencing the commands lets the motor finish
 its full vertical-then-back-rotate cycle before our tilt command lands, so the
 two commands do not fight.
+
+### Drift reset
+
+Some motors — especially ones that report back an internal position/tilt
+estimate rather than reading a real angle sensor — drift out of true after
+many small tilt adjustments: each individual command lands close enough to
+pass tolerance, but the error keeps accumulating in one direction over the
+day. **Drift reset** periodically drives the slats through an endpoint and
+back to physically re-zero them, flushing that accumulated error.
+
+| Variable | Default | Range | Description |
+| --- | --- | --- | --- |
+| **Drift-reset Threshold** (`venetian_tilt_reset_threshold`) | 0 (disabled) | 0–5000 % accumulated | Accumulated commanded tilt-% change that triggers a reset. Each real tilt send (not deduped, not a dry run, not gated) adds the size of that tilt change to a per-cover running total; crossing this threshold drives the slats to an endpoint (see Direction below) and back to the target. `0` disables the feature entirely — this is the default, so upgrading changes nothing until you raise it. |
+| **Drift-reset Direction** (`venetian_tilt_reset_direction`) | Open | open / close | Which endpoint the reset drives to before returning to the target. `open` (default) drives fully open, then back — the original behaviour. `close` drives fully closed, then back instead — useful for a cover that sits near-closed during tracking (a faster, quieter reset) or for an actuator that re-zeros the slats on a close command. |
+| **Drift-reset Scope** (`venetian_tilt_reset_scope`) | All tilt commands | all_tilt_commands / sun_tracking_only | Which tilt commands are allowed to accumulate drift and trigger the reset. `all_tilt_commands` (default) counts every tilt send — the original behaviour. `sun_tracking_only` restricts the accumulator to solar-tracking commands (the pipeline's winning handler is Solar), so a Custom Position slot, manual override, or climate mode that fixes the tilt to a specific angle no longer counts toward the reset and doesn't trigger the full-open-then-return cycle in the middle of an unrelated hold. |
+
+All three options are venetian-only and live on the Geometry step alongside
+the other tilt settings.
+
+**When to use Sun-tracking-only scope:** if you also use a Custom Position
+slot to hold the tilt at a fixed angle at certain times (e.g. a privacy angle
+at dusk), the default `all_tilt_commands` scope counts those custom-position
+tilt sends toward the drift accumulator too — so the visible full-open reset
+cycle can fire while a custom position is holding the slats, which reads as
+an unexpected movement. Switching to `sun_tracking_only` keeps the reset
+tied to the repeated small solar-tracking adjustments that actually cause
+mechanical drift, and leaves discrete custom/manual/climate tilt targets
+alone.
 
 ### Timeouts and Manual-Override Detection
 

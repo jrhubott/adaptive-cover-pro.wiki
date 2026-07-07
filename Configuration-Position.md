@@ -90,7 +90,7 @@ These two toggles are independent: you can enforce the floor everywhere while on
 >
 > To make **Minimum Position a true hard floor for every ACP action** (e.g. to protect a cover that must never drop below a safe height), also set each of the above at or above your minimum. The clamp on calculated positions then combines with in-range fixed targets so the cover never goes below the floor.
 
-> **Note on Venetian blinds & `close_cover`:** On a position-capable cover ACP always uses `set_cover_position` with the resolved value — it never issues a bare `close_cover`. The Venetian **drift reset** only rotates the slats (tilt axis); it never lowers the carriage. So neither path bypasses Minimum Position.
+> **Note on Venetian blinds & `close_cover`:** On a position-capable cover ACP always uses `set_cover_position` with the resolved value — it never issues a bare `close_cover`. The Venetian [drift reset](Venetian-Blinds#drift-reset) only rotates the slats (tilt axis); it never lowers the carriage. So neither path bypasses Minimum Position.
 
 > **⚠️ Footgun (toggle ON):** With a toggle ON, cloud suppression or a climate strategy (winter open to 100%, summer close) can move the cover outside the configured range. If you set a minimum to keep covers partially open for privacy, that guarantee only holds during active sun tracking while the toggle is ON.
 
