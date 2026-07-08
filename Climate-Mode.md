@@ -7,6 +7,8 @@
 
 Climate mode enables the Climate handler (priority 50), which sits above glare zone (45) and solar (40) in the pipeline. It uses indoor temperature, presence, weather, and light sensors to choose a strategy. Decisions are made in priority order; the first matching condition wins.
 
+**Extreme heat is the one exception that sits above everything else.** When an outdoor temperature threshold is configured and exceeded, the Extreme Heat rule holds the cover closed (or at a position you choose) for the whole operating window, regardless of sun position, presence, or season, pre-empting even winter heating. It is off by default. See [Extreme heat](Climate-Mode#extreme-heat) below.
+
 **Fall-through on comfortable sunny days:** When someone is home, the temperature is within the comfortable range, and it's a sunny day, Climate has no heating or cooling work to do and deliberately returns no result. The pipeline falls through to the Glare Zone handler (priority 45), which lowers the blind further if a floor zone is in the sun's path, and then the Solar handler (priority 40) for standard sun-tracking. This means sun-position calculations live in a single place rather than being duplicated inside Climate. The Decision Trace will show `climate: matched=False, reason=deferred glare-control to solar/glare handlers` in this case.
 
 ```mermaid
@@ -28,10 +30,13 @@ graph TD
   end
 
   MODE -->|No| SOLAR
-  MODE -->|Yes| CLIMATE
+  MODE -->|Yes| EH
 
   subgraph CLIMATE ["Climate handler (priority 50)"]
     direction TB
+    EH{"Extreme heat?\n(outside temp >\nthreshold)"}
+    EH -->|Yes| EH_H["Hold position\n(default 0% — fully closed)"]
+    EH -->|No| CA
     CA{"Presence\ndetected?"}
 
     CA -->|Yes / no sensor| CP1{"Winter?\n(temp < min comfort\n+ sun in window)"}
@@ -79,10 +84,12 @@ graph TD
 
 #### Climate strategies
 
+**Extreme heat** (both paths, evaluated before everything else): Outdoor temperature above the configured extreme-heat threshold → hold at the extreme-heat position (default 0%, fully closed). This is checked first in every strategy table, so it overrides winter heating, summer cooling, low-light, and glare fall-through alike. It ignores sun position, field of view, presence, and season. Off by default; see [Extreme heat](Climate-Mode#extreme-heat).
+
 - **With Presence** (or no presence entity configured):
   The objective is to reduce glare while providing daylight. Conditions are evaluated in this priority order:
 
-  1. **Winter heating**: Indoor temperature below the minimum comfort threshold and sun in front of the window → open to 100% for passive solar heating. Takes priority over all other conditions.
+  1. **Winter heating**: Indoor temperature below the minimum comfort threshold and sun in front of the window → open to 100% for passive solar heating. Takes priority over all other conditions *except extreme heat*.
   2. **Winter insulation**: Indoor temperature below the minimum comfort threshold, sun is *not* in front of the window, and the "Close for insulation" option is enabled → close to 0% to retain heat.
   3. **Low light**: Light levels are low (lux/irradiance below threshold) or weather is not sunny → default position to maximise daylight. Applies in all seasons, including summer.
   4. **Summer cooling**: Indoor temperature above the maximum comfort threshold **and the "Transparent blind" option is enabled** → close to 0% to block heat while still allowing diffused light through sheer fabric. If "Transparent blind" is off (opaque blind), this step is skipped and the calculated sun-tracking position is used instead.
@@ -105,3 +112,21 @@ graph TD
 **Weather integration**: A weather entity can be configured to identify sunny conditions (default states: `sunny`, `windy`, `partlycloudy`, `cloudy`, customisable). Winter heating (priority 1) activates regardless of weather or light levels.
 
 **Tilted blinds**: Follow the same strategies, with these differences in summer mode: slats are set to 45° (found [optimal](https://www.mdpi.com/1996-1073/13/7/1731) for heat blocking while maintaining some light) when presence is detected, and to 0% (fully closed) when no presence is detected.
+
+### Extreme heat
+
+Extreme heat mode addresses a case normal summer cooling cannot: a heatwave where the wall keeps radiating heat into the room long after the sun has left the window. Summer cooling only closes the cover while the sun is geometrically in the field of view, so once the sun moves on, the cover reopens even though it is still 40°C outside. Extreme heat mode instead holds the cover closed all day.
+
+Configure it with two options in **Temperature & Climate** (see [Configuration — Climate](Configuration-Climate)):
+
+- **Extreme heat threshold (outside)** (`temp_extreme_heat`): the outdoor temperature above which the mode activates. Blank disables it (the default). It reads the outside temperature sensor in that sensor's own unit, and accepts either a fixed number or a Home Assistant Jinja2 template that evaluates to a number, re-evaluated every update cycle, exactly like the comfort thresholds.
+- **Extreme heat hold position** (`extreme_heat_position`): the position the cover holds while active. Blank means fully closed (0%). Set a partial value such as 30% if a fully dark room is too much, which is a common compromise when someone is home. On tilt covers this value is the slat angle percentage.
+
+How it behaves:
+
+- **It pre-empts every other climate strategy, including winter heating.** It sits at the top of all four strategy tables, so a heatwave morning that is still briefly cool (say 6am at 28°C on a day heading to 41°C) holds closed rather than opening for solar gain the moment winter-heating logic would otherwise fire.
+- **It is independent of the sun, presence, and season.** No field-of-view check, no presence check, no summer/winter gate. Only the outdoor temperature matters.
+- **It is bounded by your operating time window, not a literal 24/7 lock.** Like the rest of Climate mode (priority 50), it only acts between your configured start and end times. Within that window it holds all day regardless of where the sun is; outside the window the cover follows its normal end-of-day and sunset behaviour. If you need a genuine round-the-clock hold that ignores the time window, use a [custom position](Configuration-Custom-Position) safety slot (priority 100) instead.
+- **It still respects your minimum and maximum position limits** and rides the same tilt, inverse-state, and awning handling as summer cooling, so an awning retracts and an inverted cover inverts correctly.
+
+The Decision Trace and the `climate_status` diagnostic report the active strategy as **Extreme Heat**, so you can confirm at a glance that the hold is coming from Climate mode rather than a custom slot.
