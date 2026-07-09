@@ -45,7 +45,7 @@ target:
 
 ## Integration-level services
 
-These act on the integration as a whole rather than on a configuration option. Alongside the six below, the integration also registers direct-control services — `stop`, `set_position`, `set_tilt` — and `get_diagnostics` (see [Direct control services](Runtime-Configuration-Services#direct-control-services) at the end of this page).
+These act on the integration as a whole rather than on a configuration option. Alongside the six below, the integration also registers direct-control services — `stop`, `set_position`, `set_tilt`, `set_axes` — and `get_diagnostics` (see [Direct control services](Runtime-Configuration-Services#direct-control-services) at the end of this page).
 
 ### `integration_enable`
 
@@ -794,6 +794,8 @@ If a service call fails with a validation error, nothing is saved. Common mistak
 | `blind_spot_right must be greater than blind_spot_left` | Right ≤ left | Swap or increase `blind_spot_right` |
 | `field X is not valid for cover type Y` | e.g. `slat_depth` on a vertical blind | Use only the fields for your cover type (see `set_geometry`) |
 | `option X is an identity key and cannot be changed` | Trying to change `name`, `mode`, `group`, or `linked_device_id` via `set_option` | Use the Options UI for these fields |
+| `<Cover type> cover <entity> does not support the 'tilt' axis` | `set_axes` (or `set_tilt`) targeting an axis the cover lacks, e.g. `tilt` on a position-only blind | Request only axes the cover has — check the `cover_discovery` sensor attribute |
+| `set_axes requires at least one axis in 'axes'` | `set_axes` called with an empty `axes` map | Include at least `position` or `tilt` |
 
 ---
 
@@ -881,6 +883,41 @@ Applies a tilt position to targeted covers that support tilt.
 | Field | Type | Range | Required | Description |
 |---|---|---|---|---|
 | `tilt_position` | number | 0–100 % | **yes** | Target tilt position |
+
+### `set_axes`
+
+Sets one or more control axes (position and/or tilt) on the targeted covers in a single call, so you can move a dual-axis cover to a height *and* a slat tilt without juggling separate `set_position` and `set_tilt` calls. Each requested axis is introspected against the cover's own axis set and dispatched through the same path as the single-axis services, so manual-override handling and the safety-priority position/weather floors apply exactly as they do for `set_position` / `set_tilt`.
+
+| Field | Type | Range | Required | Description |
+|---|---|---|---|---|
+| `axes` | object | – | **yes** | Map of axis targets. Include only the axes you want to move — keys are `position` and/or `tilt`, each value `0–100 %` |
+| `force` | boolean | – | no | `true` skips manual-override engagement. Default `false`, so a call engages manual override like a dashboard slider |
+
+Requesting an axis the cover does not support rejects the **whole** call (see [Validation errors](Runtime-Configuration-Services#validation-errors)) rather than silently moving only the axes that are supported — a position-only blind rejects a `tilt` target, while a venetian accepts both.
+
+```yaml
+# Move a venetian blind to 60 % height and 30 % slat tilt in one call
+service: adaptive_cover_pro.set_axes
+target:
+  entity_id: cover.living_room_venetian
+data:
+  axes:
+    position: 60
+    tilt: 30
+```
+
+```yaml
+# Position only, skipping manual-override engagement
+service: adaptive_cover_pro.set_axes
+target:
+  entity_id: cover.kitchen_awning
+data:
+  axes:
+    position: 40
+  force: true
+```
+
+Which axes a cover actually has is discoverable at runtime without a service call: the control-status sensor exposes a `cover_discovery` attribute alongside `cover_type`, listing each axis with its label, range, capability flag, and `supported` state. `set_position` and `set_tilt` remain as thin single-axis wrappers over the same path, so existing automations keep working unchanged.
 
 ### `get_diagnostics`
 
