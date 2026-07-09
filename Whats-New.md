@@ -9,6 +9,9 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2026.7.1](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.1) — 2026-07-09
+- **Bug-fix patch.** Selecting a Building Profile during full setup now pre-fills the inherited weather, light, and climate sensors on the following wizard steps instead of leaving them blank, so you can see what you're inheriting and threshold fields render with the right unit labels. Duplicating a cover now clamps each blind-spot slot to the destination window's field of view on save, so a copied slot can't store an out-of-range angle the slider would reject. And the configured minimum-interval cooldown now holds on routine solar cycles instead of being bypassed, so covers no longer move more often than the interval allows. See the [full release notes](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.1).
+
 ### [v2026.7.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.0) — 2026-07-07
 - **First CalVer release** — the integration switches from SemVer to Year.Month.Patch versioning, matching Home Assistant's own scheme: `2.30.2` was the last SemVer release, this one ships as `2026.7.0`. The switch only touches the version string — every default and option keeps working exactly as before, and there's nothing to migrate. → [Versioning & Cadence](Developer-Release-Process#versioning--cadence)
 - **Bulk config export/import services** — two new service actions, `export_all_config` and `import_config`, write every cover's full configuration to a single JSON file and apply it back by config entry. Useful for a quick offline backup before changing settings, or for cloning a working setup onto another cover. → [Export](Runtime-Configuration-Services#export_all_config) · [Import](Runtime-Configuration-Services#import_config)
