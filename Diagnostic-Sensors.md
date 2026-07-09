@@ -72,6 +72,7 @@ trace:
 | `delta_position_threshold`, `delta_time_threshold_minutes` | The thresholds the command service uses to decide whether to send. |
 | `position_delta_from_last_action`, `seconds_since_last_action` | How close the current calculation is to triggering a fresh command. |
 | `last_updated` | Timestamp of the last full update cycle. |
+| `cover_type`, `cover_discovery` | Cover-type id plus a per-axis self-discovery payload (axis labels, ranges, capability flags, and `supported` state) so a card can render/control multi-axis covers without hardcoding axis knowledge. See [Entities](Entities) for the full `cover_discovery` shape. |
 
 **Tilt-only slot annotation (venetian, v2.29.0).** When a Custom Position slot runs in tilt-only mode — fixing the slat angle while a different handler owns the carriage position — the `reason` attribute is annotated with ` — tilt fixed by Custom #N`, where `N` is the 1-based slot. The base reason still reflects whichever handler drives the position, so the value reads like `Manual Override — tilt fixed by Custom #3`. This only appears for venetian covers, and only when the position winner didn't already set its own tilt (otherwise the tilt-only slot defers and the annotation is absent). See [Custom Position](Configuration-Custom-Position) tilt-only mode.
 

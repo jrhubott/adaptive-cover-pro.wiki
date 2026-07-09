@@ -33,6 +33,45 @@ For position-derivation attributes (`raw_calculated_position`, `edge_case_detect
 
 ---
 
+**`sensor.{device_name}_control_status` → `cover_discovery` attribute** *(self-discovery payload)*
+
+The control-status sensor carries a `cover_discovery` attribute, sitting alongside `cover_type`, that describes per instance what kind of cover this is and which control axes it has — so a dashboard or the [companion card](Lovelace-Card) can render and drive the cover without hardcoding axis knowledge. It is additive: consumers that only read `cover_type` are unaffected.
+
+Shape (a venetian, which is dual-axis):
+
+```yaml
+cover_discovery:
+  cover_type: cover_venetian                 # stable cover-type id
+  cover_label: Venetian Blind (Dual-Axis)    # localized display label
+  axes:
+    - id: position                           # "position" or "tilt"
+      label: Position                        # localized axis label
+      label_key: axes.position               # stable id a card can localize against
+      min: 0
+      max: 100
+      unit: "%"
+      capability_key: has_set_position        # underlying HA capability flag
+      state_attr: current_position            # HA attribute the axis reads back from
+      service_attr: position                  # field name on the set_position / set_axes call
+      open_blocks_sun: false                  # whether opening this axis lets sun through
+      supported: true                         # does this instance's cover actually support it
+    - id: tilt
+      label: Tilt
+      label_key: axes.tilt
+      min: 0
+      max: 100
+      unit: "%"
+      capability_key: has_set_tilt_position
+      state_attr: current_tilt_position
+      service_attr: tilt_position
+      open_blocks_sun: false
+      supported: true
+```
+
+A position-only cover (vertical blind, awning) lists just the `position` axis; a venetian lists both. `supported` is an entry-level rollup across the instance's managed covers, so a card can decide whether to render each control. Axis labels are translated (English, German, French). Pair this with the [`set_axes` service](Runtime-Configuration-Services#set_axes) to move any combination of axes in a single call.
+
+---
+
 **`sensor.{device_name}_climate_status`** *(only when Climate Mode is configured)*
 
 State: `Summer Mode`, `Winter Mode`, or `Intermediate`. See [Diagnostic Sensors](Diagnostic-Sensors#climate--motion) for the full attribute table (temperatures, presence, sunny/lux/irradiance flags).
