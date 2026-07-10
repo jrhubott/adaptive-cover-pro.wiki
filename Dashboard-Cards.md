@@ -1,14 +1,14 @@
 # Dashboard Cards
 
-The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a bundle of four companion dashboard cards for this integration. One reads a single ACP instance as a full glanceable panel, one shrinks it to a chip for dense dashboards, one renders just the polar sun/FOV compass across several instances at once, and one renders just the decision pipeline for a single instance.
+The **[Adaptive Cover Pro Card](https://github.com/jrhubott/adaptive-cover-pro-card)** is a bundle of five companion dashboard cards for this integration. One reads a single ACP instance as a full glanceable panel, one shrinks it to a chip for dense dashboards, one renders just the polar sun/FOV compass across several instances at once, one renders just the decision pipeline for a single instance, and one renders just the sun-elevation timeline across several instances at once.
 
-All four read the integration's existing entities over websocket and call its existing services. **Zero integration-side changes required**: the cards are pure frontend consumers and work against any Adaptive Cover Pro version ≥ v2.14.0.
+All five read the integration's existing entities over websocket and call its existing services. **Zero integration-side changes required**: the cards are pure frontend consumers and work against any Adaptive Cover Pro version ≥ v2.14.0. Two capabilities need a newer integration: rendering a [Cover Group](Configuration-Cover-Groups) entry as a dedicated group view requires v2.28.0+ (the version that introduced the group entry type), and driving a venetian's tilt axis reads its axis list from the integration's `cover_discovery` payload when available, falling back gracefully to the original tilt-only detection on older builds.
 
 ---
 
 ## Cards in this bundle
 
-The same JS file registers **four** custom elements in the dashboard card picker. Install once (see [Installation](#installation) below) and all four appear.
+The same JS file registers **five** custom elements in the dashboard card picker. Install once (see [Installation](#installation) below) and all five appear.
 
 | Card | Type | Reach for it when | Reference |
 |------|------|----------|----------|
@@ -16,6 +16,7 @@ The same JS file registers **four** custom elements in the dashboard card picker
 | **Adaptive Cover Pro — Tile** | `custom:adaptive-cover-pro-tile-card` | You want a compact chip-style row for dashboards packed with many ACP instances. | [Tile Card](Tile-Card) |
 | **Adaptive Cover Pro — Sky Compass** | `custom:adaptive-cover-pro-sky-compass-card` | You want only the polar sun/FOV compass, optionally overlaying several instances on one plot. | [Sky Compass Card](Sky-Compass-Card) |
 | **Adaptive Cover Pro — Decision Strip** | `custom:adaptive-cover-pro-decision-card` | You want only the decision pipeline for one instance — the handler trace with the winner highlighted — placed on its own. | [Decision Strip Card](Decision-Strip-Card) |
+| **Adaptive Cover Pro — Solar Chart** | `custom:adaptive-cover-pro-solar-chart-card` | You want only the sun-elevation-vs-time chart, optionally overlaying several instances' field-of-view windows on one timeline. | [Solar Chart Card](Solar-Chart-Card) |
 
 ---
 
@@ -23,11 +24,11 @@ The same JS file registers **four** custom elements in the dashboard card picker
 
 `custom:adaptive-cover-pro-card`
 
-The full diagnostic surface for a single instance. It answers *what* the integration is doing, *why* it landed there, and lets you override it inline — a sky compass with the live sun dot, the 24-hour elevation curve, all 10 decision-pipeline handlers with the winner highlighted (and a throttle countdown when the integration is rate-limiting), per-cover position bars you can click to set, override countdowns, and an auto-hidden climate panel. The visual editor picks the config entry from a dropdown and toggles each section with a checkbox.
+The full diagnostic surface for a single instance. It answers *what* the integration is doing, *why* it landed there, and lets you override it inline — a sky compass with the live sun dot, the 24-hour elevation curve, all 10 decision-pipeline handlers with the winner highlighted (and a throttle countdown when the integration is rate-limiting), per-cover position bars you can click to set (with a stacked tilt row for venetian covers), override countdowns, and an auto-hidden climate panel. Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry instead and the panel swaps in a dedicated group view — aggregate position, scenes, lock, and a member roster — since a group has no sun geometry of its own to show. The visual editor picks the config entry from a dropdown and toggles each section with a checkbox.
 
 ![Panel card preview](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/card-preview.png)
 
-Full reference: **[Panel Card](Panel-Card)** — section breakdown, the sky-compass legend and `north_offset`, every config option, the more-info dialog, forecast strip, and custom-position slot controls.
+Full reference: **[Panel Card](Panel-Card)** — section breakdown, the sky-compass legend and `north_offset`, every config option, the more-info dialog, forecast strip (including the actual-vs-forecast overlay and the secondary-axis tilt track), custom-position slot controls, and cover-group rendering.
 
 ---
 
@@ -35,7 +36,7 @@ Full reference: **[Panel Card](Panel-Card)** — section breakdown, the sky-comp
 
 `custom:adaptive-cover-pro-tile-card`
 
-A single-row chip for dashboards where eight or more instances sit side by side. It keeps only what you read at a glance: icon, name, position, an `↑■↓` control row, and one contextual badge that tracks the live pipeline winner. Tapping the tile opens the same diagnostic dialog the panel uses; while a manual override is active the badge turns into a one-tap `↺` resume.
+A single-row chip for dashboards where eight or more instances sit side by side. It keeps only what you read at a glance: icon, name, position, an `↑■↓` control row, and one contextual badge that tracks the live pipeline winner. Tapping the tile opens the same diagnostic dialog the panel uses; while a manual override is active the badge turns into a one-tap `↺` resume. Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry and the tile switches to a group variant instead: aggregate position and state, a scene picker, a lock toggle, and a "N/M" badge for how many members the group is currently driving.
 
 ![Tile card across four automation states](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/tile-gallery.png)
 
@@ -65,9 +66,19 @@ Full reference: **[Decision Strip Card](Decision-Strip-Card)** — YAML and visu
 
 ---
 
+## Solar Chart card
+
+`custom:adaptive-cover-pro-solar-chart-card`
+
+Just the sun-elevation-vs-time chart, on its own — the same "Sun Today" curve the panel card and Sky Compass card draw, without the polar compass or anything else around it. Like the Sky Compass card it takes one or more config entries at once, overlaying each entry's field-of-view timing on a shared elevation curve. Reach for it when a dashboard wants the sun timeline by itself: a `compact` mode shrinks the chart and hides its header line.
+
+Full reference: **[Solar Chart Card](Solar-Chart-Card)** — YAML and visual editor, every config option, and single- vs. multi-entry behaviour.
+
+---
+
 ## Sections layout
 
-All four cards declare their own grid sizing, so Home Assistant's **Sections** view places and resizes them correctly without manual tuning. Each card reports a sensible default column span and row count along with min/max bounds; the full panel card also grows its row count with the number of sections you've enabled. Drag a card's resize handle in the Sections editor and it snaps to those bounds instead of the one-size-fits-all default HA applies to cards that don't advertise a size.
+All five cards declare their own grid sizing, so Home Assistant's **Sections** view places and resizes them correctly without manual tuning. Each card reports a sensible default column span and row count along with min/max bounds; the full panel card also grows its row count with the number of sections you've enabled. Drag a card's resize handle in the Sections editor and it snaps to those bounds instead of the one-size-fits-all default HA applies to cards that don't advertise a size.
 
 ---
 
@@ -75,7 +86,7 @@ All four cards declare their own grid sizing, so Home Assistant's **Sections** v
 
 Hover tooltips (on the sky compass, the decision strip, badges, and other SVG elements) are drawn by the card itself rather than relying on the browser's native `title` pop-up. The native pop-ups clip at the edge of the SVG viewport, ignore your Home Assistant theme, and can't follow the cursor; the card's own tooltip follows the pointer, flips to the other side when it would overflow the screen, and inherits the active theme's colors.
 
-The default behavior needs no configuration. To tune or disable it, add a `tooltips` block to any of the four cards:
+The default behavior needs no configuration. To tune or disable it, add a `tooltips` block to any of the five cards:
 
 ```yaml
 type: custom:adaptive-cover-pro-card
@@ -86,20 +97,20 @@ tooltips:
   delay: 400           # open delay in milliseconds
 ```
 
-Omit any field to keep its default (`enabled: true`, `offset: [12, 16]`, `delay: 400`). The same block is accepted by the panel, tile, sky-compass, and decision-strip cards.
+Omit any field to keep its default (`enabled: true`, `offset: [12, 16]`, `delay: 400`). The same block is accepted by the panel, tile, sky-compass, decision-strip, and solar-chart cards.
 
 ---
 
 ## Installation
 
-Installing the bundle once registers all four cards.
+Installing the bundle once registers all five cards.
 
 ### HACS (recommended)
 
 1. In HACS, open the **⋮** menu → **Custom repositories**.
 2. Add `https://github.com/jrhubott/adaptive-cover-pro-card` with category **Dashboard**.
 3. Search for **Adaptive Cover Pro Card**, download, and refresh your browser.
-4. All four cards register in the card picker as **Adaptive Cover Pro - XXX**.
+4. All five cards register in the card picker as **Adaptive Cover Pro - XXX**.
 
 ### Manual
 

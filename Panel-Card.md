@@ -4,7 +4,7 @@
 
 The panel card is the full dashboard surface for a single Adaptive Cover Pro instance. It shows *what* the integration is doing right now, *why* it decided that, and gives you inline controls to override it: the sky compass, the decision pipeline, per-cover position bars, override countdowns, and — when climate mode is configured — the climate panel, all in one tile.
 
-It is one of the four cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle. Installing the bundle registers all four; see [Dashboard Cards → Installation](Dashboard-Cards#installation).
+It is one of the five cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle. Installing the bundle registers all five; see [Dashboard Cards → Installation](Dashboard-Cards#installation).
 
 ![Card preview](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/card-preview.png)
 
@@ -18,12 +18,28 @@ It is one of the four cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bu
 | **Sky compass** | SVG polar plot: window FOV wedge, blind-spot wedge, sun dot tracked live, cardinal labels; azimuth / elevation / gamma statline |
 | **Sun today** | 24-hour elevation-vs-time curve with the in-FOV window shaded, horizon line, current-time cursor, live sun dot |
 | **Decision strip** | All 10 pipeline handlers in priority order with matched / skipped state, the winning handler highlighted with its proposed position; when the integration is throttling, a live countdown banner shows the seconds until the next adjustment is allowed |
-| **Cover positions** | Per-cover live-vs-target bars with mismatch indicator; during a manual override, the target label distinguishes the solar would-be position from a held position, and the target marker is clamped so it does not overflow at the rail extremes; click the track to set a position. Venetian covers add a stacked **Tilt** row showing the live slat angle (with the tilt target in the header) — reads `current_tilt_position` and commands the angle via the integration's `set_tilt` service; the row self-hides unless the integration exposes a tilt sensor |
+| **Cover positions** | Per-cover live-vs-target bars with mismatch indicator; during a manual override, the target label distinguishes the solar would-be position from a held position, and the target marker is clamped so it does not overflow at the rail extremes; click the track to set a position. Venetian covers add a stacked **Tilt** row showing the live slat angle (with the tilt target in the header) — reads `current_tilt_position` and commands the angle via the integration's `set_axes` service; the row self-hides unless the cover exposes a secondary axis. On integrations that expose `cover_discovery` (v2.28.0+), the axis list — including any future secondary axis beyond tilt — comes straight from that payload instead of a hardcoded tilt check; older integrations fall back to the original tilt-only detection |
 | **Overrides** | Manual-override countdown, motion-timeout status, one-click Reset Manual Override button |
 | **Climate panel** | Auto-hidden unless climate mode is configured. Strategy (summer / winter / intermediate), active temperature, configured indoor / outdoor temperature thresholds, condition chips (presence, sunny, lux, irradiance), and — when climate control is idle — the reason it isn't currently acting |
 | **Solar calculation** *(opt-in)* | The integration's `solar_calculation` diagnostic sensor rendered as an inputs → intermediate geometry → output trace, broken out per cover type (blind, awning, tilt). Shows a curated set of fields by default with a "show all" toggle, a status chip, and a no-solar-target fallback. Off by default; add `solar` to `show_sections`. Self-hides when the integration doesn't expose the sensor |
 
 The visual editor (dashboard picker → form) exposes a dropdown of your Adaptive Cover Pro config entries, a checkbox per section, and a compact-mode toggle. You never have to write the YAML by hand.
+
+> Everything in the table above describes a single cover entry. Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry instead and the panel renders a different view entirely — see [Cover Group entries](#cover-group-entries) below.
+
+---
+
+## Cover Group entries
+
+A [Cover Group](Configuration-Cover-Groups) entry has no window, no sun geometry, and no pipeline of its own — it orchestrates other covers. When `entry_id` resolves to a group, the panel drops every section in the table above (sky compass, elevation chart, decision strip, cover bars, overrides, climate) and renders a dedicated group view instead:
+
+- **Aggregate readout** — the group's overall state (open / closed / mixed) and its average position across members.
+- **Scene picker** — a `<select>` for the group's four scenes (Auto, All Open, All Closed, Privacy); choosing one calls the integration's scene-select entity.
+- **Lock and automation toggles** — lock engages the group's priority-100 safety intent across every member; automation bulk-enables or disables member automation.
+- **Clear overrides** — a single button that clears manual overrides on every member, when the integration exposes it.
+- **Member roster** — one row per member with its live friendly name and position bar, and a **Group** badge on any member the group is currently driving (from the group's Who Won sensor). A member the group isn't currently driving shows its position with no badge.
+
+Cover Group entries were introduced in integration v2.28.0 — an older integration has no group entry type to point the card at in the first place. See [Cover Groups](Configuration-Cover-Groups) for how groups, scenes, and arbitration work on the integration side.
 
 ---
 
@@ -178,6 +194,16 @@ Vertical markers call out boundary events on the timeline:
 The forecast only projects **solar tracking** forward — manual overrides, motion, weather safety, and custom positions depend on inherently real-time inputs (someone touches the cover, a sensor flips) and would mislead a forecast if naively held at their current state. Read the strip as "what the integration would do today if nobody touches anything and no safety conditions fire" — that's the realistic upper bound.
 
 The strip is hidden when the integration is older than the forecast-sensor release, when the entry has no forecast data yet (first refresh after restart), or on geometries the integration can't forecast cleanly (polar regions during midnight sun / polar night fall back to sentinel times).
+
+### Actual vs. forecast overlay
+
+Opening the more-info dialog also fetches each managed cover's recorded `current_position` history for today from Home Assistant's recorder, averages it across covers when a cover entry manages more than one, and draws it on the forecast strip as a solid line next to the projected curve — a legend below the strip labels which is which. It's the only source of *actual* position over time the card has: the integration's live position sensor is a point-in-time snapshot, and the forecast itself is a recomputed projection, so neither one shows what actually happened earlier today. A cover that lagged the forecast — a manual override, a stuck motor, a slow settle — shows up directly on the strip instead of being inferred from `decision_trace`.
+
+The overlay needs Home Assistant's recorder enabled for the managed cover entities (on by default on most installs) and history retained for today. Without it, or on a fresh restart with no history yet, the strip just shows the forecast line as before — there's no separate toggle to turn the overlay off.
+
+### Secondary-axis (tilt) forecast track
+
+For a multi-axis cover — a venetian with a tilt axis — the forecast strip draws a second, dashed line tracking the projected slat angle alongside the primary position curve, drawn from the same `position_forecast` sensor when the integration includes the secondary axis's projected value in each sample. Hovering the strip appends the axis's projected percentage to the existing time/position/handler label. Single-axis covers, and older integrations whose forecast samples don't carry a secondary value, render exactly as before — no second line appears.
 
 ---
 

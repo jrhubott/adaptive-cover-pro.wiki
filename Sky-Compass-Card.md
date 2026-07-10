@@ -1,6 +1,6 @@
 # Sky Compass Card
 
-The **Sky Compass Card** is one of the four custom elements in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle, alongside the full [Panel Card](Panel-Card), the [Tile Card](Tile-Card), and the [Decision Strip Card](Decision-Strip-Card). It renders only the polar sun-vs-FOV compass, and it accepts **multiple** Adaptive Cover Pro config entries at once, overlaying each window's field of view, blind spot, window-normal arrow, and cover-closure wedge onto a single compass that shares one sun dot.
+The **Sky Compass Card** is one of the five custom elements in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle, alongside the full [Panel Card](Panel-Card), the [Tile Card](Tile-Card), the [Decision Strip Card](Decision-Strip-Card), and the [Solar Chart Card](Solar-Chart-Card). It renders only the polar sun-vs-FOV compass, and it accepts **multiple** Adaptive Cover Pro config entries at once, overlaying each window's field of view, blind spot, window-normal arrow, and cover-closure wedge onto a single compass that shares one sun dot.
 
 Useful when you have several ACP instances facing different directions and want a single dashboard tile that tells you at a glance *which windows currently see the sun*.
 
@@ -101,7 +101,7 @@ Entries whose `sun_sensor` hasn't populated yet (integration still warming up, o
 
 - **Home Assistant:** 2024.5.0+
 - **Adaptive Cover Pro:** v2.14.0+
-- **Card bundle:** ships in the same JS file as the [Panel Card](Panel-Card), [Tile Card](Tile-Card), and [Decision Strip Card](Decision-Strip-Card); installing the bundle installs all four. See [Dashboard Cards → Installation](Dashboard-Cards#installation).
+- **Card bundle:** ships in the same JS file as the [Panel Card](Panel-Card), [Tile Card](Tile-Card), [Decision Strip Card](Decision-Strip-Card), and [Solar Chart Card](Solar-Chart-Card); installing the bundle installs all five. See [Dashboard Cards → Installation](Dashboard-Cards#installation).
 
 ---
 

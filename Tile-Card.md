@@ -4,7 +4,7 @@
 
 The tile card is a single-row chip optimised for dense dashboards where you might have eight or more ACP instances side-by-side. It strips the full panel down to the bits you read at a glance: icon, name, position, an `↑■↓` control row, and one contextual badge that follows the live decision.
 
-It is one of the four cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle. Installing the bundle registers all four; see [Dashboard Cards → Installation](Dashboard-Cards#installation).
+It is one of the five cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle. Installing the bundle registers all five; see [Dashboard Cards → Installation](Dashboard-Cards#installation).
 
 ![Tile card across four automation states](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/tile-gallery.png)
 
@@ -85,6 +85,18 @@ When you do keep the controls, the tile measures its own width (a CSS container 
 For venetian covers — where the slats tilt independently of the carriage — the tile renders an inline `TILT %` mini-bar beneath the position. It reads the cover's live `current_tilt_position` and commands the slat angle through the integration's `set_tilt` service; click or drag to set the angle.
 
 The bar only appears when the integration exposes a tilt sensor (`sensor.<instance>_cover_tilt`) for that instance — single-axis blinds and awnings never see it. Set `show_tilt: false` to suppress it even on a venetian cover (for example, when the dialog already gives you the larger tilt control and you want the tile minimal). The same dual-axis control appears as a stacked Tilt row in the [panel cover bar](Panel-Card#cover-positions) and the more-info dialog.
+
+---
+
+## Cover Group tile
+
+Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry (introduced in integration v2.28.0) instead of an ordinary cover entry and the tile switches to a different layout entirely — a group has no `↑■↓` controls, no pipeline winner to badge, and no more-info dialog to open, since it drives other covers rather than being one itself:
+
+- The group's title, its aggregate state (open / closed / mixed) and average position across members.
+- A "N/M" badge counting how many of the group's members the group is currently driving, versus the full member roster.
+- A scene `<select>` (Auto, All Open, All Closed, Privacy) and a lock toggle, both wired straight to the group's entities.
+
+None of the tile card's `show_position`, `show_controls`, `show_badge`, `badges`, or tilt options apply to a group entry — the group tile ignores them. See [Panel Card → Cover Group entries](Panel-Card#cover-group-entries) for the fuller group view (member roster, automation toggle, clear-overrides button) the full panel card renders for the same entry.
 
 ---
 

@@ -4,7 +4,7 @@
 
 The Decision Strip card renders just the decision pipeline for a single Adaptive Cover Pro instance — the same handler trace the [Panel Card](Panel-Card#decision-strip) shows inline, but on its own, with nothing else around it. Reach for it when you want to see *why* the integration landed on a position without giving up the dashboard real estate the full panel needs.
 
-It is one of the four cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle; installing the bundle once registers all four.
+It is one of the five cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle; installing the bundle once registers all five.
 
 ---
 
