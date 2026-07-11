@@ -67,6 +67,7 @@ Controls how many recent manual-override detection events are kept in a rolling 
 - Expected position vs. detected position
 - Threshold used for detection
 - Reason string explaining the decision
+- Originating context for stop-triggered overrides — when a `cover.stop_cover` call is what engaged a "My position" override, the event also records that call's Home Assistant context (`user_id`, `id`, `parent_id`), so a phantom trigger can be told apart from a legitimate external stop without cross-referencing the HA logbook
 
 Events appear in the **HA Diagnostics download** for offline analysis. The buffer resets on integration reload.
 

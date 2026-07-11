@@ -9,6 +9,9 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2026.7.2](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.2) — 2026-07-10
+- **Bug-fix patch.** [Copy Settings to Other Covers](Copy-Settings-to-Other-Covers) now actually copies the Schedule & Timing fields (`minimize_movements`, `max_coverage_steps`) and every venetian custom-position tilt setting — both were quietly skipped by the sync even when you selected their category. Blind-spot slots 2 and 3 now activate when their left edge sits at its minimum of 0, instead of the slot silently never engaging because the frontend dropped the at-minimum value. And a stop-triggered "My position" override now records the originating Home Assistant context (`user_id`, `id`, `parent_id`) in its diagnostics event, so a phantom trigger can be told apart from a legitimate external stop. → [Diagnostics event buffer](Configuration-Debug-Diagnostics#manual-override-event-buffer-size) · [full release notes](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.2)
+
 ### [v2026.7.1](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.1) — 2026-07-09
 - **Bug-fix patch.** Selecting a Building Profile during full setup now pre-fills the inherited weather, light, and climate sensors on the following wizard steps instead of leaving them blank, so you can see what you're inheriting and threshold fields render with the right unit labels. Duplicating a cover now clamps each blind-spot slot to the destination window's field of view on save, so a copied slot can't store an out-of-range angle the slider would reject. And the configured minimum-interval cooldown now holds on routine solar cycles instead of being bypassed, so covers no longer move more often than the interval allows. See the [full release notes](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.1).
 
