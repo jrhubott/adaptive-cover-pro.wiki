@@ -20,6 +20,14 @@ The same JS file registers **five** custom elements in the dashboard card picker
 
 ---
 
+## Adding a card from an entity
+
+Alongside picking a card from the dashboard card picker, you can start from the cover itself: in Home Assistant's **Add card → By entity** flow, select an Adaptive Cover Pro cover (a managed cover or one of the instance's ACP entities) and all five cards are suggested, each pre-filled with the config entry that owns that cover. Pick the one you want and it lands already pointed at the right instance.
+
+The suggestion resolves the owning ACP config entry from Home Assistant's full entity registry, so it works whether you select a managed cover or a direct ACP entity, and it does not depend on the cover and the ACP instance sharing a device. Entities that aren't related to Adaptive Cover Pro simply don't offer these cards in the picker.
+
+---
+
 ## Panel card
 
 `custom:adaptive-cover-pro-card`

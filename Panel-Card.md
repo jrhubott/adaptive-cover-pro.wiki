@@ -157,14 +157,14 @@ The section is opt-in (not in the default section set) and self-hides when the i
 
 *The dialog opened on a tile that's currently under manual override. Header shows the **Manual** badge, the target row reads the override's held position, the forecast strip plots today's projected curve, the controls block toggles Automatic / Motion and the Resume Auto pill, and Advanced is expanded to show the sky compass, pipeline trace, and overrides.*
 
-Tapping a [Tile card](Tile-Card) (or anywhere on this panel card's chrome) opens an ACP-specific dialog rendered by the card itself — HA's built-in more-info dialog is entity-bound and can't carry the ACP context the diagnostic surface needs. The dialog stacks:
+Tapping a [Tile card](Tile-Card), the panel card's **header** (the cover icon and instance title), or any **cover name** in the panel's COVERS section opens an ACP-specific dialog rendered by the card itself — HA's built-in more-info dialog is entity-bound and can't carry the ACP context the diagnostic surface needs. Only those targets open the dialog: a cover's position track keeps its click-to-set behavior, and the header pills (Enabled / Auto) keep their own toggle. The dialog stacks:
 
 - **Header** — cover icon, instance title, and **all** currently matched handlers as badges (priority-ordered so the winner reads on the right). A ✕ button closes; clicking the backdrop outside the dialog body does the same.
 - **Plain-English decision summary** — the same `Solar Tracking 100% → Custom Position #1 60% floor → Manual Override 60%` sentence the decision strip uses inline.
 - **Target position** — the integration's computed target, with a divergence indicator when the physical position lags (the existing position-mismatch indicator).
 - **Cover bars** — one row per managed cover with the live-vs-target track and click-to-set, identical to the panel card's `covers` section.
 - **Today's forecast** *(when the integration exposes the `position_forecast` sensor)* — an SVG strip plotting the projected solar position for the next 12 hours with vertical markers for sunrise, sunset, and FOV entry/exit events. See [Forecast strip](#forecast-strip) below.
-- **Resume Auto** — visible whenever the integration's `Reset Manual Override` button is discovered. One tap clears any active override and returns the cover to its autonomous decision.
+- **Resume Auto** — visible while a manual override is active (and the integration's `Reset Manual Override` button is discovered). One tap clears the override and returns the cover to its autonomous decision. A custom-position slot winning the pipeline on its own — normal automatic behavior with nothing to resume from — no longer shows the pill.
 - **Advanced** *(collapsible)* — expands to the full decision strip, overrides panel, and climate panel from the panel card, plus per-slot custom-position controls when the integration provides them. See [Custom-position slot controls](#custom-position-slot-controls) below.
 
 ### Custom-position slot controls
