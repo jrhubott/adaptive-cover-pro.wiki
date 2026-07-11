@@ -20,3 +20,5 @@ The Weather Override handler (priority 90) moves covers to a safe retract positi
 | Bypass Automatic Control | True | | When `on`, weather override fires even if Automatic Control is disabled. Ensures safety-critical retraction always happens. |
 
 > 💡 **Wind Speed Threshold, Rain Rate Threshold, and Wind Direction Tolerance each accept a Jinja2 template** as well as a fixed number, so the safety limits can vary by season or by an upstream sensor. A template that fails to render falls back to the field default for that cycle. See [Templated Thresholds](Templated-Thresholds).
+
+> 💡 **Need a wind window that is wider on one side than the other** (an awning sheltered by a neighbouring house on one side, exposed on the other)? The built-in Wind Direction Tolerance is symmetric, but the **Is Windy template** can describe an asymmetric arc with independent left/right tolerances. See the worked example in [Templated Thresholds → Worked example: an asymmetric wind window](Templated-Thresholds#worked-example-an-asymmetric-leftright-wind-window).

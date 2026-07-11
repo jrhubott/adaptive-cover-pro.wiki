@@ -115,6 +115,35 @@ This is distinct from the **Motion Occupancy Template** above (which feeds the m
 
 ---
 
+### Worked example: an asymmetric (left/right) wind window
+
+The built-in **Wind Direction Tolerance** on the [Weather Safety](Configuration-Weather-Safety) screen is symmetric — it measures the angle between the wind bearing and the window azimuth and compares it to one tolerance, so it can only describe an arc that is equally wide on both sides. That's a poor fit for an awning that is sheltered on one side (a neighbouring house) but exposed on the other, where the safe arc might be 20° on one side and 130° on the other.
+
+The **Is Windy template** lets you describe any arc you like, with independent left and right tolerances. Because each cover is its own Adaptive Cover Pro instance, you give each one its own template. Point the instance's **Is Windy template** at the snippet below, leave that instance's built-in **Wind Speed Sensor** / **Wind Direction Sensor** fields **blank** so the symmetric check doesn't also fire, and the template becomes the sole "is it windy?" signal — reacting live whenever the sensors it references change.
+
+```jinja
+{% set azimuth = 135 %}          {# direction the awning faces, in degrees #}
+{% set left_tolerance = 20 %}    {# sheltered side, counter-clockwise #}
+{% set right_tolerance = 130 %}  {# exposed side, clockwise #}
+{% set speed_threshold = 30 %}   {# in whatever unit your wind sensor uses #}
+{% set speed = states('sensor.wind_speed') | float(none) %}
+{% set bearing = states('sensor.wind_bearing') | float(none) %}
+{% if speed is none %}false
+{% elif bearing is none %}{{ speed >= speed_threshold }}
+{% else %}
+{% set diff = ((bearing - azimuth + 180) % 360) - 180 %}
+{{ speed >= speed_threshold and ((0 <= diff <= right_tolerance) or (-left_tolerance <= diff < 0)) }}
+{% endif %}
+```
+
+`diff` is the signed shortest angle between the wind bearing and the awning's azimuth, wrapped to −180…+180. `right_tolerance` covers the clockwise (exposed) side and `left_tolerance` the counter-clockwise (sheltered) side, so the two can be sized independently. With the values above — azimuth 135°, left 20°, right 130° — a bearing of 255° (120° clockwise) reads windy, 120° (15° counter-clockwise) reads windy, but 266° (131° clockwise) and the whole sheltered side read calm.
+
+For a second awning that is the mirror image (exposed on the other side), paste the same template into *its* instance with the azimuth and the two tolerances swapped to match its geometry.
+
+If the bearing sensor drops out, the template falls back to speed alone so the cover stays protected rather than silently exposed; change the `{% elif bearing is none %}` line to `false` if you'd prefer it to fail open on that side instead.
+
+---
+
 ### Related pages
 
 - [Climate](Configuration-Climate): the lux, irradiance, cloud, and temperature threshold fields
