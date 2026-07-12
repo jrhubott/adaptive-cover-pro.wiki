@@ -11,7 +11,7 @@ Up to 10 custom position slots, each pairing a trigger (one or more binary senso
 | Combine Mode 1–10 | OR | OR / AND | How sensor state and template result are combined. **OR** (default): the slot is active if either the sensor list OR the template is truthy. **AND**: the slot is active only when both are truthy simultaneously. |
 | Custom Position 1–10 | 0 | 0–100 | Cover position (%) to move to when the slot is active. |
 | Custom Position Priority 1–10 | 77 | 1–100 | Pipeline evaluation priority. Higher = evaluated before lower-priority handlers. Priority 100 enables safety semantics (see below). |
-| Minimum Mode 1–10 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. |
+| Minimum Mode 1–10 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. Whether the floor also blocks a **manual/user move** below it depends on the slot's priority relative to Manual Override (80) — see [Priority and manual moves](#priority-and-manual-moves). |
 | Use My Preset 1–10 | Off | | When enabled, sends the **Somfy My position** command instead of the numeric position value. Requires **My Position Value** to be set in [Position settings](Configuration-Position). See [My Position Support](My-Position-Support-Somfy-RTS). |
 | Tilt for Slot 1–10 | Unset | 0–100 | **Venetian covers only** — ignored for other cover types. Tilt angle (%) to set when the slot is active. Leave unset to let the engine calculate tilt automatically. |
 | Tilt Only 1–10 | Off | | **Venetian covers only.** When enabled, the slot fixes *only* the slat angle and does not claim the carriage position — solar tracking still decides how far the blind hangs. Overrides Minimum Mode and Use My Preset for that slot. See [Tilt-only mode](#tilt-only-mode-venetian) below. |
@@ -98,7 +98,20 @@ data:
   position: 30
 ```
 
-The service clamps the requested position up to the highest active minimum-mode floor before sending the command. If no slot is active, the call is a pass-through. Tilt is not affected. See [Known Limitations](Known-Limitations#minimum-mode-floor-is-not-enforced-on-external-service-calls).
+The service clamps the requested position up to the highest active minimum-mode floor before sending the command — **subject to the priority rule below**. If no slot is active, the call is a pass-through. Tilt is not affected. See [Known Limitations](Known-Limitations#minimum-mode-floor-is-not-enforced-on-external-service-calls).
+
+### Priority and manual moves
+
+*Added in v2026.8.0.* A minimum-mode floor only clamps a **user/manual move** when the slot's priority is **strictly above Manual Override (80)**. This makes the floor obey the same priority hierarchy as everything else in the pipeline:
+
+- **Floor priority above 80** (e.g. 82): a manual move below the floor is clamped back up to it. The clamp happens *before* the command is dispatched, so on an ACP-mediated command the cover never physically travels below the floor.
+- **Floor priority at or below 80** — including the **default 77**: a manual move below the floor is allowed through. A deliberate user command outranks the floor.
+
+"Manual/user move" here means any command ACP mediates: the `adaptive_cover_pro.set_position` service, the opt-in proxy cover entity, the **My Position** button, and group fan-out. All of them route through the same priority-gated clamp.
+
+This does **not** change how the floor composes with automatic handlers (solar, climate, weather, etc.) — those are always clamped up to the floor regardless of priority, so a floor keeps filtering sun and climate positions exactly as before. Only the manual-move interaction is priority-aware.
+
+> **Physical protection.** Because the clamp runs before dispatch, a floor above 80 is a true pre-move guard for ACP-mediated commands — the motor never receives a below-floor value. A **raw** command that bypasses ACP entirely (a wall remote, or `cover.set_cover_position` on the underlying cover entity) can't be intercepted by any integration: ACP only sees it after the motor has already moved, then re-clamps on the next cycle. If a below-floor drop would damage hardware — for example a blind directly in front of an open window — drive the cover through ACP's proxy cover entity so the floor guards it. (See issue #472.)
 
 ## Tilt-only mode (venetian)
 
