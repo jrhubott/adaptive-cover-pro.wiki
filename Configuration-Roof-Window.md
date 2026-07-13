@@ -42,6 +42,8 @@ When **Roof Height Above Window** is greater than 0, the roof *above* the window
 
 The field-of-view gate is tilt-aware: the effective sun angle the gate tests **breathes with the sun's elevation** rather than using a flat horizontal azimuth, so a pitched roof enters and leaves its tracking window at the geometrically correct times (fixed in #212 / #728). The per-day **predicted sun window** that the companion [Lovelace card](Dashboard-Cards) draws uses the same tilt-aware angle (#729 / #731), so the forecast strip lines up with when the cover actually starts and stops tracking instead of lagging by an hour or two.
 
+> **Don't expect a roof window and a vertical cover to share timing.** Because the gate is measured in the tilted plane, a roof window's **Sun Infront** time will *not* match a vertical cover (an awning or blind) aimed at the same azimuth, even when both carry the same field-of-view angles. The shallower the pitch, the earlier the roof window opens: at a near-flat 12° pitch the sun lights the glass while it is still well off to the side, so the roof window can enter its window a few hours before a vertical pane at the same orientation would. That gap is expected geometry, not a fault. Each hour of difference is 15° of azimuth, so a clean 2–3 hour offset from a vertical cover usually just reflects the pitch. If a shallow roof window seems to start tracking surprisingly early, confirm its **Roof Pitch** matches the real slope of the glass before treating the difference as a bug.
+
 ---
 
 ### What it supports
