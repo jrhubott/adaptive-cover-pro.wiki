@@ -104,6 +104,13 @@ This release also fixes diagnostics export during an entry reload, restores 0/10
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.13.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.13.0) — 2026-07-13
+- **Tile reads like a native HA tile** — cover icons and their colors now derive from each cover's `device_class` and current state, the same logic HA's own cards use, instead of one fixed icon for every cover; the detailed tile's icon placement, spacing, and control row now follow HA's stock tile layout too. → [Tile Card](Tile-Card)
+- **Localized Opening/Closing/Unavailable text** — the tile shows Opening or Closing while a cover is mid-move, including covers that report motion but never publish a live position, and Unavailable when a cover goes offline — instead of a blank tile or a stale position. → [Tile Card](Tile-Card)
+- **Position prefers `linear_position`; "Motion" and "FOV" renamed** — position displays now prefer the integration's `linear_position` sensor over the plain position value when both are available. Card-wide, "Motion" is renamed "Occupancy" and "FOV" is renamed "Sun acceptance angle" (SAA) across the UI and translations. → [Tile Card](Tile-Card)
+
+This release also shows the Climate badge on the compact tile when climate is matched but not driving the cover, and keeps the "Show controls" down arrow consistent across locales. See the [full release notes](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.13.0).
+
 ### [v2.12.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.12.0) — 2026-07-10
 - **Cards suggested in Home Assistant's "By entity" picker** — when you add a card through HA's *Add card → By entity* flow and select an Adaptive Cover Pro cover, all five ACP cards now appear as suggestions pre-filled with the right instance, instead of the picker offering nothing. The suggestion resolves the owning ACP config entry from the full entity registry, so it works whether you pick a managed cover or a direct ACP entity and doesn't depend on the cover and the ACP instance sharing a device. → [Dashboard Cards](Dashboard-Cards#adding-a-card-from-an-entity)
 - **Open the more-info dialog from the panel header and cover names** — on the full panel card, tapping the header (cover icon + instance title) or any cover name in the COVERS section now opens the same diagnostic more-info dialog the tile card uses. The cover's position track still sets position on click and the header pills still toggle — only the header identity and the cover names open the dialog. → [Panel Card](Panel-Card#more-info-dialog)

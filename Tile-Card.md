@@ -8,7 +8,7 @@ It is one of the five cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bu
 
 ![Tile card across four automation states](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/tile-gallery.png)
 
-*The same `custom:adaptive-cover-pro-tile-card` in four states. The badge on the right follows the live decision: **Auto** (automatic control, no specific handler), **Solar tracking** (with the target inline), **Manual** (override with expiry time and a `↺` to resume), and **Motion** (motion handler holding the cover). Force, weather, glare, climate, cloud, and custom-position slots get their own badges too.*
+*The same `custom:adaptive-cover-pro-tile-card` in four states. The badge on the right follows the live decision: **Auto** (automatic control, no specific handler), **Solar tracking** (with the target inline), **Manual** (override with expiry time and a `↺` to resume), and **Occupancy** (occupancy handler holding the cover). Force, weather, glare, climate, cloud, and custom-position slots get their own badges too.*
 
 ---
 
@@ -23,11 +23,14 @@ name: Living room                        # optional; override the discovered tit
 icon: mdi:blinds-horizontal              # optional; override the auto-resolved cover icon
 cover: cover.living_room                 # optional; explicit cover entity when the entry manages several
 show_position: true                      # optional; defaults to true
+show_state: true                         # optional; defaults to true. Localized state ("Open"/"Opening"/"Unavailable") alongside position
 show_decision_summary: false             # optional; render the plain-English summary under the title
 show_controls: true                      # optional; defaults to true. Hide the ↑■▼ row when false
 show_badge: true                         # optional; defaults to true. Master toggle for the contextual badge
+show_position_bar: true                  # optional; defaults to true. Target-vs-actual position bar on the chrome row
 show_solar_calc: true                    # optional; defaults to true. Solar Calculation trace in the dialog's Advanced section
 show_tilt: true                          # optional; defaults to true. Inline slat-angle bar for venetian covers (self-hides without a tilt sensor)
+state_color: true                        # optional; defaults to true. Color the cover icon by state, like stock HA cards
 badges:                                  # optional; per-kind toggles, each defaults to true (see "Per-badge toggles")
   cloud: false                           #   hide just the Cloudy badge, etc.
 tap_action:                              # optional; full HA ActionConfig — default opens the ACP more-info dialog
@@ -47,6 +50,24 @@ double_tap_action:                       # optional
 
 For backwards compatibility, the legacy short-form values `tap_action: dialog` and `tap_action: none` are still accepted — `setConfig` normalizes them to the new object form (`dialog` becomes the default, `none` becomes `{action: 'none'}`).
 
+### Cover icon and color (v2.13.0)
+
+The tile's icon now resolves the way Home Assistant's own cards do: blinds, shades, garage doors, curtains, and the other cover device classes each get the icon HA would pick natively — with distinct open, partial, and closed glyphs — instead of one fixed icon for every cover. An explicit `icon` attribute on the underlying cover entity, or the card's own `icon:` config field, still overrides it. The `↑■↓` buttons follow suit: awnings, curtains, doors, and gates — whose travel is horizontal rather than vertical — get expand/collapse arrows instead of up/down.
+
+Icon color now follows state, tinting the same way HA's own cover cards do: open, opening, and closing read in your theme's active cover color, closed dims to the inactive tier, and an offline cover switches to the unavailable color. Set `state_color: false` to turn this off and render the icon uncolored, as it was before v2.13.0.
+
+### State text: Opening, Closing, Unavailable (v2.13.0)
+
+The tile's second line combines the cover's localized state and its position — "Open · 42%", for example. A cover mid-move now reads Opening or Closing there, including covers that report motion but never publish a live position — the integration flags these with a short-lived transit direction so the tile has something to show besides a stale number. When the underlying cover entity goes offline, the tile shows Unavailable and dims to match Home Assistant's own unavailable-entity styling, instead of a blank or stale reading. Turn the state text off on its own with `show_state: false`; position keeps showing independently, controlled by `show_position`.
+
+### Position display prefers `linear_position` (v2.13.0)
+
+When the integration exposes a cover's `linear_position` attribute — its position before axis interpolation is applied — the tile shows that value instead of the plain `position` value, falling back to `position` when `linear_position` is absent (an older integration build, or interpolation not configured for that axis). The [Panel Card](Panel-Card)'s cover bars and the more-info dialog read the same preference, so the number stays consistent across every surface.
+
+### Detailed layout matches HA's native tile (v2.13.0)
+
+The tile's layout — icon placement, spacing, and the `↑■↓` control row — now follows the same structure as Home Assistant's own tile card instead of a card-specific arrangement. The chrome row underneath (the Auto/winner badge plus the target-vs-actual position bar) shares space more predictably too: the position bar now shrinks to make room for a badge instead of overflowing the tile. Toggle the bar on its own with `show_position_bar: false`.
+
 ### Per-badge toggles (v2.1.0)
 
 `show_badge` is the master switch. Within it, each badge kind can be hidden individually under the `badges:` map — every key defaults to `true` (shown):
@@ -60,14 +81,14 @@ For backwards compatibility, the legacy short-form values `tap_action: dialog` a
 | `force` | Force |
 | `manual` | Manual |
 | `custom_position` | Custom · … |
-| `motion` | Motion |
+| `motion` | Occupancy |
 | `climate` | Climate |
 | `glare_zone` | Glare |
 
 ```yaml
 badges:
   cloud: false      # hide just the Cloudy badge
-  motion: false     # hide just the Motion badge
+  motion: false     # hide just the Occupancy badge
 ```
 
 In the visual editor these are grouped under a collapsible **Badges** section.
@@ -115,11 +136,11 @@ Each tile carries exactly one contextual badge, derived from the integration's p
 | `Cloudy` (blue) | Cloud-suppression is active, defaulting the cover during low-irradiance periods. |
 | `Custom · Table extension · 60% floor` (purple) | A custom-position slot is constraining the cover. The friendly name comes from the slot's bound binary sensor (integration v2.22.1+); falls back to `Custom #N · 60%`. `floor` appears only when the configured floor is actively raising the position above the autonomous calculation right now. |
 | `Solar tracking` (green) | Solar tracking is the active handler. |
-| `Motion` (yellow) | Motion-timeout is holding position. |
+| `Occupancy` (yellow) | Occupancy-timeout is holding position. |
 
 ### Resume from the badge (v2.1.0)
 
-The standalone **Resume** pill was removed. While a manual override is active, the badge itself becomes tappable and shows a ↺ icon; tapping it presses the integration's `Reset Manual Override` button — same effect as **Resume Auto** in the more-info dialog. The badge sits right-aligned inline on the state line, so the tile stays two rows tall whether or not a badge is showing. When the Motion-idle badge is suppressed, the tile falls back to the **Auto** badge rather than going blank (unless **Auto** is also disabled).
+The standalone **Resume** pill was removed. While a manual override is active, the badge itself becomes tappable and shows a ↺ icon; tapping it presses the integration's `Reset Manual Override` button — same effect as **Resume Auto** in the more-info dialog. The badge sits right-aligned inline on the state line, so the tile stays two rows tall whether or not a badge is showing. When the Occupancy-idle badge is suppressed, the tile falls back to the **Auto** badge rather than going blank (unless **Auto** is also disabled).
 
 ### Tap to open more info
 
