@@ -9,6 +9,9 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2026.7.4](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.4) — 2026-07-16
+- **Bug-fix patch.** Follow-up to the drift-reset fix in v2026.7.3, closing the cases it left open. On venetian covers with slow tilt actuators, a Tilt Drift Reset drives the slats to a mechanical endpoint and back — and the position reports arriving *partway through* that trip could still trip a false "My position" manual override, even though the endpoint report itself was already handled. Drift reset now recognises the whole out-and-back trip rather than just the endpoint, so intermediate and return-leg reports are ignored while a genuine move of your own still registers. → [Venetian drift reset](Venetian-Blinds#drift-reset) · [full release notes](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.4)
+
 ### [v2026.7.3](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.3) — 2026-07-14
 - **Bug-fix patch.** A custom-position slot — a sleep-mode floor, say — no longer gets overwritten mid-transition when the astronomical sunset or the end-of-window default fires: those dispatches now defer to whatever higher-priority handler currently owns the position instead of force-sending the raw sunset value. The Configuration Summary now renders in German and French instead of always falling back to English, following your Home Assistant instance language. And on venetian covers with slow tilt actuators, a Tilt Drift Reset no longer trips a false "My position" manual override when the actuator's endpoint position report lands after the command grace window closes. → [Custom Position](Configuration-Custom-Position) · [Venetian drift reset](Venetian-Blinds#drift-reset) · [full release notes](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.7.3)
 
