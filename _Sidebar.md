@@ -63,6 +63,7 @@
 - [Dynamic Tracking Window](Advanced-Use-Cases-Dynamic-Tracking-Window)
 - [Bedroom Sleep Mode](Advanced-Use-Cases-Bedroom-Sleep-Mode)
 - [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days)
+- [Indoor Lux Sensor Behind the Cover](Advanced-Use-Cases-Coupled-Indoor-Lux)
 - [Venetian Tilt-Only on Overcast Days](Advanced-Use-Cases-Venetian-Tilt-Only)
 - [Forecast-Based Shading](Advanced-Use-Cases-Forecast-Based-Shading)
 - [Custom Position When Sun in FOV](Advanced-Use-Cases-Sun-In-FOV-Custom-Position)
