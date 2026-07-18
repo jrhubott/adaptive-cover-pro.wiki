@@ -39,7 +39,7 @@ template:
           {% endif %}
 ```
 
-Wire it to the **Is Sunny binary sensor** field under **Light Sensors & Cloud Suppression**, and leave **Lux sensor** and **Irradiance sensor** blank.
+Replace `sensor.indoor_lux` with your own indoor lux sensor and `weather.home` with your weather entity. Then wire the resulting binary sensor to the **Is Sunny binary sensor** field under **Light Sensors & Cloud Suppression**, and leave **Lux sensor** and **Irradiance sensor** blank.
 
 The branches, in order:
 
