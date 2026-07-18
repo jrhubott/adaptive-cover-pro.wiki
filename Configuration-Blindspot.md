@@ -4,12 +4,16 @@
 
 You can configure **up to 3 blind-spot slots** per instance (#701) — useful when more than one obstruction (say a tree and a neighbouring building) blocks different parts of the arc. Each slot carries the same fields:
 
+Since #247 the left/right edges are stored as **signed gamma from the window normal**, where `0` is straight ahead (dead-center in front of the window) and positive is toward the left acceptance edge. The wedge spans **−Right ≤ gamma ≤ Left**, so it is only active when Left + Right > 0. (The old FOV-relative frame — where `0` meant the left FOV boundary — was retired; existing configs are migrated automatically.)
+
 | Variables            | Default | Range                        | Example | Description                                                                                                          |
 | -------------------- | ------- | ---------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
-| Blind Spot Left      | None    | 0 to (fov_left + fov_right − 1) |      | Start point of the blind spot on the predefined field of view, where 0 is equal to the window azimuth − fov left. (Defaults to 0–179 with the standard 90/90 FOV.) |
-| Blind Spot Right     | None    | 1 to (fov_left + fov_right)  |         | End point of the blind spot on the predefined field of view, where 1 is equal to the window azimuth − fov left + 1. (Defaults to 1–180 with the standard 90/90 FOV.) |
-| Blind Spot Elevation | None    | 0-90                         |         | Elevation threshold for the blind-spot area.                                                                        |
-| Blind Spot Elevation Mode | below | below / above           |         | `below` (default) suppresses tracking while the sun is *below* the elevation threshold (a low obstruction such as a fence or building); `above` suppresses while the sun is *above* it (a high obstruction such as an overhang). (#702) |
+| Blind Spot Left (gamma from the window normal) | fov_left (90) | −fov_right to fov_left (−90 to 90 with a 90/90 FOV) | 35 | Upper (left) edge of the wedge, as signed gamma from the window normal: 0 = straight ahead, positive = toward the left acceptance edge. |
+| Blind Spot Right (gamma from the window normal) | — | −fov_left to fov_right (−90 to 90 with a 90/90 FOV) | −15 | Lower (right) edge, **entered as its negation** — the wedge's lower bound is −(this value). Left + Right must be > 0. |
+| Blind Spot Elevation | None    | 0-90                         | 50      | Sun-elevation threshold (degrees above the horizon) where the blind spot applies. Pair it with the elevation mode. |
+| Blind Spot Elevation Mode | below | below / above           | above   | `below` (default) suppresses tracking while the sun is *below* the elevation threshold (a low obstruction such as a fence or building); `above` suppresses while the sun is *above* it (a high overhead obstruction such as an overhang, balcony, or deep recess). (#702) |
+
+**Example — a horizontal overhang or awning above a window.** To stop the blind from closing while the sun is high enough that an overhead structure already shades the glass, set a wedge that covers the whole window front — **Left 90, Right 90** (a −90°–90° span) — with **elevation mode `above`** and the **elevation** set to the angle from the window's top edge up to the front lip of the overhang. Above that angle the sun is treated as blocked and tracking is suppressed; once it drops below (a low winter sun passing under the overhang), normal control resumes. Use one slot per window/overhang, since the shadow-line angle changes with the overhang's depth.
 
 ### Geometry: how the blind spot is measured
 
