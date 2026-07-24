@@ -54,6 +54,7 @@
 - [Known Limitations](Known-Limitations)
 - [Hardware Compatibility](Hardware-Compatibility)
 - [Troubleshooting](Troubleshooting)
+- [Troubleshooting Findings](Troubleshooting-Findings)
 - [Diagnostic Sensors](Diagnostic-Sensors)
 - [Tips and Tricks](Tips-and-Tricks)
 
@@ -96,4 +97,5 @@
 - [Code Standards](Developer-Code-Standards)
 - [Debugging](Developer-Debugging)
 - [Architecture](Developer-Architecture)
+- [Triage Rules](Developer-Triage-Rules)
 - [AI-Assisted Development](AI-Assisted-Development)

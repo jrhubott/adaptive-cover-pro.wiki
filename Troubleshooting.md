@@ -4,6 +4,8 @@
 
 When a cover is at an unexpected position, use the diagnostic sensors to trace exactly why.
 
+> **Start here for a guided read.** The integration ships a built-in **Troubleshoot** step (cover options → Troubleshoot) that runs a rules engine over your config and last snapshot and lists any issues it finds, each linked to an explanation. Every finding it can raise is documented on [Troubleshooting Findings](Troubleshooting-Findings). The same engine runs offline against a downloaded diagnostics file via `scripts/triage_json.py`.
+
 > For the per-sensor / per-attribute reference of every sensor mentioned below, see [Diagnostic Sensors](Diagnostic-Sensors). For design-level constraints (open/close-only covers, dual-axis venetian setup, sensor-startup defaults), see [Known Limitations](Known-Limitations).
 
 ### Step 1: Check the Decision Trace
