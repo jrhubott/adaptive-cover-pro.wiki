@@ -31,6 +31,8 @@ Check `sensor.{device_name}_last_skipped_action`. Its **state** encodes the supp
 
 **If the cover is commanded but never arrives at the target**, see the [Position Verification](Position-Verification) page for how the reconciliation retry loop works, its 3-retry give-up behavior, and the `position_verification` / `retry_count` diagnostic sensors.
 
+**If Target Position reads 100 % (or 0 %) while Actual Position sits at the opposite end and never moves**, check whether the cover reports itself `open`/`closed` in Home Assistant while its `current_position` attribute disagrees. Covers behind a one-way RF hub — Bond bridges in particular — answer `open_cover` by flipping their state but leaving the position attribute stale, so position matching can never converge and ACP re-sends the endpoint command every cycle. Fix it by turning **Use open/close at endpoints** off for that instance: [Bond bridge](Hardware-Compatibility#bond-bridge-somfy-rms-and-other-rf-motors).
+
 ### Step 4: Climate Mode Behavior
 
 If the decision trace shows `summer`, `winter`, or the cover is at an unexpected position while climate mode is enabled, check `sensor.{device_name}_climate_status` — its state (`Summer Mode` / `Winter Mode` / `Intermediate`) plus the `active_temperature`, `is_presence`, and `is_sunny` attributes explain the decision. Full attribute reference: [Diagnostic Sensors → climate_status](Diagnostic-Sensors#sensordevice_climate_status).
