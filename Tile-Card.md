@@ -58,7 +58,15 @@ Icon color now follows state, tinting the same way HA's own cover cards do: open
 
 ### State text: Opening, Closing, Unavailable (v2.13.0)
 
-The tile's second line combines the cover's localized state and its position — "Open · 42%", for example. A cover mid-move now reads Opening or Closing there, including covers that report motion but never publish a live position — the integration flags these with a short-lived transit direction so the tile has something to show besides a stale number. When the underlying cover entity goes offline, the tile shows Unavailable and dims to match Home Assistant's own unavailable-entity styling, instead of a blank or stale reading. Turn the state text off on its own with `show_state: false`; position keeps showing independently, controlled by `show_position`.
+The tile's second line combines the cover's localized state and its position — "Open · 42%", for example. A cover mid-move now reads Opening or Closing there, including covers that report motion but never publish a live position — the integration flags these with a short-lived transit direction so the tile has something to show besides a stale number. When the underlying cover entity goes offline, the tile shows Unavailable and dims to match Home Assistant's own unavailable-entity styling, instead of a blank or stale reading. "Offline" here means Home Assistant's `unavailable` state, or the entity having gone missing entirely — a cover reporting `unknown` is a different case, covered below. Turn the state text off on its own with `show_state: false`; position keeps showing independently, controlled by `show_position`.
+
+### Covers that never report a position (v2.14.0)
+
+Some covers never publish a position at all. A one-way RF blind — a Somfy RTS, typically — accepts open, close, and stop commands but has no return channel, so Home Assistant leaves it sitting at the `unknown` state indefinitely. That is not the same thing as being offline: the cover is reachable and every command still works.
+
+Up to v2.13.0 the tile lumped `unknown` in with `unavailable` and gave these covers the full offline treatment — dimmed, `↑■↓` buttons disabled, tilt bar disabled, labeled "Unavailable". From v2.14.0 the two are separated. An `unknown` cover renders like any other live cover without position feedback: controls stay enabled, the tile is not dimmed, and the state line reads the cover's real state (or Opening/Closing mid-move) rather than "Unavailable". Its icon runs the normal `--state-cover-*` color cascade and lands in the inactive tier, so it reads grey rather than being painted with the unavailable color — the same convention Home Assistant's own frontend uses for `unknown`.
+
+Because the cover reports no position of its own, the position readout and bar fall back to the integration's calculated target, exactly as they do for any other no-feedback cover. Only a genuinely `unavailable` or missing entity now suppresses those.
 
 ### Position display prefers `linear_position` (v2.13.0)
 
@@ -128,7 +136,7 @@ Each tile carries exactly one contextual badge, derived from the integration's p
 | Badge | When it shows |
 |---|---|
 | `Auto` (green) | Default operation, no override is constraining the cover. |
-| `Manual · HH:MM` (orange) | Manual override is active. HH:MM is the local-time clock at which the override expires. |
+| `Manual · HH:MM` (orange) | Manual override is active. HH:MM is the local-time clock at which the override expires. Carries the Resume and (v2.14.0+) Extend actions described below. |
 | `Force` (red) | *Legacy value.* Force Override was merged into a priority-100 safety Custom Position slot (#563), which now surfaces as the `Custom` badge — so this badge effectively never fires on current releases. |
 | `Sun protection` (red) | The weather safety handler is keeping the cover closed against wind / rain / heat. |
 | `Glare` (red) | A glare-zone is currently being shielded. |
@@ -141,6 +149,22 @@ Each tile carries exactly one contextual badge, derived from the integration's p
 ### Resume from the badge (v2.1.0)
 
 The standalone **Resume** pill was removed. While a manual override is active, the badge itself becomes tappable and shows a ↺ icon; tapping it presses the integration's `Reset Manual Override` button — same effect as **Resume Auto** in the more-info dialog. The badge sits right-aligned inline on the state line, so the tile stays two rows tall whether or not a badge is showing. When the Occupancy-idle badge is suppressed, the tile falls back to the **Auto** badge rather than going blank (unless **Auto** is also disabled).
+
+When the Extend action is also available (see below), the badge stops being one big tap target and instead carries two distinct buttons — a clock for Extend, the ↺ for Resume — so the two actions can't be confused for each other. Each gets its own 24 px touch target regardless of how small the glyphs render.
+
+### Extend the override from the badge (v2.14.0)
+
+A manual override expires at a fixed time, and until now the only way to push that time out from the dashboard was to cancel the override and set a new one. From v2.14.0 the Manual badge grows a clock button that opens a dialog for extending the override in place.
+
+The dialog offers three ways to pick a new end time:
+
+- **Until** — one-tap presets for meaningful upcoming moments, drawn from the integration's `position_forecast` sensor, so the choices are the same sun-acceptance-angle enter/exit events the [forecast strip](Panel-Card#forecast-strip) shows. Late in the day, when the sensor has no events left, the card tops the list up with the next sunrise and sunset computed locally, so the row never collapses to a single choice.
+- **Add time** — `+15m`, `+30m`, `+1h`, `+2h` chips. These push out the *current* override end rather than restarting the clock from now, and they stack, so two taps of `+1h` adds two hours.
+- **End at** — a clock-time input for an exact end. A time that has already passed today is read as tomorrow. The roll is done by calendar day rather than by adding 24 hours, so an override set across a daylight-saving transition still ends at the wall-clock time you typed.
+
+A preview line shows the resolved end time and the countdown to it before you confirm. Confirming calls the integration's `engage_manual_override` service with an explicit end time, which pauses automatic control without moving the cover. The override applies to every cover in the config entry, matching what the badge itself summarizes.
+
+> **Requires integration v2026.7.0 or newer**, which is where [`engage_manual_override`](Runtime-Configuration-Services#engage_manual_override) ships. On older integrations the card detects the missing service and the clock button simply doesn't render — Resume continues to work as before, so there is nothing to configure or disable.
 
 ### Tap to open more info
 

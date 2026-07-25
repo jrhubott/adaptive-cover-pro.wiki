@@ -110,6 +110,12 @@ This release also fixes diagnostics export during an entry reload, restores 0/10
 
 The companion [Lovelace card](Dashboard-Cards) ships separately with its own release cycle.
 
+### [v2.14.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.14.0) — 2026-07-24
+- **Extend a manual override from the tile badge** — while an override is running, the Manual badge grows a clock button that opens a dialog to push its end time out, instead of making you cancel the override and set a new one. Pick a one-tap preset drawn from the integration's forecast sensor (topped up with the next sunrise/sunset late in the day), stack `+15m`/`+30m`/`+1h`/`+2h` chips onto the current end, or type an exact clock time. Needs integration v2026.7.0+ for the [`engage_manual_override`](Runtime-Configuration-Services#engage_manual_override) service; on older builds the button simply doesn't appear. → [Extend the override from the badge](Tile-Card#extend-the-override-from-the-badge-v2140)
+- **Covers that never report a position stay controllable** — a one-way RF blind such as a Somfy RTS sits at Home Assistant's `unknown` state forever while still accepting every command. The tile used to treat that as offline: dimmed, controls disabled, labeled "Unavailable". It now renders like any other live cover without position feedback, and only a genuinely unavailable or missing entity gets the offline treatment. → [Covers that never report a position](Tile-Card#covers-that-never-report-a-position-v2140)
+
+See the [full release notes](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.14.0).
+
 ### [v2.13.0](https://github.com/jrhubott/adaptive-cover-pro-card/releases/tag/v2.13.0) — 2026-07-13
 - **Tile reads like a native HA tile** — cover icons and their colors now derive from each cover's `device_class` and current state, the same logic HA's own cards use, instead of one fixed icon for every cover; the detailed tile's icon placement, spacing, and control row now follow HA's stock tile layout too. → [Tile Card](Tile-Card)
 - **Localized Opening/Closing/Unavailable text** — the tile shows Opening or Closing while a cover is mid-move, including covers that report motion but never publish a live position, and Unavailable when a cover goes offline — instead of a blank tile or a stale position. → [Tile Card](Tile-Card)
