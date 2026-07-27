@@ -277,3 +277,13 @@ See [Installation](Installation).
 **What to change.** Set both temperature sensors to the same unit — both °C or both °F — in Home Assistant, or pick sensors that already agree. The units must match for the comparison to mean anything.
 
 See [Climate Control](Configuration-Climate).
+
+### Endpoint position not tracking
+
+**What it means.** "Use open/close at endpoints" sent `open_cover` or `close_cover` for a 0%/100% target, and the entity itself reports the matching mechanical stop (`open` or `closed`), but its `current_position` attribute never followed — it's still off by more than the position tolerance. This is typical of one-way RF bridges (`assumed_state: true`, e.g. Bond → Somfy RTS/RMS) that echo `set_cover_position` correctly but don't update position from a raw open/close command.
+
+**Why it fires.** The cover's command state shows a waiting 0%/100% target that has not given up (`gave_up` is not true — distinct from Endpoint chase, which requires it), the entity's HA state already claims the corresponding open/closed stop, `current_position` sits outside tolerance of that target, and the entity does expose `set_cover_position` as a fallback.
+
+**What to change.** Turn off **Use open/close at endpoints** so the integration sends `set_cover_position` at 0% and 100% too, instead of the open/close commands this cover doesn't reflect in its reported position.
+
+See [Position](Configuration-Position).
