@@ -35,6 +35,8 @@ badges:                                  # optional; per-kind toggles, each defa
   cloud: false                           #   hide just the Cloudy badge, etc.
 tap_action:                              # optional; full HA ActionConfig — default opens the ACP more-info dialog
   action: more-info
+icon_tap_action:                         # optional; defaults to none. Any other action gives the glyph its own tap target AND draws HA's tinted icon shape
+  action: more-info
 hold_action:                             # optional
   action: call-service
   service: cover.open_cover
@@ -49,6 +51,20 @@ double_tap_action:                       # optional
 `tap_action`, `hold_action`, and `double_tap_action` accept the standard Home Assistant `ActionConfig` shape: `more-info`, `navigate`, `url`, `call-service`, `toggle`, or `none`. The visual editor exposes each one through the same `ui_action` selector you see elsewhere in HA. When `tap_action` is unset, tapping the tile opens the ACP-specific more-info dialog (the historical default).
 
 For backwards compatibility, the legacy short-form values `tap_action: dialog` and `tap_action: none` are still accepted — `setConfig` normalizes them to the new object form (`dialog` becomes the default, `none` becomes `{action: 'none'}`).
+
+### Icon tap behavior and the icon shape (v2.15.0)
+
+`icon_tap_action` gives the cover glyph its own tap target, independent of the tile body — tapping the icon runs this action, tapping anywhere else runs `tap_action`. It takes the same `ActionConfig` shape as the fields above and **defaults to `none`**, so existing tiles are unchanged.
+
+It also switches on the tinted pill behind the glyph, mirroring how Home Assistant works. HA draws that shape only when a tile's icon is interactive, and its `getEntityDefaultTileIconAction` returns `toggle` only for toggleable domains plus `button` / `input_button` / `scene`. **`cover` is in neither list** — which is why a native HA *cover* tile shows a bare glyph while a light or switch tile shows a tinted circle. Setting `icon_tap_action` to anything other than `none` opts the ACP tile into the same shape: a pill filled with the icon's own state color at 20% opacity, rising to 35% on hover.
+
+The shape appears on the default `detailed` layout. On `layout: one-line` the glyph box is only 24px, so the tap action still works but no pill is drawn.
+
+### Editor layout (v2.15.0)
+
+The visual editor is grouped into collapsible sections modelled on HA's own tile editor — **Content**, **Controls**, **Badges**, **Dialog sections**, and **Interactions** (a Cover Group instead gets Content, Controls, Group row, and Interactions). Content is open by default; the rest are one click away. No configuration keys changed, so existing YAML is unaffected.
+
+`show_tilt` is now available for cover tiles in the visual editor's **Controls** section. The card always honored it, but earlier versions only offered the toggle for Cover Group tiles, so venetian users had to set it in YAML.
 
 ### Cover icon and color (v2.13.0)
 
