@@ -287,3 +287,15 @@ See [Climate Control](Configuration-Climate).
 **What to change.** Turn off **Use open/close at endpoints** so the integration sends `set_cover_position` at 0% and 100% too, instead of the open/close commands this cover doesn't reflect in its reported position.
 
 See [Position](Configuration-Position).
+
+### Weather override inverted
+
+**What it means.** Weather override is a safety retraction — when wind or rain shows up, the cover is supposed to move somewhere it won't be damaged. As configured, yours moves *further deployed* than its own default position, so bad weather will put the cover out rather than pull it in.
+
+The trap is that **0% is not universally "safe"**. The override position's schema default is 0, which is the retracted endpoint for an awning but the *deployed* endpoint for a blind, venetian, or tilt cover. Leaving it at 0 on a blind therefore asks for a fully-closed blind in a storm.
+
+**Why it fires.** Weather handling is enabled with at least one trigger source, **Use override as minimum** is off, and the override position is more deployed than the default position measured on the cover's own axis polarity. For an awning "more deployed" means a higher percentage; for a blind/venetian/tilt it means a lower one.
+
+**What to change.** Set the weather override position to your cover's retracted end — **100% for a blind, venetian, or tilt cover; 0% for an awning**. The finding tells you which one applies to yours. If you genuinely want the override to act as a floor rather than a target, turn on **Use override as minimum** instead, which suppresses this check.
+
+See [Weather & Safety](Configuration-Weather-Safety).
