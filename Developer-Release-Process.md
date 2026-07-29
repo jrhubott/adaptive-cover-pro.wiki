@@ -174,7 +174,18 @@ The `.dev` grammar was the [PEP 440](https://peps.python.org/pep-0440/) spelling
 3. **Tag & publish** — writes the alpha version into `manifest.json`, makes an ephemeral `chore: develop build` commit, tags it, and pushes **only the tag** (never the commit) so `develop` history stays clean. `publish-release.yml` then builds and publishes the pre-release. The tag is pushed with `RELEASE_PAT`, not `GITHUB_TOKEN` — a tag pushed with the default token would not trigger `publish-release.yml`.
 4. **Prune** — deletes all but the seven most recent develop builds. It excludes the tag this run just pushed before counting, because the matching *release* is created asynchronously by `publish-release.yml` and almost never exists yet at prune time; counting on it kept seven **previous** builds and let the new one land on top, holding the population at eight.
 
-**What prune does not touch:** betas and stables. The selector matches `-alpha.`/`.dev`/`-nightly.` only, so every beta ever cut is still on the Releases page.
+**What this prune does not touch:** betas and stables. Its selector matches `-alpha.`/`.dev`/`-nightly.` only. Betas are pruned separately — see below.
+
+#### Beta Retention
+
+When a stable ships, `publish-release.yml` deletes every beta cut **for that same version** (release and tag). `v2026.8.0` shipping removes `v2026.8.0-beta.1…N`: those were rehearsals for something users can now install directly.
+
+- Betas on lines that have **not** shipped are kept — they're still the newest build on their line.
+- The step only runs for a bare stable tag, so publishing a beta or a develop build never triggers it.
+- The match is a literal `${TAG}-beta.` prefix, not a regex. A version string is full of dots that would otherwise match any character, so `v2.3.0` cannot reach `v2.30.0`'s betas.
+- It runs after the ZIP is attached, so a failure can't cost you the release.
+
+This was added on 2026-07-29 alongside a one-time cleanup of the 116 already-superseded betas that had accumulated since the project started.
 
 **Why push-triggered, not scheduled:** a push event runs the copy of the workflow that lives on the pushed branch, so `develop-build.yml` runs from `develop` itself. That removes the old dependency on the default branch that `on: schedule` had (schedules fire only from the repo's default branch), so the file no longer has to live on `main`.
 
