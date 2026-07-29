@@ -77,6 +77,7 @@
 - [Sky Compass Card](Sky-Compass-Card)
 - [Decision Strip Card](Decision-Strip-Card)
 - [Solar Chart Card](Solar-Chart-Card)
+- [History Card](History-Card)
 
 **🧪 Testing & Simulation**
 - [Testing the Algorithms](Testing-the-Algorithms)

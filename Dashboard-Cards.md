@@ -8,7 +8,7 @@ All five read the integration's existing entities over websocket and call its ex
 
 ## Cards in this bundle
 
-The same JS file registers **five** custom elements in the dashboard card picker. Install once (see [Installation](#installation) below) and all five appear.
+The same JS file registers **six** custom elements in the dashboard card picker. Install once (see [Installation](#installation) below) and all six appear.
 
 | Card | Type | Reach for it when | Reference |
 |------|------|----------|----------|
@@ -17,12 +17,13 @@ The same JS file registers **five** custom elements in the dashboard card picker
 | **Adaptive Cover Pro — Sky Compass** | `custom:adaptive-cover-pro-sky-compass-card` | You want only the polar sun/FOV compass, optionally overlaying several instances on one plot. | [Sky Compass Card](Sky-Compass-Card) |
 | **Adaptive Cover Pro — Decision Strip** | `custom:adaptive-cover-pro-decision-card` | You want only the decision pipeline for one instance — the handler trace with the winner highlighted — placed on its own. | [Decision Strip Card](Decision-Strip-Card) |
 | **Adaptive Cover Pro — Solar Chart** | `custom:adaptive-cover-pro-solar-chart-card` | You want only the sun-elevation-vs-time chart, optionally overlaying several instances' field-of-view windows on one timeline. | [Solar Chart Card](Solar-Chart-Card) |
+| **Adaptive Cover Pro — History** | `custom:adaptive-cover-pro-history-card` | You want what the cover *did* over the last hours — recorded position, which handler was winning, sun/glare/override context, and the actions issued. | [History Card](History-Card) |
 
 ---
 
 ## Adding a card from an entity
 
-Alongside picking a card from the dashboard card picker, you can start from the cover itself: in Home Assistant's **Add card → By entity** flow, select an Adaptive Cover Pro cover (a managed cover or one of the instance's ACP entities) and all five cards are suggested, each pre-filled with the config entry that owns that cover. Pick the one you want and it lands already pointed at the right instance.
+Alongside picking a card from the dashboard card picker, you can start from the cover itself: in Home Assistant's **Add card → By entity** flow, select an Adaptive Cover Pro cover (a managed cover or one of the instance's ACP entities) and all six cards are suggested, each pre-filled with the config entry that owns that cover. Pick the one you want and it lands already pointed at the right instance.
 
 The suggestion resolves the owning ACP config entry from Home Assistant's full entity registry, so it works whether you select a managed cover or a direct ACP entity, and it does not depend on the cover and the ACP instance sharing a device. Entities that aren't related to Adaptive Cover Pro simply don't offer these cards in the picker.
 
@@ -81,6 +82,18 @@ Full reference: **[Decision Strip Card](Decision-Strip-Card)** — YAML and visu
 Just the sun-elevation-vs-time chart, on its own — the same "Sun Today" curve the panel card and Sky Compass card draw, without the polar compass or anything else around it. Like the Sky Compass card it takes one or more config entries at once, overlaying each entry's field-of-view timing on a shared elevation curve. Reach for it when a dashboard wants the sun timeline by itself: a `compact` mode shrinks the chart and hides its header line.
 
 Full reference: **[Solar Chart Card](Solar-Chart-Card)** — YAML and visual editor, every config option, and single- vs. multi-entry behaviour.
+
+---
+
+## History card
+
+`custom:adaptive-cover-pro-history-card`
+
+The only card that looks backwards. Where the panel and decision strip answer "what is it doing now", this one answers "what did it do earlier, and why" — a recorder-backed track of the cover's actual position over the last 6 to 72 hours, a banded strip naming which pipeline handler was winning at each moment, overlay bands for sun-in-FOV, glare, and manual override, and a list of the actions the integration issued (including the ones it *skipped*, with the reason). An Advanced section exposes the integration's diagnostic event buffer when it's available.
+
+The position track steps rather than slopes: recorder history is a set of discrete state changes, so the card holds each value until the next one instead of drawing a diagonal that would imply movement that never happened.
+
+Full reference: **[History Card](History-Card)** — YAML and visual editor, the `hours` window and recorder retention, each of the four tracks, and the Advanced event buffer.
 
 ---
 

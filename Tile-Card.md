@@ -19,7 +19,7 @@ Drop the card onto a dashboard and the visual editor opens automatically — you
 ```yaml
 type: custom:adaptive-cover-pro-tile-card
 entry_id: YOUR_CONFIG_ENTRY_ID           # required; pick from the visual editor dropdown
-name: Living room                        # optional; override the discovered title
+name: Living room                        # optional; override the discovered title. Also accepts a parts array — see "Composite tile names"
 icon: mdi:blinds-horizontal              # optional; override the auto-resolved cover icon
 cover: cover.living_room                 # optional; explicit cover entity when the entry manages several
 show_position: true                      # optional; defaults to true
@@ -51,6 +51,24 @@ double_tap_action:                       # optional
 `tap_action`, `hold_action`, and `double_tap_action` accept the standard Home Assistant `ActionConfig` shape: `more-info`, `navigate`, `url`, `call-service`, `toggle`, or `none`. The visual editor exposes each one through the same `ui_action` selector you see elsewhere in HA. When `tap_action` is unset, tapping the tile opens the ACP-specific more-info dialog (the historical default).
 
 For backwards compatibility, the legacy short-form values `tap_action: dialog` and `tap_action: none` are still accepted — `setConfig` normalizes them to the new object form (`dialog` becomes the default, `none` becomes `{action: 'none'}`).
+
+### Composite tile names (v2.15.0)
+
+`name` still takes a plain string and uses it verbatim, exactly as before. It now also accepts an **array of parts**, so a title can be assembled from the entry name, the cover's area, and literal text instead of being typed out per tile:
+
+```yaml
+name:
+  - type: area                 # the area the cover is assigned to
+  - type: text                 # literal text
+    text: "—"
+  - type: entry                # the ACP instance title
+```
+
+Parts are joined with a single space. A part that resolves empty is skipped rather than leaving a gap or a dangling separator — so a cover with no area assigned yields "Living room blind", not " — Living room blind". If *every* part resolves empty the card falls back to the discovered entry title, so a tile can never end up nameless.
+
+This is mainly worth it on dashboards built from many similar instances, where "Kitchen — West blind" and "Kitchen — East blind" read better than the entry titles alone, and where you'd otherwise be hand-writing each one.
+
+Existing string `name` values are untouched and need no migration.
 
 ### Icon tap behavior and the icon shape (v2.15.0)
 
@@ -125,6 +143,18 @@ When you do keep the controls, the tile measures its own width (a CSS container 
 
 ---
 
+### Drag to set position and tilt (v2.15.0)
+
+The position bar and the tilt bar are both draggable. Press anywhere on the track and slide — the fill and the percentage follow your finger live, and the move is only committed when you let go. Before v2.15.0 these were click-to-set only: a single tap jumped the cover to that point with no way to preview or adjust before committing.
+
+Because the preview is client-side, dragging doesn't spray a command per pixel at the cover; one command goes out on release. Releasing outside the track, or cancelling the gesture, commits nothing.
+
+A drag is treated as an ordinary interactive move, not a forced one, so it engages manual override on the same terms a click always did — your existing override behaviour is unchanged. On integration builds new enough to expose the combined `set_axes` service the card sends position and tilt together; on older builds it falls back to the per-axis services, so the control works either way.
+
+The same drag behaviour applies to the position bars in the [panel card](Panel-Card#cover-positions) and the more-info dialog.
+
+---
+
 ### Tilt bar (venetian)
 
 For venetian covers — where the slats tilt independently of the carriage — the tile renders an inline `TILT %` mini-bar beneath the position. It reads the cover's live `current_tilt_position` and commands the slat angle through the integration's `set_tilt` service; click or drag to set the angle.
@@ -135,13 +165,38 @@ The bar only appears when the integration exposes a tilt sensor (`sensor.<instan
 
 ## Cover Group tile
 
-Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry (introduced in integration v2.28.0) instead of an ordinary cover entry and the tile switches to a different layout entirely — a group has no `↑■↓` controls, no pipeline winner to badge, and no more-info dialog to open, since it drives other covers rather than being one itself:
+Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry (introduced in integration v2.28.0) instead of an ordinary cover entry and the tile switches to a different layout entirely — a group has no `↑■↓` controls and no pipeline winner to badge, since it drives other covers rather than being one itself:
 
 - The group's title, its aggregate state (open / closed / mixed) and average position across members.
 - A "N/M" badge counting how many of the group's members the group is currently driving, versus the full member roster.
 - A scene `<select>` (Auto, All Open, All Closed, Privacy) and a lock toggle, both wired straight to the group's entities.
 
-None of the tile card's `show_position`, `show_controls`, `show_badge`, `badges`, or tilt options apply to a group entry — the group tile ignores them. See [Panel Card → Cover Group entries](Panel-Card#cover-group-entries) for the fuller group view (member roster, automation toggle, clear-overrides button) the full panel card renders for the same entry.
+### Full control surface (v2.15.0)
+
+Up to v2.14.0 the group tile was mostly a readout — for the member roster, the automation toggle, or the clear-overrides button you had to go to the [panel card](Panel-Card#cover-group-entries) or the integration itself. From v2.15.0 the tile and its dialog carry the whole surface:
+
+- **Member automation toggle** — turn adaptive control on or off for every member at once.
+- **Clear member overrides** — release manual overrides across the group in one action.
+- **Per-member rows** — each member's own state, position, and controls, without leaving the tile.
+- **Member badges** — member overrides roll up onto the group beside the "N/M" count, so you can see at a glance that *someone* in the group is overridden.
+
+Five options gate them, each defaulting to **true**, so an existing group tile picks the full surface up with no config change:
+
+```yaml
+show_scene_select: true      # the scene <select>
+show_lock: true              # the lock toggle
+show_automation: true        # the member-automation toggle
+show_clear_overrides: true   # the clear-member-overrides button
+show_member_badges: true     # roll member overrides up as badges beside "N/M"
+```
+
+`show_clear_overrides: false` is the one worth reaching for deliberately — on a shared or wall-mounted dashboard it keeps a passer-by from clearing everyone's overrides with one tap.
+
+### Automation button colour (v2.15.0)
+
+The Automation button is coloured by what the group's members are actually doing, not by a single group-level flag. It reduces every member's automation state to one of **all**, **some**, **none**, or **unknown**, so a group where you disabled adaptive control on just one blind reads differently from one where it's off everywhere. Before this, a partially-automated group was indistinguishable from a fully-automated one.
+
+The tile card's `show_position`, `show_controls`, `show_badge`, `badges`, and tilt options do not apply to a group entry — the group tile ignores them. The [panel card](Panel-Card#cover-group-entries) still renders the same entry in its fuller group view.
 
 ---
 
