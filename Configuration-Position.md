@@ -4,7 +4,7 @@
 
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
-| Default Position | 60 | 0–100 | Cover position when sun is not in front of the window |
+| Default Position | 100, or 0 for awnings | 0–100 | Cover position when sun is not in front of the window. A new instance starts with the cover out of the way: 100 for blinds, tilts, venetians and the rest; 0 for awnings, where 0 means retracted. |
 | Sunset Position | _none_ | 0–100 | Cover position from sunset to sunrise. Clear the slider to fall back to the Default Position. |
 | End-of-Window Position | _none_ | 0–100 | Cover position to set when the operational **end time** is reached, regardless of astronomical sunset. Clear the slider to disable. *Added in v2.29.0 — see [End-of-window position](#end-of-window-position) below.* |
 | Use My Preset at Sunset | False | | Send the Somfy My position command instead of the Sunset Position value |

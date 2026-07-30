@@ -78,7 +78,9 @@ Everything you didn't touch keeps its default and can be tuned at any time from 
 
 ### Migration from older versions
 
-Adaptive Cover Pro migrates older config entries automatically on first load after an upgrade — no manual reconfiguration is needed and no option keys are renamed. The migrations convert dimensions from centimetres to metres, seed defaults for upgrading installs (My-preset entities, position matching, weather override), and fold the legacy force-override config into custom-position slot 5. Existing instances keep working unchanged.
+Adaptive Cover Pro migrates older config entries automatically on first load after an upgrade — no manual reconfiguration is needed and no option keys are renamed. The migrations convert dimensions from centimetres to metres, seed defaults for upgrading installs (My-preset entities, position matching, weather override), set a Default Position on instances created without one, and fold the legacy force-override config into custom-position slot 5.
+
+One of those does move covers. An instance created without a Default Position was falling back to 0%, which parks the cover fully closed, and it now gets its cover type's open position instead. A blind that has been sitting closed will open to 100% the next time no other rule matches. Awnings see no change in practice: their default is 0% either way, and on an awning 0% means retracted.
 
 ### Example summary
 
@@ -93,10 +95,10 @@ How It Decides
 ☀️ Tracks the sun (azimuth 180°, ±90°/90° field of view) and calculates position
    to block direct sunlight.
 🕒 from 07:30 until 20:00. After end time/sunset → 0%.
-🌙 Default (no rule matches) → 60%
+🌙 Default (no rule matches) → 100%
 
 Position Limits
-Range: 0%–100% · Default: 60% · Min change: 2% · Min interval: 2 min
+Range: 0%–100% · Default: 100% · Min change: 2% · Min interval: 2 min
 
 Decision Priority (highest wins, ✅ active ❌ not configured)
 ❌Weather(90) → ❌Manual(80) → ❌Motion(75) → ❌Cloud(60)
