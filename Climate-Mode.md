@@ -11,6 +11,16 @@ Climate mode enables the Climate handler (priority 50), which sits above glare z
 
 **Fall-through on comfortable sunny days:** When someone is home, the temperature is within the comfortable range, and it's a sunny day, Climate has no heating or cooling work to do and deliberately returns no result. The pipeline falls through to the Glare Zone handler (priority 45), which lowers the blind further if a floor zone is in the sun's path, and then the Solar handler (priority 40) for standard sun-tracking. This means sun-position calculations live in a single place rather than being duplicated inside Climate. The Decision Trace will show `climate: matched=False, reason=deferred glare-control to solar/glare handlers` in this case.
 
+#### Which temperature decides the season
+
+Two things trip people up here, and both surface the same way: it is clearly hot outside, but the status still reports the comfort range.
+
+**Only one sensor drives the season.** The winter/summer decision reads a single temperature, and by default that is the **Indoor Temperature Entity**. Each cover exposes an `Outside Temperature` switch that hands the season decision to the **Outdoor Temperature Entity** instead — but that entity is disabled by default in the registry, so you have to enable it first (the cover's device page → "+N entities not shown") before you can turn it on. Until then, 35 °C outside means nothing to the season if the room is sitting at 23 °C.
+
+**Summer needs both gates.** Summer is `driving temperature > Maximum Comfort Temperature` **AND** `outdoor temperature > Outdoor Temperature Threshold`. Winter carries no second gate — it is just `driving temperature < Minimum Comfort Temperature`. Set the Outdoor Temperature Threshold higher than it actually gets outside and summer never activates, however warm the room is.
+
+The **Climate Status** sensor's attributes show what the integration sees: `indoor_temperature`, `outdoor_temperature`, and `temp_switch` (`false` means indoor is driving). The diagnostics download adds `climate_conditions.is_summer` and `is_winter` next to them.
+
 ```mermaid
 graph TD
   A[("fa:fa-sun Sun data")] --> PIPE
