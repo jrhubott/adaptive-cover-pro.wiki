@@ -77,6 +77,8 @@ Custom-position [Minimum Mode](Configuration-Custom-Position) is a pipeline-laye
 
 If you need automations to honour the active floor, call `adaptive_cover_pro.set_position` instead. It clamps the requested position up to the highest active minimum-mode floor before sending the command. Tilt is not affected.
 
+Note that a direct `cover.set_cover_position` also marks the cover as manually overridden, and since v2026.8.0 that engages the priority rule described in [Priority and manual moves](Configuration-Custom-Position#priority-and-manual-moves): a floor at or below Manual Override's priority — including the **default 77** — will not pull the cover back afterwards either. Give the slot a priority above Manual Override if you want the floor to reassert itself after a bypassing command.
+
 ### Response Time and Control Delays
 
 **Time window transitions (start/end times):** covers respond within 1 minute. Log messages show `"Time window state changed: inactive → active"` when transitions occur.
