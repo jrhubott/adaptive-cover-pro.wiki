@@ -1,10 +1,10 @@
 ## Templated Thresholds
 
-Nine numeric threshold fields accept a Home Assistant Jinja2 template in place of a fixed number. Type a template into the field and Adaptive Cover Pro renders it to a number once per update cycle, so the threshold can follow a season, a sensor, an `input_number` helper, or any other state you can express in a template, without an external automation calling a service.
+Every numeric threshold field in the table below accepts a Home Assistant Jinja2 template in place of a fixed number. Type a template into the field and Adaptive Cover Pro renders it to a number once per update cycle, so the threshold can follow a season, a sensor, an `input_number` helper, or any other state you can express in a template, without an external automation calling a service.
 
-A tenth field, the **Motion Occupancy Template** on the Automation screen, takes a *condition* template (truthy/falsy) rather than a number. It is documented at the bottom of this page.
+A separate field, the **Motion Occupancy Template** on the Automation screen, takes a *condition* template (truthy/falsy) rather than a number. It is documented at the bottom of this page.
 
-> Numeric threshold templates shipped in **v2.28.0**. The boolean-state templates (Is Sunny / Presence / Is Raining / Is Windy) shipped in **v2.29.0** — see [Boolean-state templates](#boolean-state-templates) below.
+> Numeric threshold templates shipped in **v2.28.0**; threshold fields added since then — the hysteresis release edges and the extreme-heat threshold — accepted a template from the release that introduced each field. The boolean-state templates (Is Sunny / Presence / Is Raining / Is Windy) shipped in **v2.29.0** — see [Boolean-state templates](Templated-Thresholds#boolean-state-templates) below.
 
 **Referring to this cover's own entities.** Every field on this page — numeric and boolean alike — renders with an `acp` namespace that resolves this instance's own entities by name, so you can write `{{ is_state(acp.sun_infront, 'on') }}` instead of pasting a long, install-specific entity ID that breaks the next time something gets renamed. The full key list, the exclusion rule, and the loop hazards are on [Template Self-References](Template-Self-References).
 
@@ -12,17 +12,29 @@ A tenth field, the **Motion Occupancy Template** on the Automation screen, takes
 
 ### Which fields accept a template
 
+This table is the complete list. If a numeric threshold field is not on it, it takes a plain number only.
+
 | Screen | Field |
 | ------ | ----- |
 | [Climate → Light & Cloud](Configuration-Climate) | Lux Threshold |
 | [Climate → Light & Cloud](Configuration-Climate) | Irradiance Threshold |
 | [Climate → Light & Cloud](Configuration-Climate) | Cloud Coverage Threshold |
+| [Climate → Light & Cloud](Configuration-Climate) | Lux Release Threshold |
+| [Climate → Light & Cloud](Configuration-Climate) | Irradiance Release Threshold |
+| [Climate → Light & Cloud](Configuration-Climate) | Cloud Coverage Release Threshold |
 | [Climate → Temperature & Climate](Configuration-Climate) | Minimum Comfort Temperature |
 | [Climate → Temperature & Climate](Configuration-Climate) | Maximum Comfort Temperature |
 | [Climate → Temperature & Climate](Configuration-Climate) | Outdoor Temperature Threshold |
+| [Climate → Temperature & Climate](Configuration-Climate) | Extreme Heat Threshold (Outside) |
+| [Climate → Temperature & Climate](Configuration-Climate) | Low Temperature Release Threshold |
+| [Climate → Temperature & Climate](Configuration-Climate) | High Temperature Release Threshold |
+| [Climate → Temperature & Climate](Configuration-Climate) | Outside Temperature Release Threshold |
+| [Climate → Temperature & Climate](Configuration-Climate) | Extreme Heat Release Threshold |
 | [Weather Safety](Configuration-Weather-Safety) | Wind Speed Threshold |
 | [Weather Safety](Configuration-Weather-Safety) | Rain Rate Threshold |
 | [Weather Safety](Configuration-Weather-Safety) | Wind Direction Tolerance |
+
+Seven of these are **release thresholds** — the optional hysteresis counterparts that sit directly beneath their activate threshold on the same screen, and stop a trigger from chattering across its edge. They are blank by default, which means the smoothing is off; a template works in one exactly as it does in the activate field above it.
 
 A plain number still works in every one of these fields. Templating is opt-in: leave a number and nothing changes.
 
