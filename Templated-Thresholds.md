@@ -6,6 +6,8 @@ A tenth field, the **Motion Occupancy Template** on the Automation screen, takes
 
 > Numeric threshold templates shipped in **v2.28.0**. The boolean-state templates (Is Sunny / Presence / Is Raining / Is Windy) shipped in **v2.29.0** — see [Boolean-state templates](#boolean-state-templates) below.
 
+**Referring to this cover's own entities.** Every field on this page — numeric and boolean alike — renders with an `acp` namespace that resolves this instance's own entities by name, so you can write `{{ is_state(acp.sun_infront, 'on') }}` instead of pasting a long, install-specific entity ID that breaks the next time something gets renamed. The full key list, the exclusion rule, and the loop hazards are on [Template Self-References](Template-Self-References).
+
 ---
 
 ### Which fields accept a template
@@ -149,5 +151,6 @@ If the bearing sensor drops out, the template falls back to speed alone so the c
 - [Climate](Configuration-Climate): the lux, irradiance, cloud, and temperature threshold fields
 - [Weather Safety](Configuration-Weather-Safety): the wind and rain threshold fields
 - [Automation](Configuration-Automation): the Motion Occupancy Template field
+- [Template Self-References](Template-Self-References): the `acp` namespace for referring to this cover's own entities from any of these fields
 - [Dynamic Temperature Thresholds](Advanced-Use-Cases-Dynamic-Temperature-Thresholds): a worked example, and when to prefer the `set_climate` service instead
 - [Debug & Diagnostics](Configuration-Debug-Diagnostics): reading the resolved values

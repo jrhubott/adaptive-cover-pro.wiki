@@ -39,6 +39,7 @@
 - [Weather Safety](Configuration-Weather-Safety)
 - [Climate](Configuration-Climate)
 - [Templated Thresholds](Templated-Thresholds)
+- [Template Self-References](Template-Self-References)
 - [Blindspot](Configuration-Blindspot)
 - [Summary Screen](Configuration-Summary-Screen)
 - [Debug & Diagnostics](Configuration-Debug-Diagnostics)
