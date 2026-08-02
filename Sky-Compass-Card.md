@@ -26,7 +26,7 @@ If you only have one ACP instance and want everything at a glance, the full [Pan
 - **One FOV wedge per entry**, color-coded from a fixed palette (blue, orange, green, red, purple, teal, pink, wrapping at 8). Wedges are translucent so overlapping areas darken, a useful visual cue when two windows share a direction.
 - **One window-normal arrow per entry** in the matching color.
 - **One blind-spot wedge per entry** (hatched, matching color).
-- **One cover-closure wedge per entry**: an inner fill showing how closed each cover currently is.
+- **One cover-closure wedge per entry**: an inner fill showing how much sun each cover is currently blocking. From **v2.16.0** the polarity comes from the integration's per-axis `open_blocks_sun` flag rather than from a cover-type test, which fixes oscillating awnings drawing their wedge backwards — they block sun by *extending*, but weren't recognised as an awning type. The [tile and panel position bars](Tile-Card#position-bars-draw-coverage-not-openness-v2160) now read the same flag, so bar and wedge finally agree.
 - **Shared layers** (drawn once): today's sun path, sunrise / sunset markers, cardinal labels, moon (opt-in), concentric grid rings.
 - **Legend + stats**: in multi-entry mode, the legend lists each entry's title with a live glyph and FOV status — the sun glyph glows only inside the FOV, the moon glyph shows its real phase, and the window entry is a slim arrow. When a cover's physical position diverges from its target, a second legend row appears showing the actual position. The stats block shows one compact row per window with γ (gamma) and window azimuth.
 

@@ -22,6 +22,11 @@ entry_id: YOUR_CONFIG_ENTRY_ID           # required; pick from the visual editor
 name: Living room                        # optional; override the discovered title. Also accepts a parts array — see "Composite tile names"
 icon: mdi:blinds-horizontal              # optional; override the auto-resolved cover icon
 cover: cover.living_room                 # optional; explicit cover entity when the entry manages several
+covers:                                  # optional; which position rails to render, and in what order (see "One rail per managed cover")
+  - cover.day_shade
+  - cover.night_shade
+controls_cover: cover.night_shade        # optional; point the ↑■▼ buttons at one cover when the entry manages several
+controls_axis: position                  # optional; defaults to position. Which discovered axis the ↑■▼ buttons drive
 show_position: true                      # optional; defaults to true
 show_state: true                         # optional; defaults to true. Localized state ("Open"/"Opening"/"Unavailable") alongside position
 show_decision_summary: false             # optional; render the plain-English summary under the title
@@ -143,6 +148,46 @@ When you do keep the controls, the tile measures its own width (a CSS container 
 
 ---
 
+### One rail per managed cover (v2.16.0)
+
+An entry that manages more than one cover — a day/night shade in the integration's `dual_entity` model, or a bank of shades on a single entry — used to render the first managed cover only. The other covers had no readout and no control on the tile at all.
+
+From v2.16.0 every managed cover gets its own draggable rail, stacked in the space the single bar used to occupy, each with its own drag state, glyph label, and target tick. No config change is needed; a tile whose entry manages one cover looks exactly as it did.
+
+Three options tune it:
+
+```yaml
+covers:                            # rail order and subset — omit a cover to hide its rail
+  - cover.night_shade              # listed first, so it draws on top
+  - cover.day_shade
+controls_cover: cover.night_shade  # which cover the ↑■▼ buttons drive
+controls_axis: position            # which axis they drive (position, tilt, …)
+```
+
+`covers` is edited by a sortable list in the visual editor and is threaded into the more-info dialog, so the dialog's rails match the tile's. All three default to today's behaviour: every managed cover renders in the integration's own order, and the buttons drive the resolved cover's position axis.
+
+---
+
+### Position bars draw coverage, not openness (v2.16.0)
+
+A full bar now means **the cover is blocking the most sun**, not that the cover is open.
+
+For a blind these are the same thing, so nothing appears to change. For an awning or an oscillating awning they are opposites — opening an awning extends it and blocks *more* sun — so those bars read inverted from how they did in v2.15.0 and earlier.
+
+The polarity comes from the integration's per-axis `open_blocks_sun` flag rather than from the cover-type string, applied as a single render-time transform. This settles a long-standing disagreement with the [sky compass](Sky-Compass-Card), which has always drawn coverage: before v2.16.0 the same awning could show a nearly-full bar and a nearly-empty wedge at the same moment.
+
+The numeric readout above the bar is unaffected — it stays the integration's own position value.
+
+---
+
+### Battery level (v2.16.0)
+
+A cover with a battery reports it on the tile icon and in the more-info dialog. The card looks for a battery sensor on the cover's own device, and falls back to a `battery_level` attribute where the integration exposes one directly. Nothing is shown for a mains-powered cover with no battery sensor.
+
+At or below **20%** the readout turns red. A battery sensor that stops reporting counts as low rather than being quietly dropped, so a dead sensor doesn't read as a healthy cover. When an entry manages several covers the tile shows the worst cell across them — the one you'd need to change first.
+
+---
+
 ### Drag to set position and tilt (v2.15.0)
 
 The position bar and the tilt bar are both draggable. Press anywhere on the track and slide — the fill and the percentage follow your finger live, and the move is only committed when you let go. Before v2.15.0 these were click-to-set only: a single tap jumped the cover to that point with no way to preview or adjust before committing.
@@ -216,6 +261,18 @@ Each tile carries exactly one contextual badge, derived from the integration's p
 | `Custom · Table extension · 60% floor` (purple) | A custom-position slot is constraining the cover. The friendly name comes from the slot's bound binary sensor (integration v2.22.1+); falls back to `Custom #N · 60%`. `floor` appears only when the configured floor is actively raising the position above the autonomous calculation right now. |
 | `Solar tracking` (green) | Solar tracking is the active handler. |
 | `Occupancy` (yellow) | Occupancy-timeout is holding position. |
+
+### Every badge explains itself on hover (v2.16.0)
+
+Badge labels are abbreviated to fit the tile's width — a Manual badge carrying a countdown drops its `Manual ·` prefix down to a bare clock, and a custom-position badge with a slot name drops `Custom ·` down to the slot name alone. That keeps the tile narrow but leaves the label short of its full meaning.
+
+From v2.16.0 hovering any badge states what it means in full, for every badge kind in the table above rather than only the ones that read as cryptic. The custom-position tooltip assembles itself from whichever of slot name, percentage, and floor mode apply to that particular badge.
+
+### Badge colours follow your theme (v2.16.0)
+
+Badge and floor-chip colours used to be literal hex values tuned against a light background, which meant several of them were hard to read on a dark theme — `custom_position` measured 1.6:1 contrast on Home Assistant's dark theme, well under the 4.5:1 floor these badges are meant to clear.
+
+Backgrounds and text now mix against the theme's own `--primary-text-color`, landing at 6.1:1 in the worst case. Because the colour is derived from the theme rather than from the OS's light/dark preference, a custom HA theme is followed correctly instead of guessed at.
 
 ### Resume from the badge (v2.1.0)
 
