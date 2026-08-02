@@ -13,7 +13,7 @@ Reach for a Building Profile when several covers in the same building share the 
 - One weather entity, lux/irradiance sensor, or cloud-coverage sensor feeding every room.
 - A single outside-temperature sensor used by every cover's climate logic.
 - Shared rain/wind safety sensors.
-- A common daytime-gate sensor or custom sunrise/sunset time entities.
+- A common daytime-gate or sun-tracking-gate sensor, or custom sunrise/sunset time entities.
 
 If each cover genuinely has its own sensors, you don't need a profile.
 
@@ -26,6 +26,7 @@ A profile carries the **building-wide** inputs:
 - **Weather & safety** — weather entity, rain and wind sensors, severe-weather sensors, and the *is raining* / *is windy* sensors, templates, and combine modes.
 - **Light & cloud** — lux and irradiance sensors, cloud-coverage sensor, and the *is sunny* sensor/template and mode.
 - **Climate & timing** — the outside-temperature sensor, the daytime-gate sensor/template and mode, and custom sunrise/sunset time entities.
+- **Sun tracking** — the [sun-tracking-gate](Configuration-Sun-Tracking#sun-tracking-gate) sensor/template and mode. "Is the air conditioning running?" is a building-level answer, so it belongs here rather than on each window.
 
 It deliberately does **not** hold per-installation values: comfort/temperature thresholds, lux/irradiance thresholds, presence entities, and sunrise/sunset offsets stay on each cover, because those are room-specific rather than building-wide.
 

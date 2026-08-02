@@ -40,6 +40,7 @@
 - Optional return to default position when automatic control is disabled
 - [Start / end time window](Configuration-Automation) (fixed clock times or driven by sensors / `input_datetime`)
 - **[Daytime gate](Configuration-Position#daytime-gate-sunsetsunrise)** for sunset/sunrise: gate the close on a binary sensor or template so it follows real darkness rather than the clock
+- **[Sun tracking gate](Configuration-Sun-Tracking#sun-tracking-gate)**: gate sun tracking itself on a binary sensor or template — track only while the AC is cooling, say. Unlike the daytime gate it suppresses only solar positioning; the chain falls through to the default position and everything else keeps running
 - **[End-of-window close position](Configuration-Position#end-of-window-position)**: a fixed position applied when the operational end time is reached, independent of sunset
 - Minimum position change and minimum interval between moves
 - **[Custom positions](Configuration-Custom-Position)**: up to 10 sensor-triggered positions, each with its own priority (1–100; a slot at 100 carries safety semantics)

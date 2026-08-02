@@ -14,7 +14,7 @@ Every cover position decision runs through a **shared override pipeline** of nin
 | 60 | **Cloud suppression** | Lux, irradiance, cloud coverage, or weather state indicates no direct sun; solar tracking is skipped and cover returns to default |
 | 50 | **Climate** | Active when Climate mode is enabled: applies temperature/presence/light strategy (see below); defers sun-tracking decisions to glare zone and solar handlers |
 | 45 | **Glare zone** | Vertical blinds only: sun would reach a named floor zone; cover extends further than solar tracking alone to shield that area |
-| 40 | **Solar** | Active when sun is within the window's field of view and elevation limits: uses calculated sun-tracking position |
+| 40 | **Solar** | Active when sun is within the window's field of view and elevation limits, and the [sun tracking gate](Configuration-Sun-Tracking#sun-tracking-gate) (if configured) is open: uses calculated sun-tracking position |
 | 0 | **Default** | Final fallback: returns the configured default position (or sunset position if applicable) |
 
 #### Sensor priority: irradiance, lux, and weather

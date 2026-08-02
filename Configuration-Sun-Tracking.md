@@ -2,7 +2,7 @@
 
 ![Field of View and Blind Spot diagram](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro/main/images/diagram_fov.svg)
 
-> **Where these fields live:** **Window Azimuth**, **Field of View**, and **Shaded Distance** moved from the Sun Tracking step to the **Geometry** step in v2.28+ (#778). They're documented here because they shape sun tracking, but you'll configure them on the Geometry step (see your cover type's configuration page). The elevation limits, blind-spot/glare toggles, and Minimize Movements options below remain on the Sun Tracking step.
+> **Where these fields live:** **Window Azimuth**, **Field of View**, and **Shaded Distance** moved from the Sun Tracking step to the **Geometry** step in v2.28+ (#778). They're documented here because they shape sun tracking, but you'll configure them on the Geometry step (see your cover type's configuration page). The elevation limits, blind-spot/glare toggles, the sun tracking gate, and Minimize Movements options below remain on the Sun Tracking step.
 
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
@@ -13,6 +13,9 @@
 | Maximum Elevation | None | 0–90 | Sun must be below this angle for tracking to activate |
 | Enable Blind Spot | False | | Enables the [Blind Spot](Configuration-Blindspot) step: define an angular range where an obstruction blocks direct sun |
 | Enable Glare Zones | False | | Enables the [Glare Zones](Configuration-Glare-Zones) step (vertical blinds only): protect named floor areas from direct sun |
+| Sun tracking gate sensors | _none_ | | Optional binary sensors that decide whether to sun-track right now — see [Sun tracking gate](Configuration-Sun-Tracking#sun-tracking-gate) below |
+| Sun tracking gate template (optional) | _none_ | | A Jinja template; truthy = track |
+| Sun tracking gate template logic | OR | | How the template combines with the sensors — `OR` or `AND` |
 | Minimize Movements | False | | Opt-in. Snaps sun tracking to a few fixed coverage levels instead of following the sun continuously — far fewer motor movements. See [Minimize Movements](Configuration-Sun-Tracking#minimize-movements) below |
 | Maximum Coverage Steps | 1 | 1–10 | Only used when *Minimize Movements* is on. How many distinct positions the cover may use to reach full coverage. `1` = jump straight to full coverage |
 
@@ -51,6 +54,64 @@ Tick the button and submit. The integration fills **Field of View Left** and **F
 A deeper reveal (or a narrower window) blocks direct sun sooner on each side and produces a tighter FOV; a wide, shallow window produces a wider one.
 
 > **Upgrading from a version before v2.28.0?** The earlier formula under-reported the angle by roughly half. Re-open the Geometry step for any cover you configured from measurements and confirm the FOV looks right after upgrading.
+
+## Sun tracking gate
+
+*Added in v2026.8.0.* Sun tracking is normally either on or off for a cover. The **sun tracking gate** lets binary sensors or a Jinja template decide *when* it applies — track only while your air conditioning is calling for cooling, only while someone is home, only on weekdays.
+
+Configured on the **Sun Tracking** step:
+
+| Field | Default | Meaning |
+| ----- | ------- | ------- |
+| **Sun tracking gate sensors** | _none_ | One or more binary sensors (or `input_boolean` / `switch` / `schedule`). `on` = track. Any one being `on` is enough. |
+| **Sun tracking gate template (optional)** | _none_ | A Jinja template; truthy = track. |
+| **Sun tracking gate template logic** | OR | How the template combines with the sensors — `OR` (either says track) or `AND` (both must). |
+
+Leave all three unset — the default — and nothing changes: the cover tracks whenever **Enable Sun Tracking** is on. The gate only ever narrows that.
+
+**What happens while the gate is closed:** the solar handler declines, and the decision chain simply carries on to whatever sits below it — normally the default position. The cover is *not* forced anywhere, and the operating window stays open.
+
+### Example: track only while the AC is cooling
+
+```jinja
+{{ is_state('climate.upstairs_zone', 'cool') }}
+```
+
+Use the thermostat's **mode** (`cool`) rather than its `hvac_action` (`cooling`). Mode is stable and changes seasonally; `hvac_action` follows the compressor, which cycles every few minutes and would move your covers with it.
+
+### How this differs from the daytime gate
+
+Both take sensors plus a template, but they answer different questions and have different blast radii.
+
+| | Sun tracking gate | [Daytime gate](Configuration-Position#daytime-gate-sunsetsunrise) |
+| --- | --- | --- |
+| Question | "Should the cover sun-track right now?" | "Is it day or night?" |
+| When closed | Solar positioning is skipped; the chain falls through | The operating window closes and the sunset position is applied |
+| Also affects | Glare zones drop their sun-tracking-only limits (below) | Climate mode, glare zones, cloud suppression and motion timeout all stop too |
+
+Reach for the daytime gate when you want the *close* to follow real darkness. Reach for the sun tracking gate when you want everything else to keep working and only the sun-following to pause.
+
+### What it does and doesn't touch
+
+Unaffected while the gate is closed: **climate mode**, **motion timeout**, **manual override**, **custom position** slots, **weather safety**, and the operating window.
+
+One thing does change: **glare zones** keep running, but they drop their sun-tracking-only limits — *Min Position During Sun Tracking* and the `sun only` position/tilt clamps. Those exist to shape the cover *while it is following the sun*, so with tracking paused they no longer apply and the glare position is weighed against the default instead. If you use glare zones together with a gate, this is the behaviour to expect.
+
+### Sensor-outage resilience
+
+The gate never fails closed. If every configured sensor (and the template, when used) goes `unavailable` or `unknown` at once, it holds its **last-known verdict for two minutes** so a brief dropout — a Zigbee blip, a restart of the source integration — doesn't disturb the cover. If nothing recovers inside that window, the gate gives up its opinion and **sun tracking resumes**, exactly as if no gate were configured.
+
+That direction is deliberate: an unavailable thermostat should never silently leave a cover un-shaded on a hot afternoon.
+
+### Reading the decision trace
+
+When the gate stops solar, the solar handler still appears in the decision trace with a reason, rather than vanishing from it — so you can tell *"the gate is closed"* apart from *"sun tracking is turned off"* and from *"the sun isn't on this window"*. The [Panel card](Panel-Card) and the diagnostic sensors show the same reason.
+
+### Building-wide gating
+
+"Is the AC running?" is usually one answer for the whole house, not a per-window measurement — so the gate is [Building Profile](Building-Profile)-owned. Set it once on the profile and every linked cover inherits it; a cover that needs its own answer overrides it locally, like any other shared sensor.
+
+---
 
 ## Minimize Movements
 
