@@ -108,7 +108,9 @@ Position Calibration maps a **calculated position (input)**, what the integratio
 
 **Direction always flows Input → Output.** The integration calculates a desired position (input); your mapping transforms it into the command actually sent to the cover (output). Getting this backwards produces a mirrored curve; if your cover closes when it should open, swap the two lists.
 
-Enable calibration with the **Enable Position Calibration** toggle on the Position page, then configure it in the Position Calibration step.
+Enable calibration with the **Enable Position Calibration** toggle on the Position page, then configure it under **Options → Calibration → Position Calibration**.
+
+> **Moved.** This step used to sit at the top level of the options menu. It now lives under **Calibration**, alongside [Travel Time Calibration](Travel-Time-Calibration) — which measures how long a cover takes to move, rather than remapping where it goes.
 
 **When to use:**
 - Covers that don't respond across the full 0–100% range

@@ -19,7 +19,7 @@ For new instances created against a cover that has an attached HA device, the en
 | Entity ID | `cover.{title_slug}_managed` (single source) or `cover.{title_slug}_managed_{source}` (multi-source instances) |
 | Friendly name | `{Title} Managed` or `{Title} Managed ({source label})` |
 | State | Mirrors the source cover (`open`, `opening`, `closing`, `closed`, etc.) |
-| Attributes | Pass-through from the source (`current_position`, `current_tilt_position`, supported features) |
+| Attributes | Pass-through from the source (`current_position`, `current_tilt_position`, supported features) — except mid-move, see below |
 | `unique_id` | `{entry_id}_proxy_{slugified_source_entity_id}` — stable across renames |
 
 The proxy advertises only the features its source advertises, so a position-only cover gets a proxy that exposes position, an open/close-only cover gets a proxy without a position slider, and a tilt-capable cover gets a proxy with both axes.
@@ -68,3 +68,11 @@ If you turned the proxy on under v2.21.2 and you want the cleaner `_managed` ent
 - [Runtime Configuration Services](Runtime-Configuration-Services) — `adaptive_cover_pro.set_position` is the scripted equivalent of what the proxy does for dashboards.
 - [Position](Configuration-Position#position-limits) — where Min Position and the "Apply Min only during sun tracking" toggle live.
 - [Custom Position](Configuration-Custom-Position) — min-mode floors on a per-slot basis stack with the global min in the same clamp.
+
+### Animated movement
+
+If the source cover has a measured or hand-entered travel time, the proxy reports the **modelled position while the cover is moving**, instead of repeating the source's last reading. Because the proxy is an ordinary Home Assistant cover entity, this makes *any* cover card pointed at it animate the movement — including the stock HA Cover card and mushroom-cover-card, neither of which knows anything about Adaptive Cover Pro.
+
+This matters most for covers that report position rarely or not at all, which are exactly the ones a card can otherwise only draw as jumping from closed to open. Nothing needs enabling beyond the proxy itself and a travel time — see [Travel Time Calibration](Travel-Time-Calibration).
+
+The modelled position is a model, not a reading: a cover that jams halfway is still drawn as arriving. It gives way to the real reading the moment the move ends.

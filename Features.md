@@ -15,6 +15,7 @@
 - **[Tilt-only covers](Configuration-Tilt)** (Z-Wave, some KNX): entities that expose only `SET_TILT_POSITION` are routed through `set_cover_tilt_position` automatically, regardless of the configured cover type
 - **[Inverse state](Cover-Types)** support for covers that report position with reversed semantics
 - **[Oscillating awning pivot offset](Configuration-Oscillating-Awning#pivot-offset-standoff-from-the-glass)**: model the arm housing's standoff from the glass (0–2 m) so the dropped fabric shades lower on the pane at low sun
+- **[Travel time calibration](Travel-Time-Calibration)**: measures how long each cover takes to traverse its range — each direction separately, with actuator start delay held apart — so dashboards can animate movement instead of jumping to the end. Covers whose state Home Assistant only assumes (Somfy RTS and kin) cannot be measured and take a hand-entered time instead. With the [proxy cover](Proxy-Cover-Entity) enabled, any cover card animates without needing to know anything about Adaptive Cover Pro.
 
 ### Safety & overrides
 

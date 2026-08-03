@@ -32,6 +32,7 @@
 - [Sun Tracking](Configuration-Sun-Tracking)
 - [Position](Configuration-Position)
 - [Position Matching](Configuration-Position-Matching)
+- [Travel Time Calibration](Travel-Time-Calibration)
 - [Glare Zones](Configuration-Glare-Zones)
 - [Automation](Configuration-Automation)
 - [Custom Position](Configuration-Custom-Position)

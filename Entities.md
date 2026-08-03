@@ -15,7 +15,7 @@ Where `{device_name}` is the slugified version of the device name you configured
 
 The entities below are created for every cover instance unless the row says otherwise — a few are gated on a feature or a cover type, and those carry their condition inline.
 
-> **Looking for diagnostic sensors?** The full reference for every diagnostic sensor and binary sensor the integration exposes — `decision_trace`, `control_status`, `last_cover_action`, `last_skipped_action`, `sun_position`, `position_verification`, `motion_status`, and more — lives on [Diagnostic Sensors](Diagnostic-Sensors).
+> **Looking for diagnostic sensors?** The full reference for every diagnostic sensor and binary sensor the integration exposes — `decision_trace`, `control_status`, `last_cover_action`, `last_skipped_action`, `sun_position`, `position_verification`, `motion_status`, `travel_calibration`, and more — lives on [Diagnostic Sensors](Diagnostic-Sensors).
 
 > **Referring to these entities from a template field?** Don't paste the entity ID — it changes if the entity, device, or area is ever renamed. Option templates get an `acp` namespace that resolves this instance's own entities by a stable name: `{{ is_state(acp.sun_infront, 'on') }}`. See [Template Self-References](Template-Self-References) for the full key list.
 

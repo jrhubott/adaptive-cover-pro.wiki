@@ -215,3 +215,7 @@ State: `on` when any controlled cover's actual position differs from the target 
 ---
 
 **Note:** Motion and climate sensors are only created when the corresponding features are configured. The `position_mismatch` binary sensor is created for all devices but is disabled by default; enable it in the entity registry if you want to track position drift.
+
+### Showing movement on a dashboard
+
+RTS covers report no position, so a card has nothing to draw between closed and open. [Travel Time Calibration](Travel-Time-Calibration) closes that gap — but an RTS cover cannot be *measured*, because it reports arrival the instant it is commanded. Enter its travel time by hand instead (**Options → Calibration → Travel Time → Enter times manually**); a stopwatch and one full close is enough.

@@ -199,6 +199,21 @@ See [Position Verification](Position-Verification) for the reconcile loop's full
 
 `on` when any managed cover's reported position diverges from the integration's target by more than the configured tolerance. **Disabled by default** — enable it in the entity registry when you want a single alert flag.
 
+#### sensor.{device}_travel_calibration
+
+**State:** the lifecycle of the last (or current) [travel-time calibration](Travel-Time-Calibration) run — `idle`, `running`, `complete`, `failed`, or `cancelled`.
+
+| Attribute | Meaning |
+| --------- | ------- |
+| `active_entity` | The cover currently being swept, while a run is in progress. |
+| `results` | Dict of `cover_entity_id → {status, …}` for the last run. `status` is `ok`, `timeout`, `unavailable`, or `skipped_unobservable`; a `reason` accompanies the skips. |
+| `last_error` | Why the run as a whole ended badly, if it did — e.g. `run_budget_exceeded`, `no_entities`. |
+| `calibration` | The stored travel-time table, including any hand-entered rows. |
+
+`skipped_unobservable` is the one to look for: it means the cover cannot be measured (Home Assistant only *assumes* its state, or it never reports moving) and needs its travel time entered by hand.
+
+While a run is in progress `control_status` reads `calibrating` and no cover will accept a command from anything, including weather safety.
+
 ### Position-derivation attributes on `cover_position`
 
 `sensor.{device}_cover_position` is a main sensor (not diagnostic), but it carries several attributes that are essential when the *number* looks wrong even though `decision_trace` looks right:
@@ -212,6 +227,9 @@ See [Position Verification](Position-Verification) for the reconcile loop's full
 | `actual_positions` | Dict of `cover_entity_id → current reported position` for every managed cover. |
 | `all_at_target` | `true` when every cover is within position tolerance of the target. `false` means at least one cover is still moving or stuck. |
 | `reason`, `control_method`, `position_explanation` | The same fields exposed on the Target Position sensor and `decision_trace` — mirrored here for convenience. |
+| `travel_plans` | Only while a cover is moving, and only with a travel time stored. Per cover: origin, target, when the command went out, the actuator start delay, and how long the move should take — enough for a card to draw the movement. See [Travel Time Calibration](Travel-Time-Calibration). |
+| `estimated_positions` | The same model sampled as a plain number per moving cover. Display only — never used to decide whether to send a command. |
+| `travel_time_calibration` | The stored travel-time table, present whenever any cover has one. |
 
 ### Symptom → sensor lookup
 
@@ -229,6 +247,8 @@ For step-by-step diagnosis, start at [Troubleshooting](Troubleshooting). The tab
 | Calculated position is right but cover isn't moving there | `position_verification.per_entity` + `binary_sensor.{device}_position_mismatch` |
 | Solar tracking is paused | `control_status.sun_validity_status` + `sun_position.in_fov` |
 | Outside operational hours unexpectedly | `control_status.time_window_status` |
+| Nothing responds at all and `control_status` reads `calibrating` | `travel_calibration.state` — a run is holding the covers; cancel it from Options → Calibration → Travel Time |
+| A card jumps instead of animating | `cover_position.travel_plans` — absent means that cover has no travel time yet |
 
 ### Download Diagnostics (JSON snapshot)
 
