@@ -27,7 +27,7 @@ Edit this file to create the test scenarios you need.
 
 This integration uses pytest for automated testing.
 
-**For comprehensive test documentation, see [UNIT_TESTS.md](UNIT_TESTS.md)** which includes:
+**For comprehensive test documentation, see [docs/UNIT_TESTS.md](https://github.com/jrhubott/adaptive-cover-pro/blob/main/docs/UNIT_TESTS.md)** which includes:
 - Detailed test descriptions for the full suite
 - Fixture documentation with usage examples
 - Testing patterns and best practices
@@ -87,7 +87,7 @@ venv/bin/python -m pytest tests/ -n auto --cov=custom_components/adaptive_cover_
 
 Coverage is strongest in the pure layers (`pipeline/`, `engine/`, `managers/`, `state/`, `const.py`, `helpers.py`) and thinnest in `coordinator.py`, which is the HA-orchestration glue. Note that `calculation.py` is now a thin re-export shim — the calculation logic lives under `engine/covers/`.
 
-See [UNIT_TESTS.md](UNIT_TESTS.md) for detailed coverage information and future expansion plans.
+See [docs/UNIT_TESTS.md](https://github.com/jrhubott/adaptive-cover-pro/blob/main/docs/UNIT_TESTS.md) for detailed coverage information and future expansion plans.
 
 #### Writing Tests
 

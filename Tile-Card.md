@@ -196,7 +196,7 @@ Because the preview is client-side, dragging doesn't spray a command per pixel a
 
 A drag is treated as an ordinary interactive move, not a forced one, so it engages manual override on the same terms a click always did — your existing override behaviour is unchanged. On integration builds new enough to expose the combined `set_axes` service the card sends position and tilt together; on older builds it falls back to the per-axis services, so the control works either way.
 
-The same drag behaviour applies to the position bars in the [panel card](Panel-Card#cover-positions) and the more-info dialog.
+The same drag behaviour applies to the position bars in the [panel card](Panel-Card) and the more-info dialog.
 
 ---
 
@@ -204,7 +204,7 @@ The same drag behaviour applies to the position bars in the [panel card](Panel-C
 
 For venetian covers — where the slats tilt independently of the carriage — the tile renders an inline `TILT %` mini-bar beneath the position. It reads the cover's live `current_tilt_position` and commands the slat angle through the integration's `set_tilt` service; click or drag to set the angle.
 
-The bar only appears when the integration exposes a tilt sensor (`sensor.<instance>_cover_tilt`) for that instance — single-axis blinds and awnings never see it. Set `show_tilt: false` to suppress it even on a venetian cover (for example, when the dialog already gives you the larger tilt control and you want the tile minimal). The same dual-axis control appears as a stacked Tilt row in the [panel cover bar](Panel-Card#cover-positions) and the more-info dialog.
+The bar only appears when the integration exposes a tilt sensor (`sensor.<instance>_cover_tilt`) for that instance — single-axis blinds and awnings never see it. Set `show_tilt: false` to suppress it even on a venetian cover (for example, when the dialog already gives you the larger tilt control and you want the tile minimal). The same dual-axis control appears as a stacked Tilt row in the [panel cover bar](Panel-Card) and the more-info dialog.
 
 ---
 

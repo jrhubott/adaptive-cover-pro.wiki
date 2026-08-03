@@ -6,16 +6,16 @@
 | -------- | ------- | ----- | ----------- |
 | Default Position | 100, or 0 for awnings | 0–100 | Cover position when sun is not in front of the window. A new instance starts with the cover out of the way: 100 for blinds, tilts, venetians and the rest; 0 for awnings, where 0 means retracted. |
 | Sunset Position | _none_ | 0–100 | Cover position from sunset to sunrise. Clear the slider to fall back to the Default Position. |
-| End-of-Window Position | _none_ | 0–100 | Cover position to set when the operational **end time** is reached, regardless of astronomical sunset. Clear the slider to disable. *Added in v2.29.0 — see [End-of-window position](#end-of-window-position) below.* |
+| End-of-Window Position | _none_ | 0–100 | Cover position to set when the operational **end time** is reached, regardless of astronomical sunset. Clear the slider to disable. *Added in v2.29.0 — see [End-of-window position](Configuration-Position#end-of-window-position) below.* |
 | Use My Preset at Sunset | False | | Send the Somfy My position command instead of the Sunset Position value |
 | My Position Value | None | 1–99 | Somfy My preset position (%). Used by the sunset toggle and by any Custom Position slot with "Use My Preset" enabled. See [My Position Support](My-Position-Support-Somfy-RTS). |
 | Offset Sunset Time | 0 | -120–120 | Additional minutes before (negative) or after (positive) sunset |
 | Offset Sunrise Time | 0 | -120–120 | Additional minutes before (negative) or after (positive) sunrise |
-| Sunset Time Entity | _none_ | sensor / input_datetime | Optional entity whose state is a datetime. When set, replaces the astral-computed sunset as the window boundary. See [Elevation-defined sunset/sunrise](#elevation-defined-sunsetsunrise-custom-entity-source) below. |
-| Sunrise Time Entity | _none_ | sensor / input_datetime | Optional entity whose state is a datetime. When set, replaces the astral-computed sunrise as the morning window-close boundary. See [Elevation-defined sunset/sunrise](#elevation-defined-sunsetsunrise-custom-entity-source) below. |
+| Sunset Time Entity | _none_ | sensor / input_datetime | Optional entity whose state is a datetime. When set, replaces the astral-computed sunset as the window boundary. See [Elevation-defined sunset/sunrise](Configuration-Position#elevation-defined-sunsetsunrise-custom-entity-source) below. |
+| Sunrise Time Entity | _none_ | sensor / input_datetime | Optional entity whose state is a datetime. When set, replaces the astral-computed sunrise as the morning window-close boundary. See [Elevation-defined sunset/sunrise](Configuration-Position#elevation-defined-sunsetsunrise-custom-entity-source) below. |
 | Inverse State | False | | Inverts position logic: 0% = fully open, 100% = fully closed. Use for covers that report position backwards. Cannot be combined with Position Calibration. If the *card* still displays the cover inverted, see [Dashboard Cards](Dashboard-Cards#card-shows-the-cover-inverted-open-vs-closed-swapped). |
 | Open/Close Threshold | 50 | 1–99 | For covers that only support open/close (no position control): positions below this value send a "close" command; at or above send "open". |
-| Enable Position Calibration | False | | Enables the Position Calibration step for non-linear or range-limited covers. See [Position Calibration](#position-calibration-range-adjustment) below. |
+| Enable Position Calibration | False | | Enables the Position Calibration step for non-linear or range-limited covers. See [Position Calibration](Configuration-Position#position-calibration-range-adjustment) below. |
 
 ### Elevation-defined sunset/sunrise (custom entity source)
 

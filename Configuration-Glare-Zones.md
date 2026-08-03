@@ -99,7 +99,7 @@ Up to 4 zones per instance. The **Window Width** used for the sun-ray reachabili
 | Zone X 1–4 | 0 m | −5.0 to 5.0 m | Horizontal offset from window centre. Positive = right when facing window from inside. |
 | Zone Y 1–4 | 1.0 m | 0.0–10.0 m | Distance into the room from the window glass. Must be positive. |
 | Zone Radius 1–4 | 0.3 m | 0.1–2.0 m | Radius of the circular protection area on the floor. Set to approximately half the width of the item you are protecting. |
-| Zone Z 1–4 | 0 m | 0.0–3.0 m | Optional height of the protected target above the floor. `0` (default) protects a floor disk and reproduces the pre-v2.23 behaviour exactly. Set to the height of the surface or person you actually want shaded — desk surface ≈ 0.75 m, seated eyes ≈ 1.1 m, wall-mounted TV ≈ 1.5 m. See the [Z height section](#z-height-protecting-targets-above-the-floor) below for the geometry. |
+| Zone Z 1–4 | 0 m | 0.0–3.0 m | Optional height of the protected target above the floor. `0` (default) protects a floor disk and reproduces the pre-v2.23 behaviour exactly. Set to the height of the surface or person you actually want shaded — desk surface ≈ 0.75 m, seated eyes ≈ 1.1 m, wall-mounted TV ≈ 1.5 m. See the [Z height section](Configuration-Glare-Zones#z-height--protecting-targets-above-the-floor) below for the geometry. |
 
 > **Stable units (≤ v2.18.1):** all values above are in **centimetres**: defaults are Window Width 100 cm, Zone Y 100 cm, Zone Radius 30 cm, and ranges are −500 to 500 cm for X, 0–1000 cm for Y, 10–200 cm for radius. (Z was added in v2.23 and is metres-only — there is no cm legacy.)
 

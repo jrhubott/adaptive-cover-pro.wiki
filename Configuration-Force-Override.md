@@ -1,6 +1,6 @@
 ## Force Override
 
-> **As of v2.28.0-beta.7, Force Override is no longer a separate config step.** Its functionality has been merged into [Custom Positions](Configuration-Custom-Position) — any slot set to priority 100 carries the same safety semantics. Existing configurations migrate automatically. See [Custom Position → Safety Priority](Configuration-Custom-Position#safety-priority-the-force-override-replacement) for full documentation.
+> **As of v2.28.0-beta.7, Force Override is no longer a separate config step.** Its functionality has been merged into [Custom Positions](Configuration-Custom-Position) — any slot set to priority 100 carries the same safety semantics. Existing configurations migrate automatically. See [Custom Position → Safety Priority](Configuration-Custom-Position#safety-priority--the-force-override-replacement) for full documentation.
 
 ---
 
@@ -22,4 +22,4 @@ The `adaptive_cover_pro.set_force_override` service is **deprecated** as of v2.2
 
 ### Full documentation
 
-→ [Custom Position — Safety Priority](Configuration-Custom-Position#safety-priority-the-force-override-replacement)
+→ [Custom Position — Safety Priority](Configuration-Custom-Position#safety-priority--the-force-override-replacement)

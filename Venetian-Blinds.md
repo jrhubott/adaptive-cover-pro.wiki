@@ -20,7 +20,7 @@ typical for KNX, Somfy IO/Tahoma, Shelly 2PM, and similar dual-axis hardware.
 | You see "manual override" trips every time the cover moves vertically (motor back-rotates the slats) | Your blind only has one axis |
 
 If you currently run a paired `cover_blind` + `cover_tilt` setup against the
-same physical blind, see [Migration from paired instances](#migration-from-paired-instances)
+same physical blind, see [Migration from paired instances](Venetian-Blinds#migration-from-paired-instances)
 below.
 
 ### Geometry inputs
@@ -38,12 +38,12 @@ their single-axis counterparts.
 | Slat Depth | 3 cm | 0.1–15 cm | Width of each slat (front to back) |
 | Slat Distance | 2 cm | 0.1–15 cm | Vertical centre-to-centre between slats |
 | Tilt Mode | Bi-directional | mode1 / mode2 | mode1 = 0–90°, mode2 = 0–180° |
-| **Tilt Safety Margin** | 0.0 | 0.0–1.0 | Closes the slats a little further than the exact grazing angle so a sliver of direct sun does not leak past at extreme sun angles (low elevation, edge of FOV). `0.0` (default) keeps the exact grazing angle — a byte-for-byte no-op, so existing setups are unchanged. Raise toward `1.0` to apply the full geometry-aware margin the vertical axis already uses, in the slat-closing direction. See [Tilt safety margin](#tilt-safety-margin) below. |
+| **Tilt Safety Margin** | 0.0 | 0.0–1.0 | Closes the slats a little further than the exact grazing angle so a sliver of direct sun does not leak past at extreme sun angles (low elevation, edge of FOV). `0.0` (default) keeps the exact grazing angle — a byte-for-byte no-op, so existing setups are unchanged. Raise toward `1.0` to apply the full geometry-aware margin the vertical axis already uses, in the slat-closing direction. See [Tilt safety margin](Venetian-Blinds#tilt-safety-margin) below. |
 | Skip Tilt Above Position | 95 % | 50–100 % | Skip the tilt command when the commanded position exceeds this value. At high positions the slats are retracted into the housing — tilting is physically meaningless and causes an unnecessary motor back-drive. Increase this threshold if your blind can still tilt near the top; decrease it if the motor tries to tilt when fully raised. |
 | **Tilt Skip Mode** | Neutral | neutral / suppress | What to send for the tilt axis once the position is above **Skip Tilt Above Position**. `neutral` (default) sends a benign fully-open tilt to overwrite the actuator's cached slat angle — the behaviour KNX and Shelly need so the slats don't snap back to a stale value. `suppress` sends no tilt command at all, so blinds whose position and tilt share one motor (coupled-axis) stay parked on the open endpoint instead of being nudged (issue #748). Leave on `neutral` unless a coupled-axis blind visibly re-tilts when raised past the skip threshold. |
 | **Post-settle Hold** | 3.0 s | 0.0–10.0 s | How long to wait after the carriage reports it has settled before sending the tilt command. Most motors (KNX, Somfy IO, Shelly 2PM) back-rotate the slats for ~1–2 s after vertical motion stops; the hold lets that firmware reassert finish so the tilt command lands *after* it instead of being overwritten. Raise this if you observe the slats snapping back to a stale angle a second or two after a position change (FGR223 with slower actuator firmware has been seen needing 3–4 s). Lower it toward 0 if your actuator commits to its final position instantly. |
 | **Post-settle Wait Mode** | Fixed delay | fixed_delay / entity_state | How the integration waits between the carriage settling and sending the tilt command. `fixed_delay` (default) always waits the full **Post-settle Hold** duration above — safe for every actuator. `entity_state` instead polls the cover entity's own state and sends the tilt command the moment it stops reporting `opening`/`closing`, so actuators with reliable motion states (e.g. Shelly 2PM) don't wait longer than they need to. Falls back to the fixed-delay wait if the entity's state is unavailable, or if the carriage is still moving once the Post-settle Hold budget elapses. |
-| **Operating Mode** | position and tilt | position_and_tilt / tilt_only | See [Operating modes](#operating-modes) below. |
+| **Operating Mode** | position and tilt | position_and_tilt / tilt_only | See [Operating modes](Venetian-Blinds#operating-modes) below. |
 | **Inverse Tilt** | off | on / off | Inverts the tilt axis only. Enable when your hardware's tilt 0 means slats-open and 100 means slats-closed (opposite of the HA convention). This is separate from the position-axis "Inverse state" toggle. Most covers do not need this — only enable if the slats move the wrong way. |
 
 See [Configuration-Vertical](Configuration-Vertical) and
@@ -184,7 +184,7 @@ Any one that's still open suppresses the manual-override path.
   settled, drift up to 30 % is suppressed for the next 5 seconds. Catches
   the normal back-rotate burst small actuators publish right after stop.
 - **Post-settle publish lag (default 45 s, any delta — configurable from v2.23.4)**,
-  see [Publish-lag window](#publish-lag-window-tuning) below. The clock
+  see [Publish-lag window](Venetian-Blinds#publish-lag-window-tuning) below. The clock
   starts the moment the sequencer **observes** the `moving → settled`
   transition inside its internal settle loop, not the moment the command
   was sent. Catches slow-bus republish on integrations like KNX and Somfy

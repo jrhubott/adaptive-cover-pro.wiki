@@ -25,7 +25,7 @@ It is one of the five cards in the [Adaptive Cover Pro Card](Dashboard-Cards) bu
 
 The visual editor (dashboard picker → form) exposes a dropdown of your Adaptive Cover Pro config entries, a checkbox per section, and a compact-mode toggle. You never have to write the YAML by hand.
 
-> Everything in the table above describes a single cover entry. Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry instead and the panel renders a different view entirely — see [Cover Group entries](#cover-group-entries) below.
+> Everything in the table above describes a single cover entry. Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry instead and the panel renders a different view entirely — see [Cover Group entries](Panel-Card#cover-group-entries) below.
 
 ---
 
@@ -147,7 +147,7 @@ If no handler matched (rare — usually means the integration is still warming u
 
 Add `solar` to `show_sections` to render the integration's `solar_calculation` diagnostic sensor as a section. It lays out the solar math the integration ran to pick a target — the **inputs** (sun geometry, window geometry), the **intermediate** values it derived, and the final **output** position — broken out per cover type (blind, awning, tilt, including the venetian dual-axis). By default it shows a curated subset of the most useful fields with a **show all** toggle to expand to the full set, plus a status chip and a fallback line when there's no active solar target.
 
-The section is opt-in (not in the default section set) and self-hides when the integration doesn't expose the `solar_calculation` sensor, so adding it is safe on older integration builds. The same trace is also available in the [more-info dialog's Advanced section](#more-info-dialog) and on the [Tile card](Tile-Card) via `show_solar_calc`.
+The section is opt-in (not in the default section set) and self-hides when the integration doesn't expose the `solar_calculation` sensor, so adding it is safe on older integration builds. The same trace is also available in the [more-info dialog's Advanced section](Panel-Card#more-info-dialog) and on the [Tile card](Tile-Card) via `show_solar_calc`.
 
 ---
 
@@ -163,9 +163,9 @@ Tapping a [Tile card](Tile-Card), the panel card's **header** (the cover icon an
 - **Plain-English decision summary** — the same `Solar Tracking 100% → Custom Position #1 60% floor → Manual Override 60%` sentence the decision strip uses inline.
 - **Target position** — the integration's computed target, with a divergence indicator when the physical position lags (the existing position-mismatch indicator).
 - **Cover bars** — one row per managed cover with the live-vs-target track and click-to-set, identical to the panel card's `covers` section.
-- **Today's forecast** *(when the integration exposes the `position_forecast` sensor)* — an SVG strip plotting the projected solar position for the next 12 hours with vertical markers for sunrise, sunset, and FOV entry/exit events. See [Forecast strip](#forecast-strip) below.
+- **Today's forecast** *(when the integration exposes the `position_forecast` sensor)* — an SVG strip plotting the projected solar position for the next 12 hours with vertical markers for sunrise, sunset, and FOV entry/exit events. See [Forecast strip](Panel-Card#forecast-strip) below.
 - **Resume Auto** — visible while a manual override is active (and the integration's `Reset Manual Override` button is discovered). One tap clears the override and returns the cover to its autonomous decision. A custom-position slot winning the pipeline on its own — normal automatic behavior with nothing to resume from — no longer shows the pill.
-- **Advanced** *(collapsible)* — expands to the full decision strip, overrides panel, and climate panel from the panel card, plus per-slot custom-position controls when the integration provides them. See [Custom-position slot controls](#custom-position-slot-controls) below.
+- **Advanced** *(collapsible)* — expands to the full decision strip, overrides panel, and climate panel from the panel card, plus per-slot custom-position controls when the integration provides them. See [Custom-position slot controls](Panel-Card#custom-position-slot-controls) below.
 
 ### Custom-position slot controls
 

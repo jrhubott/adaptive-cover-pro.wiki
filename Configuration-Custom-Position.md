@@ -2,7 +2,7 @@
 
 Up to 10 custom position slots, each pairing a trigger (one or more binary sensors, an optional Jinja2 condition template, or both) with a fixed cover position. When the slot is active, the cover moves to the configured position; each slot has an independently configurable priority (1–100). Slots 6–10 behave identically to slots 1–5 — the same fields, the same priority and safety semantics — they simply give you more independent rules per cover.
 
-**Slot 5 at priority 100 is the safety-priority slot** — it inherits the semantics of the former [Force Override](Configuration-Force-Override) feature. If you were using Force Override, your configuration has been migrated to slot 5 automatically. See [Safety Priority](#safety-priority-the-force-override-replacement) below.
+**Slot 5 at priority 100 is the safety-priority slot** — it inherits the semantics of the former [Force Override](Configuration-Force-Override) feature. If you were using Force Override, your configuration has been migrated to slot 5 automatically. See [Safety Priority](Configuration-Custom-Position#safety-priority--the-force-override-replacement) below.
 
 | Variable | Default | Range | Description |
 | --------- | ------- | ----- | ----------- |
@@ -11,10 +11,10 @@ Up to 10 custom position slots, each pairing a trigger (one or more binary senso
 | Combine Mode 1–10 | OR | OR / AND | How sensor state and template result are combined. **OR** (default): the slot is active if either the sensor list OR the template is truthy. **AND**: the slot is active only when both are truthy simultaneously. |
 | Custom Position 1–10 | 0 | 0–100 | Cover position (%) to move to when the slot is active. |
 | Custom Position Priority 1–10 | 77 | 1–100 | Pipeline evaluation priority. Higher = evaluated before lower-priority handlers. Priority 100 enables safety semantics (see below). |
-| Minimum Mode 1–10 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. Whether the floor also applies to a **manually-placed cover** depends on the slot's priority relative to Manual Override's effective priority (80 by default) — see [Priority and manual moves](#priority-and-manual-moves). |
+| Minimum Mode 1–10 | Off | | When enabled, the position acts as a minimum floor: the cover won't go below it, but higher positions from solar tracking or other handlers are still allowed through. Whether the floor also applies to a **manually-placed cover** depends on the slot's priority relative to Manual Override's effective priority (80 by default) — see [Priority and manual moves](Configuration-Custom-Position#priority-and-manual-moves). |
 | Use My Preset 1–10 | Off | | When enabled, sends the **Somfy My position** command instead of the numeric position value. Requires **My Position Value** to be set in [Position settings](Configuration-Position). See [My Position Support](My-Position-Support-Somfy-RTS). |
 | Tilt for Slot 1–10 | Unset | 0–100 | **Venetian covers only** — ignored for other cover types. Tilt angle (%) to set when the slot is active. Leave unset to let the engine calculate tilt automatically. |
-| Tilt Only 1–10 | Off | | **Venetian covers only.** When enabled, the slot fixes *only* the slat angle and does not claim the carriage position — solar tracking still decides how far the blind hangs. Overrides Minimum Mode and Use My Preset for that slot. See [Tilt-only mode](#tilt-only-mode-venetian) below. |
+| Tilt Only 1–10 | Off | | **Venetian covers only.** When enabled, the slot fixes *only* the slat angle and does not claim the carriage position — solar tracking still decides how far the blind hangs. Overrides Minimum Mode and Use My Preset for that slot. See [Tilt-only mode](Configuration-Custom-Position#tilt-only-mode-venetian) below. |
 
 ### How it fits in the pipeline
 
@@ -39,7 +39,7 @@ Custom position slots are evaluated in descending priority order. A slot at prio
 | Solar | 40 | `solar_priority` |
 
 - **Range:** each priority accepts **1–99**.
-- **100 is reserved** for the custom-slot safety semantic (see [Safety Priority](#safety-priority-the-force-override-replacement)), so a built-in handler caps at 99.
+- **100 is reserved** for the custom-slot safety semantic (see [Safety Priority](Configuration-Custom-Position#safety-priority--the-force-override-replacement)), so a built-in handler caps at 99.
 - **Priority 0 — the always-last `default` handler — is not configurable.** It is the floor of the chain and always evaluates last, guaranteeing a fallback position.
 - **Clearing a value restores the default.** Leave a field unset (or clear it) and the handler reverts to its class-default priority from the table above.
 
@@ -102,7 +102,7 @@ The service clamps the requested position up to the highest active minimum-mode 
 
 ### Priority and manual moves
 
-*Added in v2026.8.0.* A slot's **bound** — a minimum-mode floor, a maximum-position ceiling, or a tilt minimum/maximum — only moves a manually-placed cover when the slot's priority is **strictly above Manual Override's effective priority** (80 by default, and changeable per cover in [Handler Priorities](#reordering-the-built-in-handlers)). This makes a bound obey the same priority hierarchy as everything else in the pipeline:
+*Added in v2026.8.0.* A slot's **bound** — a minimum-mode floor, a maximum-position ceiling, or a tilt minimum/maximum — only moves a manually-placed cover when the slot's priority is **strictly above Manual Override's effective priority** (80 by default, and changeable per cover in [Handler Priorities](Configuration-Custom-Position#reordering-the-built-in-handlers)). This makes a bound obey the same priority hierarchy as everything else in the pipeline:
 
 - **Priority above Manual Override** (e.g. 82): a manual move past the bound is clamped back to it, and stays clamped for as long as the manual override is armed.
 - **Priority at or below Manual Override** — including the **default 77**: the manual position is left alone for the whole override window. A deliberate user command outranks the bound.

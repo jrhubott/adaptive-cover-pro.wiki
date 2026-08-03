@@ -56,4 +56,4 @@ window_distance = 0.5          # Distance from window to blind (meters)
 - Validating behavior for your specific location
 - Understanding how the algorithm responds to sun position
 
-For detailed documentation, see the [Manual Testing section in CLAUDE.md](CLAUDE.md#manual-testing).
+For detailed documentation, see [Simulation Notebook](Simulation-Notebook).

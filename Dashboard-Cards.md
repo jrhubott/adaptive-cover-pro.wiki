@@ -8,7 +8,7 @@ All five read the integration's existing entities over websocket and call its ex
 
 ## Cards in this bundle
 
-The same JS file registers **six** custom elements in the dashboard card picker. Install once (see [Installation](#installation) below) and all six appear.
+The same JS file registers **six** custom elements in the dashboard card picker. Install once (see [Installation](Dashboard-Cards#installation) below) and all six appear.
 
 | Card | Type | Reach for it when | Reference |
 |------|------|----------|----------|
