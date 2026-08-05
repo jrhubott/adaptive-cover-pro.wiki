@@ -31,7 +31,7 @@ logger:
 - Enable diagnostic sensors to see calculated values
 - Use Jupyter notebook to visualize calculations
 - Check sun position: azimuth, elevation
-- Verify window azimuth and field of view
+- Verify window azimuth and sun acceptance angle
 
 #### Issue: Manual override not detected
 

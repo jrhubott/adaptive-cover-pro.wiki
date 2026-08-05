@@ -14,7 +14,7 @@ The summary is organized into four sections:
 **Your Cover**: the cover type, entity IDs being controlled, and physical dimensions (window height, shaded area distance, optional reveal depth and sill height for vertical blinds; awning length and angle for awnings; slat depth and spacing for tilt blinds).
 
 **How It Decides**: a narrative explanation of every active rule in the order they are evaluated. Each bullet explains what triggers the rule and what the cover does:
-- ☀️ Sun tracking: azimuth, field of view, and elevation limits
+- ☀️ Sun tracking: azimuth, sun acceptance angle, and elevation limits
 - 🕒 Timing: active window (start/end times) and sunset/end-time position
 - 🟥 Blind spot: angular range where an obstruction blocks the sun
 - 🔆 Glare zones: named floor areas protected from direct sunlight (vertical blinds only)

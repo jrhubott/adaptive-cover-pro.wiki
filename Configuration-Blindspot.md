@@ -1,6 +1,6 @@
 ## Blindspot
 
-> The blind spot is shown as an orange shaded area within the FOV in the diagram above (see [Sun Tracking](Configuration-Sun-Tracking) section). It represents an angular range within the field of view where obstructions (trees, buildings) block direct sunlight.
+> The blind spot is shown as an orange shaded area within the acceptance arc in the diagram above (see [Sun Tracking](Configuration-Sun-Tracking) section). It represents an angular range within the sun acceptance angle where obstructions (trees, buildings) block direct sunlight.
 
 You can configure **up to 3 blind-spot slots** per instance (#701) — useful when more than one obstruction (say a tree and a neighbouring building) blocks different parts of the arc. Each slot carries the same fields:
 

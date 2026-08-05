@@ -376,34 +376,50 @@ data:
 
 ---
 
-### `set_motion`
+### `set_occupancy`
 
-Configure motion/occupancy sensors that enable automatic positioning. When any listed sensor detects motion, ACP resumes normal positioning; when no motion is detected for `motion_timeout` seconds, the integration may apply a no-motion position.
+Configure the sensors, media players, and timeout that drive **Occupancy Detection**. While any source reports the space as occupied, the cover positions normally; once every source has been clear for `occupancy_timeout` seconds, the occupancy-timeout handler (priority 75) may apply its own position.
 
 | Field | Type | Range | Description |
 |---|---|---|---|
-| `motion_sensors` | list[binary_sensor] | motion/occupancy/presence | Occupancy sensors. Empty list = disable motion control |
-| `motion_timeout` | number | 30–3600 s | Seconds to wait after last motion before acting on no-motion state |
+| `occupancy_sensors` | list[binary_sensor] | motion/occupancy/presence | Binary sensors indicating occupancy. Empty list = disable this source |
+| `occupancy_media_players` | list[media_player] | | Media players treated as occupancy — any player that is not `off` counts as occupied. Empty list = disable this source |
+| `occupancy_timeout` | number | 30–3600 s | Seconds to wait after occupancy clears before applying the occupancy-timeout position |
 
 ```yaml
-service: adaptive_cover_pro.set_motion
+service: adaptive_cover_pro.set_occupancy
 target:
   entity_id: cover.office_blind
 data:
-  motion_sensors:
+  occupancy_sensors:
     - binary_sensor.office_motion
     - binary_sensor.office_presence
-  motion_timeout: 600   # 10 minutes
+  occupancy_media_players:
+    - media_player.office_tv
+  occupancy_timeout: 600   # 10 minutes
 ```
 
 ```yaml
-# Disable motion control
-service: adaptive_cover_pro.set_motion
+# Disable occupancy detection entirely
+service: adaptive_cover_pro.set_occupancy
 target:
   entity_id: cover.office_blind
 data:
-  motion_sensors: []
+  occupancy_sensors: []
+  occupancy_media_players: []
 ```
+
+> **Renamed in v2026.8.0.** This feature was called *Motion Override* through v2026.7.x. It has always reacted to presence sensors and, since media-player support landed, to whether a TV is on — "motion" undersold it, so the UI, the decision trace, and this service now say **Occupancy Detection**. The stored option keys are still `motion_sensors`, `motion_timeout`, and friends, so nothing in your config changes.
+
+#### `set_motion` (deprecated)
+
+`set_motion` still works and still targets the same options, but it only reaches the sensors and the timeout — it has no media-player field. It logs a deprecation warning on every call and will be removed in a future major release. Migrate by renaming the fields:
+
+| `set_motion` | `set_occupancy` |
+|---|---|
+| `motion_sensors` | `occupancy_sensors` |
+| `motion_timeout` | `occupancy_timeout` |
+| — | `occupancy_media_players` |
 
 ---
 
@@ -512,7 +528,7 @@ data:
 
 ### `set_sun_tracking`
 
-Update azimuth, field-of-view, elevation limits, shaded-area distance, and the sun-tracking master toggle.
+Update azimuth, sun acceptance angle, elevation limits, shaded-area distance, and the sun-tracking master toggle.
 
 | Field | Type | Range | Description |
 |---|---|---|---|
@@ -541,7 +557,7 @@ data:
 
 ### `set_blind_spot`
 
-Define an angular zone within the field of view where the sun position produces glare that the cover cannot fully block (e.g. when a wall cuts off part of the window at certain sun angles). Angles are measured **inward from your FOV left boundary**, not from the window azimuth.
+Define an angular zone within the sun acceptance angle where the sun position produces glare that the cover cannot fully block (e.g. when a wall cuts off part of the window at certain sun angles). Angles are measured **inward from your FOV left boundary**, not from the window azimuth.
 
 | Field | Type | Range | Description |
 |---|---|---|---|

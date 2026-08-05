@@ -200,11 +200,11 @@ See [Troubleshooting](Troubleshooting).
 
 ### Azimuth fov mismatch
 
-**What it means.** The sun is above the horizon but outside this window's field of view, so only the default handler ran and no sun tracking happened.
+**What it means.** The sun is above the horizon but outside this window's sun acceptance angle, so only the default handler ran and no sun tracking happened.
 
 **Why it fires.** `sun_validity.in_fov` is false while `valid_elevation` is true, and the decision trace shows the default handler won the cycle.
 
-**What to change.** Check the window azimuth and field-of-view settings if the sun should be reaching this window. If the window genuinely does not face the sun at this time, no change is needed.
+**What to change.** Check the window azimuth and sun acceptance angle settings if the sun should be reaching this window. If the window genuinely does not face the sun at this time, no change is needed.
 
 See [Geometry](Configuration-Vertical).
 

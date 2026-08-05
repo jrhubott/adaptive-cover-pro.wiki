@@ -8,7 +8,7 @@ Short, practical tips that don't warrant a full page. For longer recipes, see [A
 
 **Start with a lower lux threshold.** 3500lx is a common starting point, but it triggers on brief cloud passages in many climates. Try 1000lx first; genuine overcast drops far below that, and you can raise it incrementally if suppression isn't firing when you expect.
 
-**Set the default position higher than 0%.** Cloud suppression and the solar handler's off-window fallback both return covers to the default position. If that's 0% (fully retracted), covers swing fully open whenever a cloud passes or the sun leaves the field of view. A default of 20-30% limits that range and reduces visible motion.
+**Set the default position higher than 0%.** Cloud suppression and the solar handler's off-window fallback both return covers to the default position. If that's 0% (fully retracted), covers swing fully open whenever a cloud passes or the sun leaves the sun acceptance angle. A default of 20-30% limits that range and reduces visible motion.
 
 **Use a weather entity for coarser suppression.** If a lux sensor is too reactive to passing clouds, a weather integration's state (`cloudy`, `partlycloudy`) changes more slowly. Configure it under **Sun Tracking** → **Weather Entity** and set which states count as sunny. This can replace or complement the lux sensor.
 
@@ -18,7 +18,7 @@ Short, practical tips that don't warrant a full page. For longer recipes, see [A
 
 ### Field of view
 
-**Tighter FOV means more consistent tracking.** The default 90° per side is intentionally wide. If your goal is to prevent direct sun from reaching a specific area (furniture, artwork, screens), measure the actual unobstructed angle from the window center and use that. A narrower FOV keeps the cover active during the exact hours direct sun can enter, rather than tracking the sun through most of the day.
+**A tighter sun acceptance angle means more consistent tracking.** The default 90° per side is intentionally wide. If your goal is to prevent direct sun from reaching a specific area (furniture, artwork, screens), measure the actual unobstructed angle from the window center and use that. A narrower angle keeps the cover active during the exact hours direct sun can enter, rather than tracking the sun through most of the day.
 
 **Recessed windows are narrower than they look.** A window set into a thick wall may only allow direct sun within ±30-40° of perpendicular, even if the glass itself is wide. Measure from the window center to where the wall face first blocks direct sun, not from edge to edge of the glass.
 
@@ -60,6 +60,6 @@ Short, practical tips that don't warrant a full page. For longer recipes, see [A
 
 ### Sunset behavior
 
-**Use sunset position for end-of-day comfort.** The Sunset Position setting sends covers to a configured position at the end of the tracking window. Useful for keeping covers partly closed in the evening for privacy without closing them fully. If no sunset position is set, covers return to the default position when the sun leaves the field of view.
+**Use sunset position for end-of-day comfort.** The Sunset Position setting sends covers to a configured position at the end of the tracking window. Useful for keeping covers partly closed in the evening for privacy without closing them fully. If no sunset position is set, covers return to the default position when the sun leaves the sun acceptance angle.
 
 **`return_sunset` forces the sunset position at end time.** If you've set an end time and want covers to always move to the sunset position at that time (regardless of where they are), enable `Adjust at end time` under Automation. This fires even if the cover hasn't moved recently.

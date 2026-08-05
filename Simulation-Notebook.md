@@ -44,7 +44,7 @@ NUM_DAYS = 1           # 1 = single 24-hour day; increase for multi-day range
 - **Top:** Sun elevation and azimuth over the full 24-hour period (00:00–24:00)
 - **Bottom:** Calculated cover position (%) with gamma angle on secondary axis
 - **Red dashed lines:** Sunrise and sunset
-- **Yellow dashed lines:** Sun enters/exits the window's field of view
+- **Yellow dashed lines:** Sun enters/exits the window's sun acceptance angle
 - **Shaded region:** Period when the sun is actively in front of your window
 
 **Multi-day range (NUM_DAYS > 1):** An additional overlay plot showing all days on the same 24-hour axis, useful for comparing seasonal behavior, e.g. a week around summer solstice vs. winter solstice.
@@ -66,7 +66,7 @@ NUM_DAYS = 7
 ```
 
 **Perfect for:**
-- Validating your window azimuth and field-of-view settings before deploying
+- Validating your window azimuth and sun acceptance angle settings before deploying
 - Checking cover behavior on a specific date (e.g., before a holiday)
 - Comparing summer vs. winter behavior side-by-side
 - Debugging unexpected cover positions by replaying historical dates

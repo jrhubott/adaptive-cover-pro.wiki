@@ -1,6 +1,8 @@
-## Custom Position only when the sun is in the field of view
+## Custom Position only when the sun is inside the acceptance angle
 
-A common request: *"I want a custom position that applies only while the sun is in my window's field of view (FOV), and the normal default position the rest of the time."* This is achievable today with no code changes — the key is to **gate the custom-position slot's trigger on the sun being in the FOV**, instead of leaving it always active.
+A common request: *"I want a custom position that applies only while the sun is inside my window's sun acceptance angle, and the normal default position the rest of the time."* This is achievable today with no code changes — the key is to **gate the custom-position slot's trigger on the sun being inside that angle**, instead of leaving it always active.
+
+> **A note on "FOV" below.** v2026.8.0 renamed the setting from *Field of View* to **Sun acceptance angle**, but the shorthand `FOV` survives in the places this page reads from — the `fov_left` / `fov_right` option keys, the `in_fov` diagnostics attribute, and decision-trace reasons like `sun in FOV`. Those spellings are what you will actually see in templates and diagnostics, so this page keeps them.
 
 ---
 
@@ -27,7 +29,7 @@ Adaptive Cover Pro exposes a built-in binary sensor per cover:
 
 | Entity | State |
 |--------|-------|
-| `binary_sensor.<your_cover_name>_sun_infront` ("Sun Infront") | `on` exactly when the sun is within the window's field of view — azimuth inside the configured FOV, elevation valid, and not inside the sunset-offset or blind-spot windows |
+| `binary_sensor.<your_cover_name>_sun_infront` ("Sun Infront") | `on` exactly when the sun is within the window's sun acceptance angle — azimuth inside the configured FOV, elevation valid, and not inside the sunset-offset or blind-spot windows |
 
 This is the same `direct_sun_valid` signal the solar handler uses internally, surfaced as an entity you can reference directly or in a template.
 
@@ -119,6 +121,6 @@ Check `sensor.{your_device}_decision_trace`. The state shows which handler won; 
 
 - [How It Decides](How-It-Decides): full priority chain
 - [Custom Position](Configuration-Custom-Position): slot configuration reference (trigger sensors, condition templates, combine mode, priority)
-- [Sun Tracking](Configuration-Sun-Tracking): field-of-view and tracking settings
+- [Sun Tracking](Configuration-Sun-Tracking): sun acceptance angle and tracking settings
 - [Diagnostic Sensors](Diagnostic-Sensors): the Sun Infront binary sensor and Control Status attributes
 - [Advanced Use Cases](Advanced-Use-Cases): all advanced use case recipes

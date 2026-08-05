@@ -27,6 +27,14 @@ A **tilt-only** cover for a bioclimatic pergola or louvered roof ("Lamellendach"
 
 A **position-only** cover for a curtain that draws **sideways** across the window — a single panel from one edge, or two leaves parting from the centre. By default it closes fully whenever direct sun reaches the window and retracts otherwise (works on open/close-only hardware). Optionally, define a two-point floor **shade area** and a slide direction and it closes only as far as needed to keep that spot out of direct sun — a continuous percentage rather than all-or-nothing. Choose **Sliding curtain (horizontal)** in the cover-type picker. See [Sliding Curtain](Configuration-Sliding-Curtain) for the slide-direction and shade-area settings and the coverage model.
 
+### Day/night shade (dual-fabric)
+
+A shade carrying **two fabrics on one mechanism** — a light-filtering sheer and an opaque blackout. Sun tracking computes coverage as usual, and a separate fabric blend decides which cloth sits in front of the glass, escalating to blackout when hot summer sun makes the sheer inadequate. Manufacturers wire this up three different ways, so a **Control Model** setting maps the coverage/fabric pair onto your hardware: position + tilt, a split single-axis range, or two rail entities sharing one track. Choose **Day/night shade (dual-fabric)** in the cover-type picker. See [Day/Night Shade](Configuration-Day-Night-Shade) for the control models and the rail-coupling rules.
+
+### Dual panel (sheer + blackout)
+
+**Two independent shades** over one window — a front sheer that sun-tracks like a plain vertical blind, and a back blackout that ignores sun tracking and deploys only on the triggers you select (heat, privacy, night). Unlike the day/night shade the two panels share no track and have no ordering constraint between them. Choose **Dual panel (sheer + blackout)** in the cover-type picker. See [Dual Panel](Configuration-Dual-Panel) for the trigger set and the front/back split.
+
 ### Building Profile (virtual)
 
 A **virtual** instance that does not drive any cover directly (`controls_cover = False`) and registers no cover platforms. It computes shared sun/shade data once and lets multiple physical cover instances link to it, so you configure geometry and sensors in one place instead of per cover. Choose **Building Profile** from the top-level menu when adding an instance. See [Building Profile](Building-Profile) for the shared-sensor and link/override model.

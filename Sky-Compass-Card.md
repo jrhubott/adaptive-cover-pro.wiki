@@ -1,12 +1,12 @@
 # Sky Compass Card
 
-The **Sky Compass Card** is one of the five custom elements in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle, alongside the full [Panel Card](Panel-Card), the [Tile Card](Tile-Card), the [Decision Strip Card](Decision-Strip-Card), and the [Solar Chart Card](Solar-Chart-Card). It renders only the polar sun-vs-FOV compass, and it accepts **multiple** Adaptive Cover Pro config entries at once, overlaying each window's field of view, blind spot, window-normal arrow, and cover-closure wedge onto a single compass that shares one sun dot.
+The **Sky Compass Card** is one of the five custom elements in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle, alongside the full [Panel Card](Panel-Card), the [Tile Card](Tile-Card), the [Decision Strip Card](Decision-Strip-Card), and the [Solar Chart Card](Solar-Chart-Card). It renders only the polar sun-vs-FOV compass, and it accepts **multiple** Adaptive Cover Pro config entries at once, overlaying each window's sun acceptance angle, blind spot, window-normal arrow, and cover-closure wedge onto a single compass that shares one sun dot.
 
 Useful when you have several ACP instances facing different directions and want a single dashboard tile that tells you at a glance *which windows currently see the sun*.
 
 ![Sky compass tracking the sun across a full day](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/sky-compass-timelapse.gif)
 
-*The card across a simulated day: the sun rises, arcs through the window's field of view, and sets, while the shaded wedge tracks the cover closing as the sun enters the FOV. The dimmed disc is the sun below the horizon at night. The "Sun Today" strip below plots elevation against the same FOV window.*
+*The card across a simulated day: the sun rises, arcs through the window's sun acceptance angle, and sets, while the shaded wedge tracks the cover closing as the sun enters the FOV. The dimmed disc is the sun below the horizon at night. The "Sun Today" strip below plots elevation against the same FOV window.*
 
 ---
 
@@ -22,7 +22,7 @@ If you only have one ACP instance and want everything at a glance, the full [Pan
 
 ## What you see
 
-- **Single sun dot**: azimuth and elevation are global, so one dot is accurate regardless of how many entries you overlay. The dot is color-coded so daytime always reads warm and night reads grey: **gold with a soft glow** when the sun is actually hitting a window (valid direct sun), **gold** (no glow) when it sits inside a window's field of view but isn't a valid hit yet, **light yellow** when it's above the horizon but outside every FOV, and a **dim grey** night disc when it's below the horizon. The state comes straight from the integration's `decision_trace.sun_state` attribute when available, and falls back to deriving it from `direct_sun_valid` + `sun_position.in_fov` on older integration builds.
+- **Single sun dot**: azimuth and elevation are global, so one dot is accurate regardless of how many entries you overlay. The dot is color-coded so daytime always reads warm and night reads grey: **gold with a soft glow** when the sun is actually hitting a window (valid direct sun), **gold** (no glow) when it sits inside a window's sun acceptance angle but isn't a valid hit yet, **light yellow** when it's above the horizon but outside every FOV, and a **dim grey** night disc when it's below the horizon. The state comes straight from the integration's `decision_trace.sun_state` attribute when available, and falls back to deriving it from `direct_sun_valid` + `sun_position.in_fov` on older integration builds.
 - **One FOV wedge per entry**, color-coded from a fixed palette (blue, orange, green, red, purple, teal, pink, wrapping at 8). Wedges are translucent so overlapping areas darken, a useful visual cue when two windows share a direction.
 - **One window-normal arrow per entry** in the matching color.
 - **One blind-spot wedge per entry** (hatched, matching color).

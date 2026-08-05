@@ -16,7 +16,7 @@ The same JS file registers **six** custom elements in the dashboard card picker.
 | **Adaptive Cover Pro — Tile** | `custom:adaptive-cover-pro-tile-card` | You want a compact chip-style row for dashboards packed with many ACP instances. | [Tile Card](Tile-Card) |
 | **Adaptive Cover Pro — Sky Compass** | `custom:adaptive-cover-pro-sky-compass-card` | You want only the polar sun/FOV compass, optionally overlaying several instances on one plot. | [Sky Compass Card](Sky-Compass-Card) |
 | **Adaptive Cover Pro — Decision Strip** | `custom:adaptive-cover-pro-decision-card` | You want only the decision pipeline for one instance — the handler trace with the winner highlighted — placed on its own. | [Decision Strip Card](Decision-Strip-Card) |
-| **Adaptive Cover Pro — Solar Chart** | `custom:adaptive-cover-pro-solar-chart-card` | You want only the sun-elevation-vs-time chart, optionally overlaying several instances' field-of-view windows on one timeline. | [Solar Chart Card](Solar-Chart-Card) |
+| **Adaptive Cover Pro — Solar Chart** | `custom:adaptive-cover-pro-solar-chart-card` | You want only the sun-elevation-vs-time chart, optionally overlaying several instances' sun acceptance angle windows on one timeline. | [Solar Chart Card](Solar-Chart-Card) |
 | **Adaptive Cover Pro — History** | `custom:adaptive-cover-pro-history-card` | You want what the cover *did* over the last hours — recorded position, which handler was winning, sun/glare/override context, and the actions issued. | [History Card](History-Card) |
 
 ---
@@ -57,7 +57,7 @@ Full reference: **[Tile Card](Tile-Card)** — YAML and visual editor, tap / hol
 
 `custom:adaptive-cover-pro-sky-compass-card`
 
-The polar compass on its own, and the only card that takes **multiple** config entries. Give it several windows and it overlays each one's field of view, blind spot, window-normal arrow, and cover-closure wedge on a single plot that shares one sun dot — a "which window sees the sun right now" overview for a whole façade.
+The polar compass on its own, and the only card that takes **multiple** config entries. Give it several windows and it overlays each one's sun acceptance angle, blind spot, window-normal arrow, and cover-closure wedge on a single plot that shares one sun dot — a "which window sees the sun right now" overview for a whole façade.
 
 ![Sky compass tracking the sun across a full day](https://raw.githubusercontent.com/jrhubott/adaptive-cover-pro-card/main/images/sky-compass-timelapse.gif)
 
@@ -79,7 +79,7 @@ Full reference: **[Decision Strip Card](Decision-Strip-Card)** — YAML and visu
 
 `custom:adaptive-cover-pro-solar-chart-card`
 
-Just the sun-elevation-vs-time chart, on its own — the same "Sun Today" curve the panel card and Sky Compass card draw, without the polar compass or anything else around it. Like the Sky Compass card it takes one or more config entries at once, overlaying each entry's field-of-view timing on a shared elevation curve. Reach for it when a dashboard wants the sun timeline by itself: a `compact` mode shrinks the chart and hides its header line.
+Just the sun-elevation-vs-time chart, on its own — the same "Sun Today" curve the panel card and Sky Compass card draw, without the polar compass or anything else around it. Like the Sky Compass card it takes one or more config entries at once, overlaying each entry's sun acceptance angle timing on a shared elevation curve. Reach for it when a dashboard wants the sun timeline by itself: a `compact` mode shrinks the chart and hides its header line.
 
 Full reference: **[Solar Chart Card](Solar-Chart-Card)** — YAML and visual editor, every config option, and single- vs. multi-entry behaviour.
 
@@ -179,23 +179,58 @@ The integration's **"Only engage manual override from Adaptive Cover Pro command
 If a cover bar, tile, or the Sky Compass draws the cover as open when it's
 physically closed (or the reverse), the cover is reporting its position
 **backwards** — `0 = open / 100 = closed`, the opposite of Home Assistant's
-convention (`100 = open / 0 = closed`). The cards render exactly the position
-the cover entity reports, so there is deliberately **no per-card "invert"
-toggle**: flipping it on one card would still leave the default HA cover card,
-voice assistants, and automations reading the cover wrong. Fix it once at the
-source and every surface corrects together.
+convention (`100 = open / 0 = closed`). There is deliberately **no per-card
+"invert" toggle**, because a card-level flip fixes only that card and leaves
+every other surface still reading the cover wrong.
 
-**Option A — Integration Inverse State toggle (simplest).** In the ACP entry's
+The three options below are not equivalent, and the difference is *how far the
+correction reaches*. Work down the list — the first option fixes everything and
+costs nothing, the last one fixes everything but costs you an extra entity.
+
+**Option 0 — Reverse the direction at the source (try this first).** Most blind
+hardware can be told it is mounted backwards. Bond, Somfy, and the majority of
+Zigbee blind firmwares expose a reverse-direction or motor-limits setting in
+their own app or integration. Flipping it there fixes the position the entity
+*reports*, so Home Assistant, ACP, the cards, voice assistants, and every
+template all correct at once, with no ACP setting and no extra entity. This is
+the only option with no caveats attached.
+
+**Option A — Integration Inverse State toggle.** In the ACP entry's
 **Options → Position** step, enable **Inverse State**. ACP then treats the cover
-as `0 = open / 100 = closed`, and the cards display the corrected position.
+as `0 = open / 100 = closed`.
+
+What this corrects, and what it doesn't:
+
+| Surface | Corrected by Inverse State? |
+| ------- | --------------------------- |
+| The positions ACP **commands** | ✅ Always — this is what the toggle was built for |
+| ACP's companion cards | ✅ From integration **v2026.8.0** + card **v2.15.0** |
+| ACP's own position sensors and diagnostics | ✅ From integration v2026.8.0 |
+| The default HA cover card and more-info dialog | ❌ Still shows the raw backwards value |
+| Voice assistants | ❌ |
+| Your own templates reading `current_position` | ❌ |
+
+The reason for the split is that Inverse State changes what ACP *sends* and what
+ACP *publishes*; it cannot change what the underlying cover entity reports about
+itself, and that raw value is what every non-ACP surface reads.
+
+> **On integration releases before v2026.8.0, the card row above was ✗ too.**
+> Inverse State flipped dispatch only, so a correctly-tracking cover still drew
+> backwards on the cards. Integration v2026.8.0 and card v2.15.0 together closed
+> that gap. If the cards still look inverted, check both versions before
+> anything else.
+
 Inverse State can't be combined with Position Calibration — pick one. See
 [Inverse State](Configuration-Position#position--thresholds).
 
-**Option B — Normalising template cover (most universal).** Wrap the physical
-cover in a Home Assistant
+**Option B — Normalising template cover (corrects every surface).** Wrap the
+physical cover in a Home Assistant
 [template cover](https://www.home-assistant.io/integrations/cover.template/)
 that flips the position back to HA's convention, then point ACP (and your
-dashboards) at the template entity instead of the raw cover.
+dashboards) at the template entity instead of the raw cover. Because the
+corrected value is what the entity itself reports, this fixes the default HA
+card, voice assistants, and templates as well — the whole of the ✗ column above.
+The cost is a second entity to maintain, which is why it sits below Option 0.
 
 ```yaml
 # configuration.yaml
@@ -227,10 +262,11 @@ cover:
 Point your ACP entry at `cover.living_room_blind_normalised` and the cards track
 it correctly.
 
-**Which to choose:** Option A is a single toggle and best when ACP is the only
-thing driving the cover. Option B normalises the entity for the whole of Home
-Assistant — worth the extra YAML when other cards, scripts, or voice assistants
-also touch the cover.
+**Which to choose:** if your hardware has a reverse-direction setting, use it and
+stop there. Failing that, Option A is a single toggle and enough when ACP and its
+cards are the only things you look at. Reach for Option B when other cards,
+scripts, or voice assistants also touch the cover, since it is the only one of
+the three that corrects what the entity itself reports.
 
 ---
 

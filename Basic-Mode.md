@@ -32,7 +32,7 @@ graph TD
 
   subgraph SOLAR ["Solar handler (priority 40)"]
     direction TB
-    B1{"Within time window\nand sun in FOV?"}
+    B1{"Within time window\nand sun in acceptance angle?"}
     B1 -->|Yes| B2["Calculated sun-tracking position"]
     B1 -->|No| B3(["No result — defer to Default"])
   end
@@ -59,7 +59,7 @@ When active glare zones are configured, this handler lowers the blind further th
 
 **Solar handler (priority 40)**
 
-When the sun is within the cover's configured field of view and the current time is within the start/end window, the integration computes the exact blind position to block direct sunlight using the cover's geometry. Configured position limits (min/max) are applied. If the sun is outside the field of view or outside the time window, this handler returns no result.
+When the sun is within the cover's configured sun acceptance angle and the current time is within the start/end window, the integration computes the exact blind position to block direct sunlight using the cover's geometry. Configured position limits (min/max) are applied. If the sun is outside the sun acceptance angle or outside the time window, this handler returns no result.
 
 **Default handler (priority 0)**
 

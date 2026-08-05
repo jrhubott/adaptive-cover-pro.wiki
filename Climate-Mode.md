@@ -59,7 +59,7 @@ graph TD
     CP3 -->|Yes| CP_S["0% — fully closed\n(heat blocking)"]
     CP3 -->|No| CP_G(["No result — defer to\nGlare Zone / Solar"])
 
-    CA -->|No| CN1{"Sun in\nfield of view?"}
+    CA -->|No| CN1{"Sun within\nacceptance angle?"}
     CN1 -->|No| CN_INS{"Winter insulation?\n(temp < min comfort\n+ insulation enabled)"}
     CN_INS -->|Yes| CN_I["0% — fully closed\n(insulation)"]
     CN_INS -->|No| CN_D["Default position"]
@@ -94,7 +94,7 @@ graph TD
 
 #### Climate strategies
 
-**Extreme heat** (both paths, evaluated before everything else): Outdoor temperature above the configured extreme-heat threshold → hold at the extreme-heat position (default 0%, fully closed). This is checked first in every strategy table, so it overrides winter heating, summer cooling, low-light, and glare fall-through alike. It ignores sun position, field of view, presence, and season. Off by default; see [Extreme heat](Climate-Mode#extreme-heat).
+**Extreme heat** (both paths, evaluated before everything else): Outdoor temperature above the configured extreme-heat threshold → hold at the extreme-heat position (default 0%, fully closed). This is checked first in every strategy table, so it overrides winter heating, summer cooling, low-light, and glare fall-through alike. It ignores sun position, sun acceptance angle, presence, and season. Off by default; see [Extreme heat](Climate-Mode#extreme-heat).
 
 - **With Presence** (or no presence entity configured):
   The objective is to reduce glare while providing daylight. Conditions are evaluated in this priority order:
@@ -125,7 +125,7 @@ graph TD
 
 ### Extreme heat
 
-Extreme heat mode addresses a case normal summer cooling cannot: a heatwave where the wall keeps radiating heat into the room long after the sun has left the window. Summer cooling only closes the cover while the sun is geometrically in the field of view, so once the sun moves on, the cover reopens even though it is still 40°C outside. Extreme heat mode instead holds the cover closed all day.
+Extreme heat mode addresses a case normal summer cooling cannot: a heatwave where the wall keeps radiating heat into the room long after the sun has left the window. Summer cooling only closes the cover while the sun is geometrically within the sun acceptance angle, so once the sun moves on, the cover reopens even though it is still 40°C outside. Extreme heat mode instead holds the cover closed all day.
 
 Configure it with two options in **Temperature & Climate** (see [Configuration — Climate](Configuration-Climate)):
 
@@ -135,7 +135,7 @@ Configure it with two options in **Temperature & Climate** (see [Configuration �
 How it behaves:
 
 - **It pre-empts every other climate strategy, including winter heating.** It sits at the top of all four strategy tables, so a heatwave morning that is still briefly cool (say 6am at 28°C on a day heading to 41°C) holds closed rather than opening for solar gain the moment winter-heating logic would otherwise fire.
-- **It is independent of the sun, presence, and season.** No field-of-view check, no presence check, no summer/winter gate. Only the outdoor temperature matters.
+- **It is independent of the sun, presence, and season.** No sun acceptance angle check, no presence check, no summer/winter gate. Only the outdoor temperature matters.
 - **It is bounded by your operating time window, not a literal 24/7 lock.** Like the rest of Climate mode (priority 50), it only acts between your configured start and end times. Within that window it holds all day regardless of where the sun is; outside the window the cover follows its normal end-of-day and sunset behaviour. If you need a genuine round-the-clock hold that ignores the time window, use a [custom position](Configuration-Custom-Position) safety slot (priority 100) instead.
 - **It still respects your minimum and maximum position limits** and rides the same tilt, inverse-state, and awning handling as summer cooling, so an awning retracts and an inverted cover inverts correctly.
 

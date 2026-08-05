@@ -2,7 +2,7 @@
 
 `custom:adaptive-cover-pro-history-card` — added in card **v2.15.0**.
 
-Everything the other cards show you is *now*. This one shows you *what happened*: the cover's recorded position over the last several hours, which pipeline handler was winning at each moment, when the sun was in the field of view, and every move the integration actually issued. It answers "why is this blind down?" after the fact, when the live decision strip has already moved on.
+Everything the other cards show you is *now*. This one shows you *what happened*: the cover's recorded position over the last several hours, which pipeline handler was winning at each moment, when the sun was in the sun acceptance angle, and every move the integration actually issued. It answers "why is this blind down?" after the fact, when the live decision strip has already moved on.
 
 The position track is recorder-backed, so it reflects what the cover really did — not what Adaptive Cover Pro asked for. Where those two disagree, you can see it.
 
@@ -56,7 +56,7 @@ Reach for this when a cover's position surprises you: the band under that moment
 
 Overlay bands marking three spans that explain most surprising positions:
 
-- **Sun in FOV** — the sun was inside the window's [field of view](Configuration-Sun-Tracking).
+- **Sun in FOV** — the sun was inside the window's [sun acceptance angle](Configuration-Sun-Tracking).
 - **Glare active** — a [glare zone](Configuration-Glare-Zones) was engaged.
 - **Manual override** — someone (or something) had taken manual control.
 

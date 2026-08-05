@@ -78,12 +78,14 @@ When configuring a zone in the Options flow, have these ready:
 
 The glare zone handler fires only when **all** of these are true:
 
-1. **Sun is inside the field of view**: the sun's azimuth is within your configured Left/Right FOV angles (see [Sun Tracking](Configuration-Sun-Tracking)).
+1. **Sun is inside the sun acceptance angle**: the sun's azimuth is within your configured left/right acceptance angles (see [Sun Tracking](Configuration-Sun-Tracking)).
 2. **Direct sun is valid**: the sun's elevation is above the minimum elevation and the current time is within the configured start/end window (and outside sunrise/sunset offsets).
 3. **The zone's HA switch is `on`**: each named zone gets its own switch entity in HA (e.g. "Glare Zone: Sofa"). Zones are active when their switch is on; the switch is created automatically when you give a zone a name and defaults to on. Unnamed zone slots do not get a switch and are inactive.
 4. **The zone needs more blind than solar tracking**: the handler calculates the nearest sun-facing edge of the zone circle using the current sun angle, then checks whether that point is closer to the window than the cover's Shaded Distance. If the zone's nearest edge is already beyond the Shaded Distance (in shadow), the handler passes through.
 
 When multiple zones are active, the one whose nearest sun-facing edge is **closest to the window** wins: that is the zone being hit by direct sun soonest, and it demands the most blind coverage.
+
+> **Seasonal gating.** *Added in v2026.8.0.* **Glare Tracking Seasons** on the [Climate](Configuration-Climate) step restricts which seasons glare-control tracking runs in at all. In a deselected season the cover returns to its default position instead of tracking, and this handler never gets a chance to fire. It defaults to all seasons, so it changes nothing until you narrow it. Winter and summer climate actions — heating, insulation, cooling — are unaffected either way; only the glare-tracking fall-through is gated. Useful for a room where low winter sun is welcome and only summer glare is the problem.
 
 ---
 
@@ -141,8 +143,8 @@ Confirm "Enable Glare Zones" is turned on in [Sun Tracking](Configuration-Sun-Tr
 **2. Zone switch must be on**
 Each named zone has its own switch entity in HA (e.g. "Glare Zone: Sofa"). Confirm the switch for the relevant zone is `on`.
 
-**3. Sun must be inside the FOV**
-The handler only runs when the sun's azimuth is within your configured Left/Right FOV angles. If the sun is outside the FOV, the handler is skipped entirely. Check the `sun_in_fov` attribute on the cover's position sensor.
+**3. Sun must be inside the acceptance angle**
+The handler only runs when the sun's azimuth is within your configured left/right acceptance angles. If the sun is outside them, the handler is skipped entirely. Check the `sun_in_fov` attribute on the cover's position sensor.
 
 **4. Zone must be in the illuminated area**
 The handler only fires when the zone's nearest sun-facing edge is *closer to the window* than your Shaded Distance setting (configured on the cover type page). Roughly: Zone Y minus Zone Radius must be less than your Shaded Distance.
@@ -161,7 +163,7 @@ The `active_zone_names` attribute on `sensor.{device}_cover_position` lists whic
 
 ## Behaviour Notes
 
-- Requires the sun to be in the field of view and a valid direct-sun angle. Outside the time window or on a non-blind cover type, the handler is skipped.
+- Requires the sun to be within the sun acceptance angle and a valid direct-sun angle. Outside the time window or on a non-blind cover type, the handler is skipped.
 - **v2.17.5 (#213):** fixed zone selection to pick the zone with the nearest sun-facing edge (most restrictive) rather than the farthest. If you configured zones before v2.17.5 and the blind looked "too open," re-check your zone positions.
 - **v2.18.0 (#231):** glare zones now take effect when climate mode is active and presence is detected. Climate's `GLARE_CONTROL` strategy now defers to the glare zone handler instead of short-circuiting to a solar position.
 - **v2.18.2-beta.1+:** zone coordinates changed from centimetres to metres. Existing configurations are migrated automatically on upgrade; no manual change needed.

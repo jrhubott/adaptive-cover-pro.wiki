@@ -12,7 +12,7 @@ Choose **Sliding curtain (horizontal)** in the cover-type picker when you add or
 
 The type has a simple default and an optional geometric mode. You pick between them with the **Use a shade area** toggle on the geometry screen.
 
-- **Binary (default — toggle off).** The curtain draws **fully across** whenever direct sun reaches the window (the sun is inside the field of view, above the elevation limit, and outside the sunset window) and **retracts fully** otherwise. This needs no measurements beyond the usual azimuth and field-of-view, and works on **open/close-only** hardware — it only ever commands the two endpoints. This is the "simple logic" most curtain setups want.
+- **Binary (default — toggle off).** The curtain draws **fully across** whenever direct sun reaches the window (the sun is inside the sun acceptance angle, above the elevation limit, and outside the sunset window) and **retracts fully** otherwise. This needs no measurements beyond the usual azimuth and sun acceptance angle, and works on **open/close-only** hardware — it only ever commands the two endpoints. This is the "simple logic" most curtain setups want.
 
 - **Shade-area percentage (toggle on).** You define a **floor shade area** from two points and tell the integration **which way the curtain slides**. It then closes the curtain **only as far as needed** to keep that area out of direct sun — a continuous percentage rather than all-or-nothing. This needs a cover that reports `set_cover_position`; if none of the bound covers support it, the integration warns during setup and only open/close is issued.
 
@@ -22,7 +22,7 @@ If the toggle is off, none of the shade-area fields below have any effect, so an
 
 ### Geometry options
 
-Alongside the standard **Azimuth** and **field-of-view** angles on the [Sun Tracking](Configuration-Sun-Tracking) screen, the sliding curtain adds:
+Alongside the standard **Azimuth** and **sun acceptance angle** angles on the [Sun Tracking](Configuration-Sun-Tracking) screen, the sliding curtain adds:
 
 | Setting | Range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -48,7 +48,7 @@ The **slide direction** then decides how much curtain that interval costs:
 - **Single (right)** draws from the right edge, so it must reach the interval's **left** extent.
 - **Centre-parting** closes from both edges toward the middle; each leaf travels half the distance, and an interval that straddles the centre closes the curtain fully.
 
-The curtain is commanded to the smallest close that covers the interval — no more — so daylight keeps coming through the uncovered part of the window. When the sun is outside the field of view, below the elevation limit, inside the sunset window, or its interval falls entirely off the opening, the curtain **opens fully**.
+The curtain is commanded to the smallest close that covers the interval — no more — so daylight keeps coming through the uncovered part of the window. When the sun is outside the sun acceptance angle, below the elevation limit, inside the sunset window, or its interval falls entirely off the opening, the curtain **opens fully**.
 
 ---
 
@@ -83,5 +83,5 @@ The full decision pipeline — [weather safety](Configuration-Weather-Safety), [
 - [Cover Types](Cover-Types) — the full cover-type comparison
 - [Vertical](Configuration-Vertical) — the position-axis blind this type shares its open/closed convention with
 - [Glare Zones](Configuration-Glare-Zones) — the floor-coordinate frame and ray projection the shade area reuses
-- [Sun Tracking](Configuration-Sun-Tracking) — azimuth, field-of-view, and elevation limits
+- [Sun Tracking](Configuration-Sun-Tracking) — azimuth, sun acceptance angle, and elevation limits
 - [Diagnostic Sensors](Diagnostic-Sensors) — the `solar_calculation` trace exposes the covered-interval and percentage intermediates

@@ -75,7 +75,7 @@ If your awning's arm physically travels past horizontal (e.g. for ventilation or
 
 `max_position` (under Position Settings) caps how far the integration will command the awning -- it will never send a position above this value. It does not instruct the integration to drive toward that position. The engine computes the geometrically required extension for shade at the current sun angle and then applies the ceiling. Setting `max_position = 93 %` means "never go above 93 %, but only extend as far as the sun angle requires."
 
-To always drive to a fixed position when the sun is in the window's field of view, use a [Custom Position handler](Configuration-Custom-Position).
+To always drive to a fixed position when the sun is in the window's sun acceptance angle, use a [Custom Position handler](Configuration-Custom-Position).
 
 ### Notes & limitations
 

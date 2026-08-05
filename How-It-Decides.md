@@ -14,7 +14,7 @@ Every cover position decision runs through a **shared override pipeline** of nin
 | 60 | **Cloud suppression** | Lux, irradiance, cloud coverage, or weather state indicates no direct sun; solar tracking is skipped and cover returns to default |
 | 50 | **Climate** | Active when Climate mode is enabled: applies temperature/presence/light strategy (see below); defers sun-tracking decisions to glare zone and solar handlers |
 | 45 | **Glare zone** | Vertical blinds only: sun would reach a named floor zone; cover extends further than solar tracking alone to shield that area |
-| 40 | **Solar** | Active when sun is within the window's field of view and elevation limits, and the [sun tracking gate](Configuration-Sun-Tracking#sun-tracking-gate) (if configured) is open: uses calculated sun-tracking position |
+| 40 | **Solar** | Active when sun is within the window's sun acceptance angle and elevation limits, and the [sun tracking gate](Configuration-Sun-Tracking#sun-tracking-gate) (if configured) is open: uses calculated sun-tracking position |
 | 0 | **Default** | Final fallback: returns the configured default position (or sunset position if applicable) |
 
 #### Sensor priority: irradiance, lux, and weather
@@ -23,7 +23,7 @@ When irradiance, lux (brightness), and weather sensors are all configured, they 
 
 1. **Severe weather (priority 90)**: `Wind Speed Sensor`, `Rain Rate Sensor`, `Is Raining Sensor`, `Is Windy Sensor`, and `Severe Weather Sensors` feed the Weather Override handler. OR logic: any one tripping retracts the cover to `Weather Override Position`, regardless of what lux or irradiance report.
 2. **Cloud suppression (priority 60)**: `Lux Entity` + `Lux Threshold`, `Irradiance Entity` + `Irradiance Threshold`, `Cloud Coverage Entity` + `Cloud Coverage Threshold`, and the `Weather Entity` state (matched against the configured "sunny" condition list) feed this handler. OR logic again: if **any** of these indicates it isn't sunny enough, solar tracking is skipped and the cover goes to the default (or sunset) position.
-3. **Solar (priority 40)**: runs only when every cloud-suppression input agrees it's sunny and the sun is within the window's field of view.
+3. **Solar (priority 40)**: runs only when every cloud-suppression input agrees it's sunny and the sun is within the window's sun acceptance angle.
 
 Three things worth noting:
 

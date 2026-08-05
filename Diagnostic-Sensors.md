@@ -33,7 +33,7 @@ If you're not sure where to look, start with `decision_trace`.
 | `in_time_window` | True when inside the configured operational hours. |
 | `sun_azimuth`, `sun_elevation`, `gamma` | Current solar geometry — see also `sun_position`. |
 | `in_field_of_view`, `elevation_valid`, `in_blind_spot`, `sunset_window_active` | Sun-validity flags the solar/default handlers consult. |
-| `sun_state` | One-word classification of the sun's relationship to the window, derived from the validity primitives: `hitting` (direct sun is valid and the solar handler is engaging), `in_fov_not_valid` (sun is within the field of view but not driving the cover — e.g. elevation out of range, blind spot, or sunset window active), or `outside_fov` (sun is outside the tracking arc). Mirrored into the downloaded diagnostics under `sun_validity`. |
+| `sun_state` | One-word classification of the sun's relationship to the window, derived from the validity primitives: `hitting` (direct sun is valid and the solar handler is engaging), `in_fov_not_valid` (sun is within the sun acceptance angle but not driving the cover — e.g. elevation out of range, blind spot, or sunset window active), or `outside_fov` (sun is outside the tracking arc). Mirrored into the downloaded diagnostics under `sun_validity`. |
 | `weather_active_conditions`, `weather_in_clear_delay` | Only present when the weather handler is winning. |
 | `custom_position_active_slot` | Only present when a Custom Position handler wins. 1-based slot number (1–10) identifying which custom position slot is in control. Lets automations and the companion card branch on the active slot without parsing the reason string. |
 | `custom_position_minimum_mode` | Only present when the winning slot uses minimum mode. `true` when the configured floor is raising the cover above the raw autonomous calculation (floor is actively constraining); `false` when the raw calc already meets or exceeds the floor (floor is a no-op). Absent in exact mode or on the `use_my` path. |
@@ -123,14 +123,14 @@ trace:
 | `gamma` | Signed angle between the sun and the window normal — the core input to all position calculations. |
 | `gamma_interpretation` | Plain-English bucket: `nearly perpendicular` (<10°), `oblique angle` (<45°), `steep angle` (<80°), `nearly parallel`. |
 | `gamma_absolute_angle`, `gamma_direction` | Absolute value and `left` / `center` / `right` of the window normal. |
-| `window_azimuth`, `fov_left`, `fov_right` | The configured window orientation and field-of-view spread. |
+| `window_azimuth`, `fov_left`, `fov_right` | The configured window orientation and sun acceptance angle spread. |
 | `azimuth_min`, `azimuth_max`, `in_fov` | Computed FOV edges and whether the sun is currently inside them. |
 | `min_elevation`, `max_elevation` | Configured elevation cut-offs for solar tracking. |
 | `blind_spot_range` | When a blind spot is configured, the angular range it covers. |
 
 #### sensor.{device}_start_sun / sensor.{device}_end_sun
 
-**State:** time of day the sun enters / exits the window's field of view (5-minute resolution). Attributes carry the corresponding `azimuth` and `elevation`.
+**State:** time of day the sun enters / exits the window's sun acceptance angle (5-minute resolution). Attributes carry the corresponding `azimuth` and `elevation`.
 
 #### binary_sensor.{device}_sun_infront
 
@@ -221,6 +221,7 @@ While a run is in progress `control_status` reads `calibrating` and no cover wil
 | Attribute | Meaning |
 | --------- | ------- |
 | `raw_calculated_position` | The pure geometric sun-tracking position before min/max limits, climate adjustments, or HA's inverse-state convention are applied. Compare against the published state to see what's modifying it. |
+| `linear_position` | *Added in v2026.8.0.* The position the pipeline decided, **before** interpolation maps it onto the motor curve — the winning handler's answer, whichever handler won. It is always published in the logical frame (HA's `100 = open` convention), so it equals the sensor's own state only when neither interpolation nor Inverse State is in play. See [Reading the position frames](Diagnostic-Sensors#reading-the-position-frames) below. |
 | `edge_case_detected` | `true` when the geometric solver tripped an edge-case branch (very low elevation, near-parallel sun, etc.). Combined with `safety_margin > 1`, this explains "the position jumped". |
 | `safety_margin` | Multiplier (≥1.0) applied to the geometric calculation at steep gamma or extreme elevations. Adds conservative coverage. |
 | `effective_distance` | The distance used by the solver after sill-height offset. Useful when the calculated position seems off for a given window geometry. |
@@ -230,6 +231,22 @@ While a run is in progress `control_status` reads `calibrating` and no cover wil
 | `travel_plans` | Only while a cover is moving, and only with a travel time stored. Per cover: origin, target, when the command went out, the actuator start delay, and how long the move should take — enough for a card to draw the movement. See [Travel Time Calibration](Travel-Time-Calibration). |
 | `estimated_positions` | The same model sampled as a plain number per moving cover. Display only — never used to decide whether to send a command. |
 | `travel_time_calibration` | The stored travel-time table, present whenever any cover has one. |
+
+### Reading the position frames
+
+Three of the attributes above are positions, and on an ordinary cover they are all the same number, which is exactly why a mismatch is confusing the first time you meet one. They are measured in two different frames.
+
+The **logical frame** is HA's convention — `100 = open`, `0 = closed` — and it is what the pipeline reasons in. `raw_calculated_position` and `linear_position` are always logical.
+
+The **cover frame** is whatever the motor actually wants, after Inverse State flips the scale and after interpolation bends it onto the motor's real travel curve. The sensor's **state** is in the cover frame, because that is the value dispatched.
+
+| Attribute | Frame | Stage |
+| --------- | ----- | ----- |
+| `raw_calculated_position` | Logical | Pure geometry, before limits and climate |
+| `linear_position` | Logical | After the pipeline picked a winner, before interpolation |
+| *sensor state* | Cover | After interpolation and Inverse State — the value sent to the motor |
+
+So a cover with Inverse State on, sitting exactly on target, publishes `linear_position: 100` next to a state of `0`, and both are correct. If you are comparing a target against a cover's reported `current_position`, compare in the cover frame; if you are checking what the pipeline decided, read `linear_position`.
 
 ### Symptom → sensor lookup
 

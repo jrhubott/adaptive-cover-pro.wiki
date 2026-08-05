@@ -76,7 +76,7 @@ The cover closes completely to position 0% whenever the sun is in the tracking w
 
 The tilt axis calculates the *exact* grazing slat angle — the shallowest tilt
 that still blocks direct sun through the slat gap. With no slack, common slat
-geometries land at or near horizontal, and at the edge of the field of view or
+geometries land at or near horizontal, and at the edge of the sun acceptance angle or
 at low sun elevation a sliver of direct sun can leak past onto the floor.
 
 The **Tilt Safety Margin** (Geometry step) closes the slats a little further

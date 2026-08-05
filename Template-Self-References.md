@@ -82,7 +82,7 @@ Every key below behaves the same way, whichever table it is in. What changes is 
 
 | Key | Aliases | States | Meaning |
 | --- | ------- | ------ | ------- |
-| `sun_motion` | `sun_infront` | `on` / `off` | Sun is within this window's field of view and direct sun is valid. |
+| `sun_motion` | `sun_infront` | `on` / `off` | Sun is within this window's sun acceptance angle and direct sun is valid. |
 | `manual_override` | — | `on` / `off` | Manual override is engaged on at least one of this instance's covers. |
 | `glare_active` | — | `on` / `off` | A glare zone is currently shielding. Only exists when [Glare Zones](Configuration-Glare-Zones) are enabled, and only on the two cover types that support them: Vertical Blind and Dual Panel Shade. |
 | `position_mismatch` | — | `on` / `off` | A cover is not sitting where it was commanded. Disabled by default — enable the entity in Home Assistant before referencing it. |

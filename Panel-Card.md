@@ -55,7 +55,7 @@ The Sky Compass is a polar (top-down) plot of the sky above your home. North is 
 
 | Element | Description |
 |---|---|
-| **Gold/orange wedge** | Your window's field of view: the arc of sky the window actually faces. Bounded by the window's normal azimuth ± its left and right FOV angles. Any sun that falls inside this wedge can shine directly through the glass. |
+| **Gold/orange wedge** | Your window's sun acceptance angle: the arc of sky the window actually faces. Bounded by the window's normal azimuth ± its left and right FOV angles. Any sun that falls inside this wedge can shine directly through the glass. |
 | **Hatched red wedge** | Blind-spot zone (if configured). The integration cannot block glare here regardless of cover position. |
 | **Blue arrow** | Window normal: the direction perpendicular to the glass, pointing outward. The arrow's azimuth is shown in the stats line as **Window**. |
 | **Gold dot** | The sun, when it is above the horizon **and** inside the window FOV (direct sun shining through). |
@@ -188,7 +188,7 @@ Vertical markers call out boundary events on the timeline:
 |---|---|
 | Gold | **Sunrise** — astronomical sunrise time today. |
 | Orange | **Sunset** — astronomical sunset time today. |
-| Green | **Sun enters FOV** — the time the sun first becomes "directly visible" through this window's configured field of view. |
+| Green | **Sun enters FOV** — the time the sun first becomes "directly visible" through this window's configured sun acceptance angle. |
 | Grey | **Sun exits FOV** — the matching exit time, when direct-sun tracking stops applying. |
 
 The forecast only projects **solar tracking** forward — manual overrides, motion, weather safety, and custom positions depend on inherently real-time inputs (someone touches the cover, a sensor flips) and would mislead a forecast if naively held at their current state. Read the strip as "what the integration would do today if nobody touches anything and no safety conditions fire" — that's the realistic upper bound.

@@ -232,7 +232,7 @@ The bar only appears when the integration exposes a tilt sensor (`sensor.<instan
 
 Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry (introduced in integration v2.28.0) instead of an ordinary cover entry and the tile switches to a different layout entirely — a group has no `↑■↓` controls and no pipeline winner to badge, since it drives other covers rather than being one itself:
 
-- The group's title, its aggregate state (open / closed / mixed) and the spread of positions across its members (see [Members' spread, not their average](#members-spread-not-their-average-v2170)).
+- The group's title, its aggregate state (open / closed / mixed) and the spread of positions across its members (see [Members' spread, not their average](Tile-Card#members-spread-not-their-average-v2170)).
 - A "N/M" badge counting how many of the group's members the group is currently driving, versus the full member roster.
 - A scene `<select>` (Auto, All Open, All Closed, Privacy) and a lock toggle, both wired straight to the group's entities.
 

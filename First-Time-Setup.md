@@ -42,8 +42,8 @@ Both paths follow the same staged model. Each layer answers one question about t
 **Layer 1 — "What am I?" (physical setup).** The unchanging facts about the window and cover.
 
 - **Covers & Device** — the HA cover entity (or entities) this instance controls, and an optional link to a physical device so the helper sensors / switches / buttons appear under it. Multiple covers can share one instance; they use the same settings and move independently.
-- **Cover Geometry** — window/awning dimensions plus the window's azimuth (compass bearing), field of view, and shaded distance (moved here in #778), all used to calculate how far to lower or extend the cover. See the per-type [Cover Types](Cover-Types) pages.
-- **Sun Tracking** — the sun-elevation limits (min/max) and whether a blind spot applies. Azimuth, field of view, and shaded distance now live on the Cover Geometry step. See [Sun Tracking](Configuration-Sun-Tracking).
+- **Cover Geometry** — window/awning dimensions plus the window's azimuth (compass bearing), sun acceptance angle, and shaded distance (moved here in #778), all used to calculate how far to lower or extend the cover. See the per-type [Cover Types](Cover-Types) pages.
+- **Sun Tracking** — the sun-elevation limits (min/max) and whether a blind spot applies. Azimuth, sun acceptance angle, and shaded distance now live on the Cover Geometry step. See [Sun Tracking](Configuration-Sun-Tracking).
 - **Blind Spot** (Full only, when enabled) — angular ranges where an obstacle (tree, roof overhang) blocks the sun. See [Blindspot](Configuration-Blindspot). *Quick setup skips this screen.*
 
 **Layer 2 — "Where can I go / how do I behave?"**
@@ -57,7 +57,7 @@ Both paths follow the same staged model. Each layer answers one question about t
 - **Weather Override** (90) — retract on wind / rain / severe weather. See [Weather Safety](Configuration-Weather-Safety).
 - **Manual Override** (80) — pause automatic control when you move the cover yourself.
 - **Custom Positions** (1–100 per slot) — sensor/template triggers that drive specific positions. See [Custom Position](Configuration-Custom-Position).
-- **Motion Override** (75) — occupancy-based control with a timeout.
+- **Occupancy Detection** (75) — occupancy-based control with a timeout, driven by binary sensors and media players.
 - **Light Sensors & Cloud Suppression** (60) — skip sun tracking in low light / heavy cloud.
 - **Temperature & Climate Mode** (50) — seasonal heating/cooling strategy. See [Climate Mode](Climate-Mode).
 - **Glare Zones** (45, when supported and enabled) — protect specific floor areas from direct sun. See [Glare Zones](Configuration-Glare-Zones).
@@ -92,7 +92,7 @@ Vertical Blind controlling cover.living_room_blind
 2.1m tall window, blocking sun 0.5m from the glass
 
 How It Decides
-☀️ Tracks the sun (azimuth 180°, ±90°/90° field of view) and calculates position
+☀️ Tracks the sun (azimuth 180°, ±90°/90° sun acceptance angle) and calculates position
    to block direct sunlight.
 🕒 from 07:30 until 20:00. After end time/sunset → 0%.
 🌙 Default (no rule matches) → 100%

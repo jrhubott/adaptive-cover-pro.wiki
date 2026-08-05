@@ -32,7 +32,7 @@ Each plot displays:
 - Sun elevation and azimuth over 24 hours
 - Calculated cover position overlaid
 - Sunrise/sunset times (red lines)
-- When sun enters/exits your window's field of view (yellow lines)
+- When sun enters/exits your window's sun acceptance angle (yellow lines)
 
 ### Example Configuration
 
@@ -52,7 +52,7 @@ window_distance = 0.5          # Distance from window to blind (meters)
 
 **Perfect for:**
 - Testing different window orientations before configuration
-- Experimenting with field of view angles
+- Experimenting with sun acceptance angles
 - Validating behavior for your specific location
 - Understanding how the algorithm responds to sun position
 

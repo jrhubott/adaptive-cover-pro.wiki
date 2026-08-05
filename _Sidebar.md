@@ -26,6 +26,8 @@
 - [Tilt](Configuration-Tilt)
 - [Louvered Roof](Configuration-Louvered-Roof)
 - [Sliding Curtain](Configuration-Sliding-Curtain)
+- [Day/Night Shade](Configuration-Day-Night-Shade)
+- [Dual Panel](Configuration-Dual-Panel)
 - [Venetian (Dual-Axis)](Venetian-Blinds)
 
 **⚙️ Configuration**

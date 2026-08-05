@@ -60,7 +60,7 @@ The nightly reset is what makes the sensor do real work instead of coasting on y
 
 After a Home Assistant restart the sensor comes up `unknown`, so the latch starts off and the cover re-earns its close. That's the safe direction to fail — an unknown state opens the cover rather than trapping it shut.
 
-You don't need a release branch for "the sun left the window." Cloud suppression only runs while the sun is inside the window's field of view and elevation range, so a latch still sitting on after the sun exits can't do anything — the solar handler opens the cover on its own.
+You don't need a release branch for "the sun left the window." Cloud suppression only runs while the sun is inside the window's sun acceptance angle and elevation range, so a latch still sitting on after the sun exits can't do anything — the solar handler opens the cover on its own.
 
 ---
 

@@ -2,7 +2,7 @@
 
 `custom:adaptive-cover-pro-solar-chart-card`
 
-The Solar Chart card renders the sun-elevation-vs-time chart on its own — the same "Sun Today" curve the [Panel Card](Panel-Card) and the [Sky Compass Card](Sky-Compass-Card) already draw, lifted out for dashboards that want the elevation timeline without the compass wedge, decision strip, or cover bars around it. Like the [Sky Compass Card](Sky-Compass-Card) and unlike the [Decision Strip Card](Decision-Strip-Card), it takes one or more config entries at once: pick several Adaptive Cover Pro instances and each contributes its own field-of-view timing onto the shared curve.
+The Solar Chart card renders the sun-elevation-vs-time chart on its own — the same "Sun Today" curve the [Panel Card](Panel-Card) and the [Sky Compass Card](Sky-Compass-Card) already draw, lifted out for dashboards that want the elevation timeline without the compass wedge, decision strip, or cover bars around it. Like the [Sky Compass Card](Sky-Compass-Card) and unlike the [Decision Strip Card](Decision-Strip-Card), it takes one or more config entries at once: pick several Adaptive Cover Pro instances and each contributes its own sun acceptance angle timing onto the shared curve.
 
 It is the fifth card in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle; installing the bundle once registers all five.
 
@@ -12,7 +12,7 @@ It is the fifth card in the [Adaptive Cover Pro Card](Dashboard-Cards) bundle; i
 
 - You want the sun-elevation timeline on a dashboard without the compass, decision strip, or override controls the full [Panel Card](Panel-Card) carries.
 - You're already running the [Sky Compass Card](Sky-Compass-Card) for the polar azimuth view and want the elevation timeline broken out onto its own card instead of toggling `show_elevation_chart` on that one.
-- You want to overlay several ACP instances' field-of-view windows on one shared elevation timeline — the same overlay model the Sky Compass Card uses, minus the polar plot.
+- You want to overlay several ACP instances' sun acceptance angle windows on one shared elevation timeline — the same overlay model the Sky Compass Card uses, minus the polar plot.
 
 If you only have one instance and want everything at a glance, the full [Panel Card](Panel-Card) is usually the better fit.
 
@@ -20,8 +20,8 @@ If you only have one instance and want everything at a glance, the full [Panel C
 
 ## What it shows
 
-- The sun's elevation over the next 24 hours: a horizon line, 0°/30°/60°/90° gridlines, a "now" cursor, and a sun dot colored the same way as the rest of the card bundle — gold with a soft glow when the sun is actually hitting a window, plain gold when it's inside a window's field of view but not yet counted as a valid hit, light yellow when it's above the horizon but outside every window's FOV, and dim grey below the horizon.
-- The curve itself depends only on your Home Assistant instance's latitude and longitude, so it's identical no matter how many entries you overlay. What varies per entry is the field-of-view timing drawn on top of it.
+- The sun's elevation over the next 24 hours: a horizon line, 0°/30°/60°/90° gridlines, a "now" cursor, and a sun dot colored the same way as the rest of the card bundle — gold with a soft glow when the sun is actually hitting a window, plain gold when it's inside a window's sun acceptance angle but not yet counted as a valid hit, light yellow when it's above the horizon but outside every window's FOV, and dim grey below the horizon.
+- The curve itself depends only on your Home Assistant instance's latitude and longitude, so it's identical no matter how many entries you overlay. What varies per entry is the sun acceptance angle timing drawn on top of it.
 - **One entry selected**: a header line above the chart states the times the sun sits inside that window's FOV today (or says it doesn't), plus the automation schedule window when the integration's `control_status` sensor reports one. The FOV band is drawn directly on the plot, clipped to the window's elevation limits when the integration reports them (dashed gold lines).
 - **Two or more entries**: the FOV bands move off the plot into a stacked ribbon — one row per entry, anchored just above the time axis — each colored to match that entry's palette or override color, with the exact in-FOV time range shown on hover. The header line drops the per-entry FOV summary (the ribbon already carries it) but keeps the schedule line.
 - `compact: true` hides the header line entirely and shrinks the chart's aspect ratio, for dense dashboards.
@@ -49,7 +49,7 @@ cover_colors:                  # per-entry overlay colors, aligned to entry_ids 
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `entry_ids` | `string[]` | *(required)* | One or more ACP config entry IDs. Each contributes its own field-of-view timing to the chart. Must be a non-empty array of non-empty strings. |
+| `entry_ids` | `string[]` | *(required)* | One or more ACP config entry IDs. Each contributes its own sun acceptance angle timing to the chart. Must be a non-empty array of non-empty strings. |
 | `title` | `string` | unset | Optional header text above the chart. |
 | `compact` | `bool` | `false` | Smaller chart; hides the header row (title, FOV summary, schedule line). |
 | `cover_colors` | `(string \| null)[]` | palette | Per-entry overlay colors for the FOV ribbon, aligned to `entry_ids` order. `null` (or an omitted trailing entry) keeps that entry's automatic palette color. |

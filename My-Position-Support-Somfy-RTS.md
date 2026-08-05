@@ -55,9 +55,9 @@ State: current sun azimuth (degrees, 0–360).
 | `gamma_absolute_angle` | Absolute value of gamma. |
 | `gamma_direction` | `left`, `right`, or `center` relative to the window. |
 | `window_azimuth` | Configured window facing direction. |
-| `fov_left` / `fov_right` | Configured field-of-view angles (degrees left/right of window azimuth). |
-| `azimuth_min` / `azimuth_max` | Absolute azimuth bounds of the window's field of view. |
-| `in_fov` | `true` when the sun is within the field of view and tracking is active. |
+| `fov_left` / `fov_right` | Configured sun acceptance angles (degrees left/right of window azimuth). |
+| `azimuth_min` / `azimuth_max` | Absolute azimuth bounds of the window's sun acceptance angle. |
+| `in_fov` | `true` when the sun is within the sun acceptance angle and tracking is active. |
 | `blind_spot_range` | Azimuth range of the blind spot (only present when blind spot is configured). |
 
 ---
@@ -96,7 +96,7 @@ Shows the full reasoning of the override priority chain. Every handler is evalua
 | `trace` | Ordered list of all evaluated handlers. Each entry has `handler` (name), `matched` (true if it claimed control), `reason` (why it did or didn't match), and `position` (what it would have set). |
 | `reason` | The winning handler's plain-language explanation; same value as the `reason` attribute on the Cover Position sensor. |
 | `sun_azimuth` / `sun_elevation` / `gamma` | Sun geometry snapshot at the time of the last decision. |
-| `in_field_of_view` | Whether the sun was in the window's field of view when the decision was made. |
+| `in_field_of_view` | Whether the sun was in the window's sun acceptance angle when the decision was made. |
 | `elevation_valid` | Whether the sun's elevation was within the configured range. |
 | `in_blind_spot` | Whether the sun was in the blind spot. |
 | `direct_sun_valid` | Whether the calculation engine considered direct sun tracking valid. |
@@ -219,3 +219,25 @@ State: `on` when any controlled cover's actual position differs from the target 
 ### Showing movement on a dashboard
 
 RTS covers report no position, so a card has nothing to draw between closed and open. [Travel Time Calibration](Travel-Time-Calibration) closes that gap — but an RTS cover cannot be *measured*, because it reports arrival the instant it is commanded. Enter its travel time by hand instead (**Options → Calibration → Travel Time → Enter times manually**); a stopwatch and one full close is enough.
+
+#### Transit direction
+
+*Added in v2026.8.0.* An open/close-only cover reports neither a position nor an `opening` / `closing` state, so nothing distinguishes "moving" from "arrived" — the cover claims to be there the moment the command goes out.
+
+The integration already runs a transit-timeout window (~45 s) during which it treats a commanded move as still in flight. It now publishes a **direction** for that window as well, in the `transit_states` attribute on `sensor.{device}_cover_position` and in the downloaded diagnostics:
+
+| Value | Meaning |
+| ----- | ------- |
+| `opening` | A commanded move is in flight toward a more-open position |
+| `closing` | A commanded move is in flight toward a more-closed position |
+| *(absent)* | No move in flight, or the cover reports real positions |
+
+The direction is derived from the routed target against the cover's prior position, so `open_cover` reads `opening`, `close_cover` reads `closing`, and a stop-onto-My reads whichever direction My lies in. It clears at exactly the moment the transit timer clears the waiting flag.
+
+Covers that report real positions are excluded — they already animate through their changing percentage, and a synthetic direction on top would be redundant. This is what lets the companion card show "Opening…" on an RTS cover the way it shows a moving bar on a position-reporting one.
+
+#### Reported position after a stop onto My
+
+*Added in v2026.8.0.* Related problem, same hardware: pressing stop so the cover lands on its My preset used to leave the reported position unknown, because an assumed-state cover has no position to read back.
+
+The integration now records the configured **My Position Value** as the cover's assumed position when a move lands on My with enough confidence to be sure — every ACP-initiated My move, and an external stop only when the false-positive guards pass. It is a fallback: it surfaces only when the live read returns nothing, and never masks a real reported position. Any genuine state change, new command, or override reset discards it.

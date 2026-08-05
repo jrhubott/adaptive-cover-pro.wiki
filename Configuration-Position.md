@@ -69,7 +69,7 @@ When the gate reads dark while the clock window is still open, the integration d
 | Variable | Default | Range | Description |
 | -------- | ------- | ----- | ----------- |
 | Minimum Position | 0 | 0–99 | Lowest position the cover will move to automatically |
-| Min Position During Sun Tracking | _none_ | 0–99 | Optional separate floor that applies only while the sun is in the field of view. When set, it replaces **Minimum Position** for sun-tracking calculations; leave blank to use Minimum Position for both. Useful when a cover has a mechanical dead zone at the bottom of travel that sun-tracking should skip while still allowing a full close at sunset. |
+| Min Position During Sun Tracking | _none_ | 0–99 | Optional separate floor that applies only while the sun is within the sun acceptance angle. When set, it replaces **Minimum Position** for sun-tracking calculations; leave blank to use Minimum Position for both. Useful when a cover has a mechanical dead zone at the bottom of travel that sun-tracking should skip while still allowing a full close at sunset. |
 | Maximum Position | 100 | 1–100 | Highest position the cover will move to automatically |
 | Apply min only during sun tracking | False | | When ON: **Minimum Position** only clamps the solar (sun-tracking) handler. The default/rest state, climate, cloud suppression, motion timeout, and glare can then go below the minimum. |
 | Apply max only during sun tracking | False | | When ON: **Maximum Position** only clamps the solar handler. The other calculated handlers can then go above the maximum. |

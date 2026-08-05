@@ -21,7 +21,7 @@ The louvered-roof type is the cross-product: the venetian cut-off solver, driven
 
 ### Geometry options
 
-The louvered roof reuses the venetian **slat** settings and adds one roof setting on top of the usual field-of-view angles:
+The louvered roof reuses the venetian **slat** settings and adds one roof setting on top of the usual sun acceptance angles:
 
 | Setting | Range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ The louvered roof reuses the venetian **slat** settings and adds one roof settin
 | **Roof Pitch** | 0–90° | **0°** | The slope of the roof plane, **measured from horizontal**. `0°` is a flat pergola roof (slat angle driven purely by solar elevation, independent of sun direction). A pitched pergola sits a few degrees up; `90°` reduces exactly to a vertical [venetian](Configuration-Tilt) blind. |
 | **Maximum Slat Angle** | 0–180° | **0** (use tilt mode) | The **physical travel** of your drive, in degrees, when it is neither exactly 90° nor 180°. Leave at `0` to use the tilt mode's range (90° for Mode1, 180° for Mode2). Set it to your drive's real maximum — e.g. `160` for a pergola that rotates through the vertical turnover and 70° beyond — and the integration maps the computed geometric angle against that range and clamps anything above it, instead of relying on your controller's own percentage mapping. |
 
-> **The azimuth field is the slat-plane facing direction.** The standard **Azimuth** on the sun-tracking screen is reused as the compass direction the slats "tilt toward" (perpendicular to the horizontal rotation axis). On a flat roof (pitch `0°`) it has little effect because a flat roof is lit from every direction; on a pitched roof it orients the plane the way the roof window's azimuth does. The **field-of-view** angles behave as usual and can restrict tracking to a slice of the sky.
+> **The azimuth field is the slat-plane facing direction.** The standard **Azimuth** on the sun-tracking screen is reused as the compass direction the slats "tilt toward" (perpendicular to the horizontal rotation axis). On a flat roof (pitch `0°`) it has little effect because a flat roof is lit from every direction; on a pitched roof it orients the plane the way the roof window's azimuth does. The **sun acceptance angle** angles behave as usual and can restrict tracking to a slice of the sky.
 
 The slat measurement diagram and calibration are identical to the [Tilt](Configuration-Tilt) page — measure one slat front-to-back for depth and center-to-center for spacing.
 
@@ -48,7 +48,7 @@ Two limits anchor the model and are verified in the test suite:
 - **Flat roof (`0°`), sun due-azimuth** → the cut-off is a pure **solar-elevation** function: `|β| = 90° − elevation`. Overhead midday sun closes the slats flat; low morning/evening sun opens them. This is the *complement* of the vertical case — the profile is measured against the horizontal plane, not a vertical facade.
 - **Vertical (`90°`)** → the model reduces to the venetian/tilt engine **bit-for-bit**, so a louvered roof set vertical and a real venetian blind compute the same slat angle.
 
-**Illumination gate.** Because a flat roof is lit from any azimuth once the sun clears the horizon, the vertical field-of-view hemisphere test would be wrong. The louvered-roof type uses the same **angle-of-incidence** test as the roof window: direct sun is only considered when it strikes the working face of the roof plane. At pitch `0°` that reduces to "the sun is above the horizon," independent of direction; on a pitched roof it behaves like the roof-window gate.
+**Illumination gate.** Because a flat roof is lit from any azimuth once the sun clears the horizon, the vertical sun acceptance angle hemisphere test would be wrong. The louvered-roof type uses the same **angle-of-incidence** test as the roof window: direct sun is only considered when it strikes the working face of the roof plane. At pitch `0°` that reduces to "the sun is above the horizon," independent of direction; on a pitched roof it behaves like the roof-window gate.
 
 ---
 
@@ -101,5 +101,5 @@ A louvered roof requires a cover that advertises `set_cover_tilt_position`; if n
 - [Cover Types](Cover-Types) — the full cover-type comparison
 - [Tilt](Configuration-Tilt) — the shared slat geometry and tilt-mode calibration
 - [Roof / Skylight Window](Configuration-Roof-Window) — the tilted-plane sun geometry this type reuses
-- [Sun Tracking](Configuration-Sun-Tracking) — azimuth, field-of-view, and elevation limits
+- [Sun Tracking](Configuration-Sun-Tracking) — azimuth, sun acceptance angle, and elevation limits
 - [Diagnostic Sensors](Diagnostic-Sensors) — the `solar_calculation` trace exposes the roof-plane and slat-angle intermediates

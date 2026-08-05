@@ -6,6 +6,7 @@ Up to 10 custom position slots, each pairing a trigger (one or more binary senso
 
 | Variable | Default | Range | Description |
 | --------- | ------- | ----- | ----------- |
+| Slot Name 1–10 | Unset | | Optional label for the slot. When set, it replaces "Custom #N" wherever the slot is named — the [Configuration Summary](Configuration-Summary-Screen) rules, the decision trace, and the priority preview — so a list of ten slots reads as *Window open*, *Guest arriving*, *Movie night* rather than by number. Leave blank to keep the numbered label. |
 | Trigger Sensors 1–10 | None | | One or more binary sensors. When **any** sensor in the list is `on`, the slot is triggered (OR logic). Can be combined with a condition template. |
 | Condition Template 1–10 | None | | Optional Jinja2 condition template. Renders once per cycle; a truthy result triggers the slot. Combined with the sensor list via the **Combine Mode** setting. |
 | Combine Mode 1–10 | OR | OR / AND | How sensor state and template result are combined. **OR** (default): the slot is active if either the sensor list OR the template is truthy. **AND**: the slot is active only when both are truthy simultaneously. |
@@ -15,6 +16,9 @@ Up to 10 custom position slots, each pairing a trigger (one or more binary senso
 | Use My Preset 1–10 | Off | | When enabled, sends the **Somfy My position** command instead of the numeric position value. Requires **My Position Value** to be set in [Position settings](Configuration-Position). See [My Position Support](My-Position-Support-Somfy-RTS). |
 | Tilt for Slot 1–10 | Unset | 0–100 | **Venetian covers only** — ignored for other cover types. Tilt angle (%) to set when the slot is active. Leave unset to let the engine calculate tilt automatically. |
 | Tilt Only 1–10 | Off | | **Venetian covers only.** When enabled, the slot fixes *only* the slat angle and does not claim the carriage position — solar tracking still decides how far the blind hangs. Overrides Minimum Mode and Use My Preset for that slot. See [Tilt-only mode](Configuration-Custom-Position#tilt-only-mode-venetian) below. |
+| Maximum Position 1–10 | Unset | 0–100 | Ceiling applied while the slot's trigger is active. Lower positions from sun tracking or other handlers pass through untouched; anything above is clamped down to this. The mirror of Minimum Mode. If it conflicts with a minimum, the minimum wins. |
+| Minimum Tilt 1–10 | Unset | 0–100 | **Venetian covers only.** Floor applied to the calculated tilt while the slot's trigger is active — a lower calculated tilt is raised to it, a higher one is left alone. Unlike Tilt Only, which pins an exact angle, this is a boundary. |
+| Maximum Tilt 1–10 | Unset | 0–100 | **Venetian covers only.** Ceiling applied to the calculated tilt while the slot's trigger is active — a higher calculated tilt is lowered to it. |
 
 ### How it fits in the pipeline
 
@@ -83,6 +87,23 @@ If you upgrade from a version that had a dedicated Force Override step:
 If you want to migrate a Force Override to a different slot (e.g. slot 1 with priority 100), you can copy the values manually and clear slot 5.
 
 The `set_force_override` service is retained for one release as a deprecation shim — existing automations that call it continue to work, but log a deprecation warning. Replace those calls with `adaptive_cover_pro.set_custom_position` targeting slot 5.
+
+## Constraining a value instead of replacing it
+
+*Added in v2026.8.0.* A slot's **Position** field replaces whatever the pipeline computed. That is the wrong tool when you want a rule like *"while the window is open, the slats must be at least 50% open"* — a plain slot would also drag a calculated 75% back down to 50%, throwing away sun tracking's answer in the direction you didn't care about.
+
+Four fields express a boundary rather than a replacement. Each leaves the calculated value alone when it is already acceptable, and moves it only when it isn't:
+
+| Field | Effect while the trigger is active |
+| ----- | ---------------------------------- |
+| **Minimum Mode** | The slot's Position becomes a floor. Higher calculated positions pass through. |
+| **Maximum Position** | Ceiling. Lower calculated positions pass through. |
+| **Minimum Tilt** | Floor on the slat angle. Higher calculated tilts pass through. |
+| **Maximum Tilt** | Ceiling on the slat angle. Lower calculated tilts pass through. |
+
+The window-contact case becomes one slot: trigger on the contact sensor, set **Minimum Tilt** to 50, and leave Position and Tilt unset. Sun tracking keeps computing the optimal slat angle and keeps winning whenever it asks for 50% or more; only a calculated angle below 50% gets raised. The carriage position is untouched, and because bounds are applied to computed values regardless of priority, storm protection, weather safety, and every other handler keep their normal precedence — you do not need to reach for priority 100.
+
+Bounds compose. Setting both Minimum Tilt and Maximum Tilt on one slot pins the calculated angle into a band. If a minimum and a maximum ever conflict, the minimum wins.
 
 ## Minimum Mode and external commands
 

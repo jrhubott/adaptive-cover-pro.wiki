@@ -10,9 +10,13 @@
 
 ### Cover support
 
+- **Ten physical cover types**: [vertical](Configuration-Vertical), [horizontal awning](Configuration-Horizontal), [tilt](Configuration-Tilt), [venetian](Venetian-Blinds), [oscillating awning](Configuration-Oscillating-Awning), [roof / skylight window](Configuration-Roof-Window), [louvered roof](Configuration-Louvered-Roof), [sliding curtain](Configuration-Sliding-Curtain), [day/night shade](Configuration-Day-Night-Shade), and [dual panel](Configuration-Dual-Panel) — plus the virtual [Building Profile](Building-Profile) and [Cover Group](Configuration-Cover-Groups) entry types. See [Cover Types](Cover-Types)
+- **Change a cover's type after creation** without re-minting entity IDs — the options flow offers only types the bound entities can satisfy and names the ones it filtered out
 - **[Position-capable and open/close-only covers](Cover-Types)**, detected automatically at runtime
   - Configurable threshold for open/close decision (default 50%)
+  - **Transit direction** on no-feedback covers: a synthetic `opening` / `closing` state during the transit window so a card can show movement a Somfy RTS cover cannot report itself
 - **[Tilt-only covers](Configuration-Tilt)** (Z-Wave, some KNX): entities that expose only `SET_TILT_POSITION` are routed through `set_cover_tilt_position` automatically, regardless of the configured cover type
+- **Unified tilt axis** across every tilt-capable type: min/max tilt with sun-only flags, a proportional output transform, a safety margin, and a `specify angles` mode for slats whose travel matches neither preset
 - **[Inverse state](Cover-Types)** support for covers that report position with reversed semantics
 - **[Oscillating awning pivot offset](Configuration-Oscillating-Awning#pivot-offset-standoff-from-the-glass)**: model the arm housing's standoff from the glass (0–2 m) so the dropped fabric shades lower on the pane at low sun
 - **[Travel time calibration](Travel-Time-Calibration)**: measures how long each cover takes to traverse its range — each direction separately, with actuator start delay held apart — so dashboards can animate movement instead of jumping to the end. Covers whose state Home Assistant only assumes (Somfy RTS and kin) cannot be measured and take a hand-entered time instead. With the [proxy cover](Proxy-Cover-Entity) enabled, any cover card animates without needing to know anything about Adaptive Cover Pro.
@@ -33,7 +37,12 @@
 - **[Glare zones](Configuration-Glare-Zones)** (vertical blinds only, priority 45): protect named floor areas from direct sunlight; each zone has distance, width, and priority
 - **Cloud suppression** (priority 60): lux, irradiance, cloud coverage, or a weather entity's state can suppress solar tracking and return the cover to default; sensor changes trigger immediate re-evaluation
 - **[Boolean-state templates](Templated-Thresholds#boolean-state-templates)**: the Is Sunny, Presence, Is Raining, and Is Windy inputs accept a Jinja template (OR/AND-combined with the companion entity), not just an entity
-- **[Blind spot](Configuration-Blindspot)**: angular range within the field of view where a tree, pillar, or neighbouring building blocks direct sun
+- **[Blind spot](Configuration-Blindspot)**: signed angular range from the window normal where a tree, pillar, or neighbouring building blocks direct sun
+- **[Forecast as the outdoor temperature source](Configuration-Climate)**: drive climate mode from today's forecast daily high, or from whichever of live and forecast is warmer, so a cool morning that will heat up still trips summer close
+- **[Extreme-heat all-day close](Climate-Mode#extreme-heat)**: hold a fixed position through a heatwave regardless of sun, presence, or season
+- **[Hold time and hysteresis](Configuration-Climate#stopping-the-cover-from-flapping)** on climate thresholds and cloud suppression, so a reading hovering on a threshold stops moving the cover every cycle
+- **[Seasonal glare gating](Configuration-Glare-Zones)**: restrict glare-control tracking to chosen seasons while leaving heating, insulation, and cooling untouched
+- **Auto-resolve the indoor temperature sensor** from the cover's Home Assistant area, so a duplicated cover picks up the right room without hand-picking a sensor
 
 ### Adaptive control
 
@@ -50,7 +59,8 @@
 
 ### Runtime configuration
 
-- **16 runtime configuration services**: `adaptive_cover_pro.set_position_limits`, `set_sunset_sunrise`, `set_automation_timing`, `set_manual_override`, `set_force_override` (deprecated shim), `set_custom_position`, `set_motion`, `set_light_cloud`, `set_climate`, `set_weather_safety`, `set_sun_tracking`, `set_blind_spot`, `set_interpolation`, `set_geometry`, `set_venetian`, and the `set_option` escape hatch
+- **17 runtime configuration services**: `adaptive_cover_pro.set_position_limits`, `set_sunset_sunrise`, `set_automation_timing`, `set_manual_override`, `set_force_override` (deprecated shim), `set_custom_position`, `set_occupancy`, `set_motion` (deprecated shim), `set_light_cloud`, `set_climate`, `set_weather_safety`, `set_sun_tracking`, `set_blind_spot`, `set_interpolation`, `set_geometry`, `set_venetian`, and the `set_option` escape hatch
+- **Direct control**: `set_position`, `set_tilt`, and the generalized **`set_axes`**, which drives any combination of axes a cover reports and works on open/close-only hardware; the `cover_discovery` sensor attribute tells you which axes an entity actually has
 - Change any setting from automations, scripts, or templates without opening the Options UI; all changes persist across restarts and trigger a full integration reload
 - See [Runtime Configuration Services](Runtime-Configuration-Services) for the full reference
 
