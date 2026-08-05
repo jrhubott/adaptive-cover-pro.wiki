@@ -79,6 +79,10 @@ Generic (adopt-mode) covers have no pipeline, so the group applies the scene's r
 
 By default a group fans its command out to all members in one tick. Set a **stagger delay** (0–30 s, in the Arbitration options) to space member commands apart — useful for avoiding an inrush when a large facade all moves at once. True simultaneity is best-effort: orchestrate-mode members still run their own delta/time gates, so "in unison" means "commanded in the same cycle," not "arrive at the same instant."
 
+> **The stagger only applies to commands the group itself sends.** It lives in the group's fan-out path, so it spaces a scene activation, a group position call, or a lock release. It does **not** reach a member's own sun-tracking pipeline: each member calculates and fires on its own schedule, unaware of what any other entry is doing at that moment.
+>
+> That distinction matters on one-way radio. If you set a stagger to stop Somfy RTS covers colliding, it will space your scenes and leave everyday automatic tracking exactly as unspaced as before, including between two different groups. Use a [Command Queue](Command-Queue) for that: covers naming the same queue take turns whatever triggered them. The two are independent and work together.
+
 ## Adopt mode for generic covers
 
 Adopt mode is scoped to **discrete targets** — the resolved position of a scene and bulk position/open/close/stop commands. It does **not** attempt continuous sun-tracking of a dumb cover. If you want a generic cover to follow the sun with correct geometry, create a real ACP instance for it (it computes from that cover's own azimuth/height) rather than adopting it into a group.

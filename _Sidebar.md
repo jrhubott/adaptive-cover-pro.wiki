@@ -35,6 +35,7 @@
 - [Travel Time Calibration](Travel-Time-Calibration)
 - [Glare Zones](Configuration-Glare-Zones)
 - [Automation](Configuration-Automation)
+- [Command Queue](Command-Queue)
 - [Custom Position](Configuration-Custom-Position)
 - [Force Override](Configuration-Force-Override)
 - [Weather Safety](Configuration-Weather-Safety)
