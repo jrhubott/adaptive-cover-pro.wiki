@@ -201,6 +201,8 @@ Opening the more-info dialog also fetches each managed cover's recorded `current
 
 The overlay needs Home Assistant's recorder enabled for the managed cover entities (on by default on most installs) and history retained for today. Without it, or on a fresh restart with no history yet, the strip just shows the forecast line as before — there's no separate toggle to turn the overlay off.
 
+**From v2.17.0 the forecast track draws on top of the actual curve.** SVG paints in document order and the actual-conditions stroke is the thicker of the two, so drawing it last covered the forecast completely wherever the two agreed — which is most of an ordinary day. It read as a missing forecast line rather than as two lines matching. With the order reversed, agreement shows as a coloured core inside a wider casing, and divergence still shows two separate lines.
+
 ### Secondary-axis (tilt) forecast track
 
 For a multi-axis cover — a venetian with a tilt axis — the forecast strip draws a second, dashed line tracking the projected slat angle alongside the primary position curve, drawn from the same `position_forecast` sensor when the integration includes the secondary axis's projected value in each sample. Hovering the strip appends the axis's projected percentage to the existing time/position/handler label. Single-axis covers, and older integrations whose forecast samples don't carry a secondary value, render exactly as before — no second line appears.

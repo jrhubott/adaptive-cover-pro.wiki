@@ -168,6 +168,16 @@ controls_axis: position            # which axis they drive (position, tilt, …)
 
 ---
 
+### Layered covers brace their rails together (v2.17.0)
+
+A day/night shade's two rails, or a dual-panel cover's sheer and blackout panels, used to render exactly like a blind entry someone had attached two separate windows to — same glyph, same spacing, nothing to tell the two situations apart.
+
+From v2.17.0 a stack whose rails belong to **one physical opening** draws a hairline brace tying them together. The card decides from the entry's `cover_type`: `cover_day_night_shade` and `cover_dual_panel` are the only two types the integration binds more than one cover to per opening. Any other cover type, a single rail, or a [Cover Group](Configuration-Cover-Groups) renders exactly as before.
+
+Both kinds of stack also carry a `role="group"` with an accessible name, so the distinction reaches a screen reader rather than living only in the visual treatment. There is nothing to configure.
+
+---
+
 ### Position bars draw coverage, not openness (v2.16.0)
 
 A full bar now means **the cover is blocking the most sun**, not that the cover is open.
@@ -200,6 +210,16 @@ The same drag behaviour applies to the position bars in the [panel card](Panel-C
 
 ---
 
+### Snap a cover to its own target (v2.17.0)
+
+Each cover's position row carries a `mdi:target` button that drives that cover to the target the row is already drawing a marker for. On a multi-cover entry every row targets its own cover, so you can pull one shade back onto plan without touching the others.
+
+The move goes out as `set_axes` with `force: true`. The integration reads that flag as *skip engaging manual override*, not *pin here* — so the cover moves and the automation pipeline stays in charge, free to re-decide on its next run. That is the opposite of dragging the bar, which is an interactive move and does engage an override.
+
+> **Requires an integration new enough to expose `set_axes`.** The legacy per-axis service has no `force` flag to carry, so on an older integration this button would engage the very override it exists to avoid. The card detects the missing service and the button simply doesn't render.
+
+---
+
 ### Tilt bar (venetian)
 
 For venetian covers — where the slats tilt independently of the carriage — the tile renders an inline `TILT %` mini-bar beneath the position. It reads the cover's live `current_tilt_position` and commands the slat angle through the integration's `set_tilt` service; click or drag to set the angle.
@@ -212,7 +232,7 @@ The bar only appears when the integration exposes a tilt sensor (`sensor.<instan
 
 Point `entry_id` at a [Cover Group](Configuration-Cover-Groups) entry (introduced in integration v2.28.0) instead of an ordinary cover entry and the tile switches to a different layout entirely — a group has no `↑■↓` controls and no pipeline winner to badge, since it drives other covers rather than being one itself:
 
-- The group's title, its aggregate state (open / closed / mixed) and average position across members.
+- The group's title, its aggregate state (open / closed / mixed) and the spread of positions across its members (see [Members' spread, not their average](#members-spread-not-their-average-v2170)).
 - A "N/M" badge counting how many of the group's members the group is currently driving, versus the full member roster.
 - A scene `<select>` (Auto, All Open, All Closed, Privacy) and a lock toggle, both wired straight to the group's entities.
 
@@ -242,6 +262,39 @@ show_member_badges: true     # roll member overrides up as badges beside "N/M"
 The Automation button is coloured by what the group's members are actually doing, not by a single group-level flag. It reduces every member's automation state to one of **all**, **some**, **none**, or **unknown**, so a group where you disabled adaptive control on just one blind reads differently from one where it's off everywhere. Before this, a partially-automated group was indistinguishable from a fully-automated one.
 
 The tile card's `show_position`, `show_controls`, `show_badge`, `badges`, and tilt options do not apply to a group entry — the group tile ignores them. The [panel card](Panel-Card#cover-group-entries) still renders the same entry in its fuller group view.
+
+### Members' spread, not their average (v2.17.0)
+
+The group's aggregate sensor publishes a **mean**, and a mean describes a group only when its members agree. Three covers at 40% and two at 0% reported a tidy 24% — a value none of them held.
+
+From v2.17.0 the group tile's rail draws the actual spread: solid out to the least-covered member, with a lighter band extending to the most-covered one. The state line reports that range rather than the mean.
+
+When one member is the story — held on manual override, or unreachable — the state line names that member instead of the range, so a single stuck cover can't hide inside a range that looks reasonable.
+
+### Roster rows fold by entry (v2.17.0)
+
+The integration keys a group's member positions per **cover**, so an entry driving three covers used to contribute three roster rows that were three views of the same entry: same title, same badges, same target marker, told apart only by which rail happened to move.
+
+Rows now fold by owning entry. One entry is one row, carrying that entry's covers as its rails — the same way a cover tile already renders a multi-cover entry elsewhere on the dashboard. Nothing to configure, and a group whose members are all single-cover entries looks unchanged.
+
+Row resolution is sticky. An entry reload briefly strips its sensor's attributes, and without stickiness the row would collapse back into individual covers and tear down every nested tile card in the process.
+
+### Rename roster rows per dashboard (v2.17.0)
+
+`member_names` overrides the label on any roster row without renaming the underlying config entry everywhere else it's used — useful when the entry's own title is precise but too long for a group tile, or when a wall dashboard wants friendlier wording.
+
+```yaml
+member_names:
+  <roster row key>: Kitchen west
+```
+
+The visual editor lists the current roster and gives each row its own field, so you don't have to work the keys out by hand. Leave a field blank and the row falls back to the entry's own title rather than storing an empty string.
+
+### The group rail commits only on a deliberate drag (v2.17.0)
+
+A tap on the group's position rail used to write straight through to every member, so a stray tap while reaching for the tile could flatten the whole group onto one value and pull every member off its own solar target.
+
+The gesture now has to travel **4px** before it previews or commits anything. Short of that, a tap on the rail does nothing at all. Dragging past the threshold behaves as it always did.
 
 ---
 
@@ -299,6 +352,12 @@ A preview line shows the resolved end time and the countdown to it before you co
 With `tap_action` unset, tapping anywhere on the tile body (everywhere except the ↑■↓ buttons and the tappable badge) opens the ACP more-info dialog with the full diagnostic surface — the sky compass, pipeline trace, cover bars, forecast strip, and overrides. The dialog's **Advanced** section also carries the **[Solar Calculation](Panel-Card#solar-calculation-section)** trace (the integration's `solar_calculation` sensor); it's on by default and hidden with `show_solar_calc: false`, and it self-hides when the integration doesn't expose the sensor. See [Panel Card → More-info dialog](Panel-Card#more-info-dialog) for everything the dialog carries.
 
 Configure `tap_action` to route to anything else: `{action: more-info}` opens HA's native more-info on the resolved cover, `{action: navigate, navigation_path: /dashboard/blinds}` jumps to another view, and `{action: none}` makes the tile inert. `hold_action` and `double_tap_action` work the same way and run independently of `tap_action`.
+
+### Dialog header buttons (v2.17.0)
+
+The dialog header carries two shortcuts out of the card: a cog (`mdi:cog`) to the integration page, and a sliders glyph (`mdi:tune-variant`) to the device page. Through v2.16.0 those two glyphs were swapped, which read backwards either way round — a cog says *configure*, and configuring is what the integration page does.
+
+The integration-page button also deep-links to **this card's entry**. It appends a `#config_entry=` hash that Home Assistant's own page reads to scroll the matching row into view and highlight it, so you land on your entry instead of an unsorted list, with HA's Configure cog one click away. A custom card can't open the options-flow dialog directly — that element is a lazy import inside HA's own bundle graph — so this hash is as close to a direct jump as a card can get. With no `entry_id` resolved it falls back to the bare integration page.
 
 ---
 
