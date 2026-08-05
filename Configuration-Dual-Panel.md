@@ -27,6 +27,10 @@ Select any combination. The back panel closes while **any** selected trigger is 
 
 Heat and Night are the pair most people start with: blackout down through the hot part of a summer afternoon, up again as it cools, down once more after dusk. Adding Privacy extends the evening close back to the sunset window rather than waiting for the sun to clear the horizon.
 
+> ⚠️ **Known limitation — Night and Privacy don't fire outside the operating time window.** If you have set an **End Time** on the [Automation](Configuration-Automation) step, regular update cycles stop after it, and the back panel's deploy decision isn't treated as a safety action that overrides that gate. A Night or Privacy trigger that only becomes active *after* the window closes is decided but never dispatched, so the blackout can sit open all night while the decision trace says "deploy". Heat is unaffected during the day.
+>
+> Until this is fixed, either leave End Time unset on a dual-panel instance, or extend it past the point your Night/Privacy trigger becomes active. Tracked as [#1001](https://github.com/jrhubott/adaptive-cover-pro/issues/1001), with a strict xfail test pinning the gap.
+
 ### What each panel does
 
 The front panel is the one doing the interesting work, and it behaves like any other vertical blind — sun tracking, custom positions, manual override, climate, and every other pipeline handler apply to it normally. Read [How It Decides](How-It-Decides) for that chain; nothing about it changes here.

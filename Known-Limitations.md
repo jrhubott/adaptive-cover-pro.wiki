@@ -79,6 +79,14 @@ If you need automations to honour the active floor, call `adaptive_cover_pro.set
 
 Note that a direct `cover.set_cover_position` also marks the cover as manually overridden, and since v2026.8.0 that engages the priority rule described in [Priority and manual moves](Configuration-Custom-Position#priority-and-manual-moves): a floor at or below Manual Override's priority — including the **default 77** — will not pull the cover back afterwards either. Give the slot a priority above Manual Override if you want the floor to reassert itself after a bypassing command.
 
+### Dual-panel Night and Privacy blackout outside the operating window
+
+On a [Dual Panel](Configuration-Dual-Panel) cover with an **End Time** configured, regular update cycles stop once the operating window closes, and the back blackout panel's deploy decision is not treated as a safety action that overrides that gate. A **Night** or **Privacy** trigger that only becomes active after the window closes is therefore decided but never dispatched: the decision trace reads "deploy" while the panel physically stays open.
+
+Heat is unaffected during the day, since it fires inside the window. Workaround: leave End Time unset on a dual-panel instance, or push it past the point your Night/Privacy trigger becomes active.
+
+A correct fix needs a back-panel-only, out-of-window dispatch path — the front sheer must stay put while the back still moves — which is why it was deferred rather than bolted onto the original cover type. Tracked as [#1001](https://github.com/jrhubott/adaptive-cover-pro/issues/1001).
+
 ### Response Time and Control Delays
 
 **Time window transitions (start/end times):** covers respond within 1 minute. Log messages show `"Time window state changed: inactive → active"` when transitions occur.
