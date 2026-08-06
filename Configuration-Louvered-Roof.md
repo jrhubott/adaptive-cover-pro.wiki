@@ -52,6 +52,24 @@ Two limits anchor the model and are verified in the test suite:
 
 ---
 
+### The sun acceptance angle is measured in the roof plane, not on a compass
+
+The most common surprise with this cover type: on a flat or shallow-pitched roof, solar tracking goes active **well before** the sun's compass bearing enters the acceptance arc you configured. That is by design, not a bug.
+
+Both the illumination gate and the acceptance-angle test are evaluated **in the roof plane**. The integration projects the sun into that plane first, then compares the *projected* angle against your left and right acceptance angles. As the sun drops toward the horizon that projection compresses toward zero, so the effective arc widens — the acceptance angle "breathes" with sun height instead of holding a fixed compass window.
+
+A worked example. A pergola at azimuth `265°` with a `90°/90°` acceptance angle looks like it should track only while the sun sits between 175° and 355°. At roof pitch `0°`, with the sun due east (90°) and 20° above the horizon, the projected angle works out to roughly 13° — comfortably inside ±90°, so tracking is active hours before the sun is anywhere near west. At pitch `0°` the illumination gate reduces to "the sun is above the horizon" outright, because a flat roof genuinely has no front hemisphere to exclude.
+
+This is the physically correct model. A flat pergola really is lit by an eastern sun, and the slats really do need to tilt for it. It only reads as wrong if you interpret the acceptance angle as a compass window, which is how it behaves on a vertical facade but not here.
+
+**If you want to restrict tracking anyway**, three knobs work:
+
+- **Minimum elevation** — usually the right one. The arc widens exactly when the sun is low, so an elevation floor cuts off the early-morning and late-evening tracking that most people are reacting to when they notice this.
+- **A [blind spot](Configuration-Blindspot) wedge** — blind spots on a tilted-plane cover are evaluated in the *same* roof-plane frame as the acceptance angle, so set the wedge against the projected angle in the [diagnostic trace](Diagnostic-Sensors) rather than against a raw compass bearing. Setting it from compass headings will not land where you expect.
+- **Roof pitch** — if your roof genuinely is pitched, entering the real value tightens the arc. As pitch approaches `90°` the behavior converges on a vertical blind's compass-like window.
+
+---
+
 ### Sun on either side of the axis
 
 A flat roof is lit all day, and the sun crosses **from one side of the slat rotation axis to the other** as it moves across the sky. A vertical blind never has this problem — it only sees the sun on its front hemisphere — but a roof does, and the slats have to tilt **toward** whichever side the sun is on to block it.
