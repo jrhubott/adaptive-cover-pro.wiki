@@ -13,3 +13,4 @@ Recipes for wiring Adaptive Cover Pro to other Home Assistant entities and autom
 - [Forecast-Based Shading](Advanced-Use-Cases-Forecast-Based-Shading): shade on days that *will* be hot, driven by the forecast maximum instead of the live outdoor temperature
 - [Custom Position Only When Sun Is in FOV](Advanced-Use-Cases-Sun-In-FOV-Custom-Position): gate a custom-position slot on the sun being in the window's sun acceptance angle, using the built-in Sun Infront sensor
 - [Suppress Closing While a Door Is Open](Advanced-Use-Cases-Door-Open-Lockout-Suppression): hold a terrace/balcony blind fully open while the door contact is open, so it can't close over an open door (anti-lockout)
+- [Keep a Blind Clear of the Sill](Advanced-Use-Cases-Window-Open-Position-Floor): floor the position so a blind inside the window reveal can't be pulled against the frame by a draft, while sun tracking keeps working above the floor

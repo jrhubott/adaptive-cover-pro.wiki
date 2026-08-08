@@ -74,6 +74,7 @@
 - [Forecast-Based Shading](Advanced-Use-Cases-Forecast-Based-Shading)
 - [Custom Position When Sun in FOV](Advanced-Use-Cases-Sun-In-FOV-Custom-Position)
 - [Suppress Closing While a Door Is Open](Advanced-Use-Cases-Door-Open-Lockout-Suppression)
+- [Keep a Blind Clear of the Sill](Advanced-Use-Cases-Window-Open-Position-Floor)
 
 **🎨 Dashboard**
 - [Dashboard Cards](Dashboard-Cards)
