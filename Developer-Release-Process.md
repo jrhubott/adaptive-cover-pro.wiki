@@ -126,7 +126,19 @@ git push origin main
 ./scripts/release 2026.7.0 --editor   # monthly drop
 # or an in-month bug-fix patch:
 ./scripts/release 2026.7.1 --editor
+
+# Forward-merge so develop carries the version bump
+git checkout develop
+git pull --ff-only
+git merge main -m "Forward-merge main into develop after v2026.7.0 release"
+git push
 ```
+
+> ⚠️ **The forward-merge is part of the release, not a follow-up chore.** The release
+> script creates the version-bump commit on `main` and stops there. Skip the merge and the
+> next stable cut hits a phantom version-bump conflict.
+> `.github/workflows/forward-merge-check.yml` fails when `main` holds commits that never
+> reached `develop`, so a lapse surfaces within a day.
 
 **Release notes template:**
 ```markdown
@@ -145,6 +157,66 @@ None
 ### HACS: Update through HACS
 ### Manual: Download adaptive_cover_pro.zip
 ```
+
+#### Hotfix Releases
+
+**When to use:** a bug in the *currently shipped* stable can't wait for the next monthly drop.
+
+Patches ship every few days, so "wait for the next patch" is usually right. Two questions decide it:
+
+1. **Is the bug reachable from the shipped stable tag?** If the code the fix touches doesn't exist
+   on `main` yet — a beta-only cover type, an unreleased refactor — no stable install can hit it.
+   Not hotfixable; it ships when the feature does. Check it mechanically:
+   ```bash
+   git fetch origin main
+   for f in $(gh pr view <develop-PR> --json files --jq '.files[].path'); do
+     git cat-file -e "origin/main:$f" 2> /dev/null || echo "not on main: $f"
+   done
+   ```
+2. **Is waiting for the next in-month patch actually unacceptable?** Data loss, covers stuck or
+   unresponsive, and regressions from the current stable clear that bar. Cosmetic issues — and
+   anything bundling a behaviour change or a config migration — do not.
+
+**Write the fix on `develop` first, then cherry-pick it onto `main`.** Never the reverse: fixing on
+`main` first means the fix can go missing from ongoing work if the forward-merge is skipped or
+conflicts. Cherry-picking guarantees `develop` already has it.
+
+The branch prefix **must** be `hotfix/` — the release tooling finds pending hotfix work by matching
+branches and PR head refs that start with `hotfix/`, so `fix/<slug>-hotfix` is invisible to it.
+
+```bash
+# 1. The fix is already merged to develop as a normal fix/<slug> PR.
+
+# 2. Cherry-pick the squash commit onto a branch cut from main
+git checkout main && git pull --ff-only
+git checkout -b hotfix/<slug>
+git cherry-pick <develop-squash-sha>
+
+# 3. Test on main's tree -- it may differ enough to need reconciling.
+#    Never push a red hotfix branch.
+./scripts/test
+
+# 4. PR against main, labelled `hotfix`, body using `Refs #<issue>`
+#    (never `Closes` -- the release-notify workflow closes it when the patch ships)
+git push -u origin hotfix/<slug>
+gh pr create --base main --title "fix: <summary> (hotfix)"
+
+# 5. Land, release, and forward-merge as ONE step
+gh pr merge <hotfix-PR> --squash --delete-branch
+git checkout main && git pull --ff-only
+./scripts/release 2026.7.1 --editor
+git checkout develop && git pull --ff-only
+git merge main -m "Forward-merge main into develop after v2026.7.1 release"
+git push
+```
+
+> ⚠️ **Between releases `main` must be byte-identical to the last shipped tag.** That is why
+> step 5 is one ceremony rather than three errands — landing a hotfix and releasing it later
+> leaves `main` claiming to be a release it isn't. If a fix isn't ready to ship, leave it on
+> the branch.
+
+If the forward-merge conflicts with work already in `develop`, resolve it *in the merge* — never
+duplicate the fix as a fresh commit on `develop`, which conflicts again at the next release.
 
 #### Develop Builds (Automated)
 

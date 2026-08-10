@@ -20,7 +20,7 @@ develop  ← active integration; all daily work lands here
 
 **Rules:**
 - **All daily work goes to `develop`.** Branch off `develop`, and open your PR against `develop`.
-- **`main` is hands-off** between releases. It only moves when a stable release is cut (`develop` → `main`) or a hotfix lands directly on it.
+- **`main` is hands-off** between releases — byte-identical to the last shipped tag. It only moves when a stable release is cut (`develop` → `main`), or when a hotfix lands *together with* the patch release it ships in.
 - Beta releases are cut from `develop`; stable releases are cut from `main`.
 
 > ⚠️ **Open your PR against `develop`, not `main`.** `main` is GitHub's default branch (it's what the repo shows first), so the "Compare & pull request" prompt will pre-select `main` — change the base to `develop`. A CI safety net auto-retargets any contributor PR opened against `main` over to `develop` and leaves a comment, but please set the base correctly up front. The only PRs that legitimately target `main` are maintainer hotfixes and the `develop` → `main` release merge.
@@ -54,7 +54,7 @@ gh pr create --base develop
 | Issue (bug) | `fix/issue-NNN-` | `fix/issue-123-sensor-unavailable` |
 | Issue (feature) | `feature/issue-NNN-` | `feature/issue-67-entity-picture` |
 
-> **Hotfixes** are the exception: branch off `main` (not `develop`), PR against `main`, then forward-merge `main` → `develop` so the fix carries into ongoing work.
+> **Hotfixes** are the maintainer-only exception, and they still start on `develop`: the fix lands there first as a normal `fix/` PR, then gets cherry-picked onto a `hotfix/` branch cut from `main` and shipped as an in-month patch. See [Developer Release Process](Developer-Release-Process#hotfix-releases).
 
 ### Commit Message Conventions
 
