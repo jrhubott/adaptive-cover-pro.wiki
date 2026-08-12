@@ -211,6 +211,7 @@ Update default position, min/max position caps, open/close threshold, and invers
 |---|---|---|---|
 | `default_height` | number | 0–100 % | Position when the sun is not visible |
 | `min_position` | number | 0–99 % | Hard floor: cover will not go below this |
+| `min_position_sun_tracking` | number | 0–99 % | Optional separate floor that applies only during sun tracking. When set, it overrides `min_position` on sun-tracking paths; leave it unset to use `min_position` everywhere |
 | `max_position` | number | 1–100 % | Hard ceiling: cover will not go above this |
 | `apply_limits_during_tracking_only` | boolean | – | `true` = min/max apply only during sun tracking; `false` = always enforced. Replaces the separate `enable_min_position` + `enable_max_position` booleans from v3 (the v3 keys still work via the migration shim). |
 | `open_close_threshold` | number | 1–99 % | Position below which open/close-only covers are treated as closed |
