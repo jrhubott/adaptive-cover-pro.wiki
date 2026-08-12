@@ -317,68 +317,89 @@ Symptom-by-symptom diagnosis, including the slow-cover and venetian cases, is on
 
 This is path 1 — position-delta detection — in full. Every rejection has a name, and that name appears in the debug log and in the `manual_override_history` block of a diagnostics download. Find the name, find your branch.
 
+A state change runs three stages in order. It has to survive all three to become an override.
+
+### Stage 1 — instance gates
+
+Checked once for the whole entry. Nothing here is about a particular cover.
+
 ```mermaid
 graph TD
-  EV[("Cover reports a state change")] --> INST
-
-  subgraph INST ["Stage 1 — instance gates (all covers)"]
-    direction TB
-    G0{"Was the cover previously\nunavailable or unknown?"}
-    G0 -->|Yes| X0["Ignored — a reconnection,\nnot a move"]
-    G0 -->|No| G1
-    G1{"Manual Override Detection\nswitch on?"}
-    G1 -->|No| X1["Ignored\nmanual_override_gate_closed"]
-    G1 -->|Yes| G2{"More than 30 s\nsince HA started?"}
-    G2 -->|No| X2["Ignored — startup grace"]
-    G2 -->|Yes| G3{"'Only engage from ACP\ncommands' turned on?"}
-    G3 -->|Yes| X3["Ignored — external change"]
-    G3 -->|No| G4{"Change carries a HA user_id\nthat isn't ACP's?"}
-    G4 -->|Yes| SET1["OVERRIDE SET\nuser context"]
-    G4 -->|No| G5{"Cover just arrived at\nthe commanded target?"}
-    G5 -->|Yes| X4["Ignored — target reached"]
-  end
-
-  G5 -->|No| COVER
-
-  subgraph COVER ["Stage 2 — per-cover gates"]
-    direction TB
-    C1{"Is this cover\nmanaged by ACP?"}
-    C1 -->|No| X5["Ignored — not tracked"]
-    C1 -->|Yes| C2{"Still waiting for this cover\nto reach its target?"}
-    C2 -->|Yes| X6["Ignored\nrejected_wait_for_target"]
-    C2 -->|No| C3{"Within 5 s of a command\nACP sent?"}
-    C3 -->|Yes| X7["Ignored\nrejected_command_grace"]
-    C3 -->|No| C4{"Did the tilt axis\nclaim this event?"}
-    C4 -->|Yes| TILT(["Handled by the tilt tree — see below"])
-  end
-
-  C4 -->|No| DET
-
-  subgraph DET ["Stage 3 — position-delta detector"]
-    direction TB
-    D1{"Has ACP ever commanded\nthis cover?"}
-    D1 -->|"No"| D1a{"Did the position actually\nmove past the threshold?"}
-    D1a -->|No| X8["Ignored\nrejected_no_command_target"]
-    D1a -->|Yes| SET2["OVERRIDE SET\ncontext-less move"]
-    D1 -->|Yes| D2{"Did it report\na position at all?"}
-    D2 -->|No| X9["Ignored\nrejected_position_unavailable"]
-    D2 -->|Yes| D3{"Does the cover say\nit is still moving?"}
-    D3 -->|Yes| X10["Ignored\nrejected_in_transit"]
-    D3 -->|No| D4{"Is this a known late\nrepublish? (venetian)"}
-    D4 -->|Yes| X11["Ignored\nrejected_primary_axis_suppression"]
-    D4 -->|No| D5{"Position exactly matches\nwhat ACP commanded?"}
-    D5 -->|Yes| X12["Ignored — no change"]
-    D5 -->|No| D6{"Difference bigger than\nthe threshold?"}
-    D6 -->|No| X13["Ignored\nrejected_within_threshold"]
-    D6 -->|Yes| SET3["OVERRIDE SET\nmanual_override_set"]
-  end
+  EV[("Cover reports a state change")] --> G0
+  G0{"Was the cover previously\nunavailable or unknown?"}
+  G0 -->|Yes| X0["Ignored — a reconnection,\nnot a move"]
+  G0 -->|No| G1{"Manual Override Detection\nswitch on?"}
+  G1 -->|No| X1["Ignored\nmanual_override_gate_closed"]
+  G1 -->|Yes| G2{"More than 30 s\nsince HA started?"}
+  G2 -->|No| X2["Ignored — startup grace"]
+  G2 -->|Yes| G3{"'Only engage from ACP\ncommands' turned on?"}
+  G3 -->|Yes| X3["Ignored — external change"]
+  G3 -->|No| G4{"Change carries a HA user_id\nthat isn't ACP's?"}
+  G4 -->|Yes| SET1["OVERRIDE SET\nuser context"]
+  G4 -->|No| G5{"Cover just arrived at\nthe commanded target?"}
+  G5 -->|Yes| X4["Ignored — target reached"]
+  G5 -->|No| NEXT(["Continue to Stage 2"])
 
   classDef engage fill:#f59e0b,stroke:#b45309,stroke-width:2px,color:#111827
   classDef reject fill:#cbd5e1,stroke:#64748b,color:#111827
   classDef defer fill:#e0e7ff,stroke:#6366f1,color:#111827
-  class SET1,SET2,SET3 engage
-  class X0,X1,X2,X3,X4,X5,X6,X7,X8,X9,X10,X11,X12,X13 reject
-  class TILT defer
+  class SET1 engage
+  class X0,X1,X2,X3,X4 reject
+  class NEXT defer
+```
+
+### Stage 2 — per-cover gates
+
+Now it matters which cover reported.
+
+```mermaid
+graph TD
+  IN(["From Stage 1"]) --> C1
+  C1{"Is this cover\nmanaged by ACP?"}
+  C1 -->|No| X5["Ignored — not tracked"]
+  C1 -->|Yes| C2{"Still waiting for this cover\nto reach its target?"}
+  C2 -->|Yes| X6["Ignored\nrejected_wait_for_target"]
+  C2 -->|No| C3{"Within 5 s of a command\nACP sent?"}
+  C3 -->|Yes| X7["Ignored\nrejected_command_grace"]
+  C3 -->|No| C4{"Did the tilt axis\nclaim this event?"}
+  C4 -->|Yes| TILT(["Handled by the tilt tree below —\nthe position axis never runs"])
+  C4 -->|No| NEXT(["Continue to Stage 3"])
+
+  classDef reject fill:#cbd5e1,stroke:#64748b,color:#111827
+  classDef defer fill:#e0e7ff,stroke:#6366f1,color:#111827
+  class X5,X6,X7 reject
+  class IN,TILT,NEXT defer
+```
+
+### Stage 3 — the position-delta ladder
+
+Where the decision is actually made. The threshold here is the larger of your configured Manual Override Threshold and 3 %.
+
+```mermaid
+graph TD
+  IN(["From Stage 2"]) --> D1
+  D1{"Has ACP ever commanded\nthis cover?"}
+  D1 -->|No| D1a{"Did the position actually\nmove past the threshold?"}
+  D1a -->|No| X8["Ignored\nrejected_no_command_target"]
+  D1a -->|Yes| SET2["OVERRIDE SET\ncontext-less move"]
+  D1 -->|Yes| D2{"Did it report\na position at all?"}
+  D2 -->|No| X9["Ignored\nrejected_position_unavailable"]
+  D2 -->|Yes| D3{"Does the cover say\nit is still moving?"}
+  D3 -->|Yes| X10["Ignored\nrejected_in_transit"]
+  D3 -->|No| D4{"Is this a known late\nrepublish? (venetian)"}
+  D4 -->|Yes| X11["Ignored\nrejected_primary_axis_suppression"]
+  D4 -->|No| D5{"Position exactly matches\nwhat ACP commanded?"}
+  D5 -->|Yes| X12["Ignored — no change"]
+  D5 -->|No| D6{"Difference bigger than\nthe threshold?"}
+  D6 -->|No| X13["Ignored\nrejected_within_threshold"]
+  D6 -->|Yes| SET3["OVERRIDE SET\nmanual_override_set"]
+
+  classDef engage fill:#f59e0b,stroke:#b45309,stroke-width:2px,color:#111827
+  classDef reject fill:#cbd5e1,stroke:#64748b,color:#111827
+  classDef defer fill:#e0e7ff,stroke:#6366f1,color:#111827
+  class SET2,SET3 engage
+  class X8,X9,X10,X11,X12,X13 reject
+  class IN defer
 ```
 
 Three branches that surprise people:
