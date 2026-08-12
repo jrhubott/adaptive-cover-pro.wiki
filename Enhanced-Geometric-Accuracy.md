@@ -49,38 +49,43 @@ Located in the vertical blind configuration screen:
 
 #### How It Works
 
-Window depth creates an additional horizontal offset at angled sun positions:
+The reveal soffit (the lintel) casts a shadow down the top of the glass:
 
 ```
 Outer wall surface
     |
     |<-- Window Depth -->|
     |                    Window glass
-                         |
-                         Sun at angle
+    |___                 |
+        \___             |
+            \___         |   <-- lintel shadow, from the top down
+                \___     |
+                    \____|
+                          Sun above
 ```
 
-At angled sun positions (gamma > 10°), the window depth effectively extends the glare zone, requiring the blind to extend further to block sunlight.
+Window depth is a **full-open threshold, not a continuous offset**. The lintel shadow covers the same band at the top of the pane that the blind already covers from the top, so it can never justify a *partial* opening: it never protects glass the blind was not covering anyway. It can only ever push the blind to **fully open**, once the reveal shadow and the blind's own coverage together span the whole pane.
+
+Mechanically, the calculation re-projects `effective_distance + window_depth`. If that drop reaches the window height, every ray is stopped either by the blind or by the reveal, so the cover opens fully. Below that threshold, window depth has **no effect on the position at all**.
 
 **Effect magnitude:**
-- **Zero effect** at gamma < 10° (sun directly in front)
-- **Minimal effect** at gamma 10-30° (1-3cm additional extension)
-- **Moderate effect** at gamma 30-60° (3-8cm additional extension)
-- **Significant effect** at gamma > 60° (8-15cm additional extension)
+- **No effect** whenever the gate is not reached. The position is identical to `window_depth = 0`.
+- **Jumps straight to 100% (fully open)** the moment the lintel shadow plus blind coverage span the pane.
 
-**Example:**
-- Window depth: 0.10m (4 inches)
-- Sun angle: gamma = 45° from window normal
-- Additional blind extension: ≈7cm
-- Result: Tighter sun blocking at angled positions
+There is no gradual middle. The transition is binary by design.
+
+The gate is driven by `tan(elevation)`, so it fires **hardest near solar noon**, when the sun is high and the reveal casts its longest shadow down the glass. A deep reveal on a high-sun day can therefore hold the cover fully open through the middle of the day and then drop it as the sun falls.
+
+> **Changed in 2026.8.0.** Before that release, window depth added a continuous `window_depth × sin(|gamma|)` term that only engaged at `|gamma| > 10°`, which made it a no-op at solar noon. That formula opened the shutter from the bottom and leaked sun past the configured distance, and it was replaced by the lintel gate in [#1169](https://github.com/jrhubott/adaptive-cover-pro/issues/1169). If you have a non-zero window depth, expect the **Solar Calculation** sensor to sit at 100% around midday where it previously traced a gradual ramp. That is the fix working, not a regression. Set Window Depth back to `0.0` if you prefer the cover to keep tracking through the middle of the day.
 
 #### When to Use Window Depth
 
 **Enable window depth (set > 0) if:**
-- You notice sun "leaking" around the blind at extreme angles
-- Your windows have deep reveals (thick walls, recessed frames)
-- You want maximum precision for critical applications (art preservation, glare-sensitive workspaces)
+- Your windows have deep reveals (thick walls, recessed frames) that visibly shade the glass when the sun is high
+- You want the cover to open fully when the reveal is already doing the shading for you
 - You're willing to measure window depth accurately
+
+Because the gate is all-or-nothing, an over-stated depth will hold the cover open through the middle of the day. Measure it rather than estimating, and start at `0.0` if you are unsure.
 
 **Leave at default (0.0) if:**
 - Your windows are flush-mounted or nearly flush
@@ -115,13 +120,23 @@ elif elevation > 75°:
     margin += 0.10 × t  # Up to 10%
 ```
 
-#### Window Depth Contribution
+#### Window Depth Contribution (lintel gate)
 
 ```python
-if window_depth > 0 and |gamma| > 10°:
-    depth_contribution = window_depth × sin(|gamma|)
-    effective_distance = base_distance + depth_contribution
+if window_depth > 0:
+    gated_height = project_drop(effective_distance + window_depth)
+    if gated_height >= h_win:
+        return h_win          # fully open: reveal shadow + blind span the pane
+    # below the gate, window_depth does not affect the result at all
 ```
+
+`project_drop` is the same projection the base calculation uses, so the identity
+`gated_height == base_height + lintel_shadow` holds exactly with no separate trig.
+Routing through it also means pitched glass (roof windows) gets the right answer
+through its own override.
+
+Note the asymmetry: this gate can only ever open the cover further, never close it.
+`window_depth = 0` is bit-identical to having no gate at all.
 
 #### Regression Testing
 
