@@ -248,7 +248,9 @@ The bar only appears when the integration exposes a tilt sensor (`sensor.<instan
 
 ### Where the cover is heading (v2.18.0)
 
-Every position command now paints where the cover is heading until it arrives: a striped travel band and a marker running from the live position out to the commanded one. It covers every way of setting a position — a rail tap, a drag release, an arrow key, and the `↑■↓` buttons — and a pipeline-driven automatic move shows the same indicator, using the target tick the rail already draws as its destination.
+Every position command now paints where the cover is heading until it arrives: a striped travel band and a marker running from the live position out to the commanded one. It covers every way of setting a position — a rail tap, a drag release, an arrow key, and the `↑` and `↓` buttons — and a pipeline-driven automatic move shows the same indicator, using the target tick the rail already draws as its destination.
+
+The `■` button is the exception, and deliberately so: stop cancels the destination rather than becoming one. Wherever the cover halts *is* its position now, so stop clears the indicator instead of leaving it promising a move that was just abandoned.
 
 For a cover that never reports arrival — a no-feedback cover, or one whose position sensor lags — the indicator holds for up to 60 seconds and then clears on its own rather than sitting there indefinitely. Anything within 2 points of the commanded target counts as arrived, so the indicator clears on a close-enough read instead of waiting for an exact match a lagging position sensor might never report.
 
