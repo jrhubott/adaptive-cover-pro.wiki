@@ -37,6 +37,7 @@
 - [Travel Time Calibration](Travel-Time-Calibration)
 - [Glare Zones](Configuration-Glare-Zones)
 - [Automation](Configuration-Automation)
+- [Manual Override](Manual-Override)
 - [Command Queue](Command-Queue)
 - [Custom Position](Configuration-Custom-Position)
 - [Force Override](Configuration-Force-Override)

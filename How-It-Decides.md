@@ -8,7 +8,7 @@ Every cover position decision runs through a **shared override pipeline** of nin
 |----------|----------|----------|
 | 100 | **Custom position (safety slot)** | Any custom-position slot set to priority 100 acts as a safety override: it runs outside the time window and bypasses the delta gates, forcing the cover to the slot's configured position (or a minimum floor). The legacy Force Override is now a custom slot at this priority. |
 | 90 | **Weather override** | Wind speed, rain rate, or severe-weather binary sensors exceed configured thresholds; covers retract to a safe position (or minimum floor), bypassing automatic control |
-| 80 | **Manual override** | If the user physically moved the cover, automatic control is paused |
+| 80 | **[Manual override](Manual-Override)** | If the user physically moved the cover, automatic control is paused. Five detection paths, and a full decision tree on its own page |
 | 1–99 | **Custom position** | Up to 10 configurable binary-sensor/position pairs; when a sensor is on, the cover moves to the configured position (or uses it as a minimum floor). Each slot has an individual priority (default 77); promote a slot to priority 100 to make it a safety override (see top row) |
 | 75 | **Motion timeout** | If all occupancy sensors report no motion for the configured timeout, cover returns to default position |
 | 60 | **Cloud suppression** | Lux, irradiance, cloud coverage, or weather state indicates no direct sun; solar tracking is skipped and cover returns to default |

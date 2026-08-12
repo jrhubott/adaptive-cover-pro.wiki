@@ -7,11 +7,15 @@
 | Position Match Tolerance                   | 3            | 0-20  | Dead-band (in %) within which a cover is treated as already _at_ the target, so no command is (re)sent. Raise this when a motor settles a few percent short of fully open/closed (e.g. reports 98% when commanded to 100%) and keeps emitting repeated commands / audible relay clicks. Applies to **every** command path, including force and weather-safety overrides — if the cover is within tolerance of the safety target, no command fires. Also used by the [Position Verification](Position-Verification) reconciliation loop. Default 3 preserves the long-standing reconciliation tolerance. |
 | Start Time                                 | `"00:00:00"` |       | Earliest time a cover can be adjusted each day. Leave it **blank** with an End Time set and the window opens at **sunrise** instead of midnight (see note below) |
 | Start Time Entity                          | None         |       | The earliest moment a cover may be changed. _Overrides the `start_time` value_                 |
-| Manual Override Duration                   | `2 hours`    |       | Minimum duration for manual control status to remain active                                    |
-| Manual Override reset Timer                | False        |       | Resets duration timer each time the position changes while the manual control status is active |
-| Manual Override Threshold                  | None         | 0-99  | Minimal position change to be recognized as manual change                                      |
+| Manual Override Duration                   | `2 hours`    |       | How long manual control stays active in *Fixed duration* mode, and the fallback for every other mode. See [Manual Override](Manual-Override#when-it-ends) |
+| Manual Override Duration Mode              | Fixed duration |     | What the duration is measured against: *Fixed duration*, or until the next sunset / sunrise / sun event / end of the time window. Use a sun-relative mode for the close-the-blind-at-dusk case so it stays closed all night. See [Manual Override](Manual-Override#when-it-ends) |
+| Manual Override reset Timer                | False        |       | **Extends** the hold on every touch. With it off, only the first touch sets the end time and later adjustments don't push it out |
+| Manual Override Threshold                  | None         | 0-99  | Minimal position change to be recognized as manual change. Always floored at 3% — setting 0 or 1 does not make detection more sensitive |
 | Manual Override ignore intermediate states | False        |       | Ignore StateChangedEvents that have state `opening` or `closing`                               |
-| Only engage manual override from ACP commands | False     |       | When enabled, only position changes routed through the ACP proxy entity or the `adaptive_cover_pro.set_position` service engage manual override; changes from other automations, the default HA cover card, and physical/RF remotes are ignored. Enable this — and drive covers via the [Proxy Cover Entity](Proxy-Cover-Entity) or the [ACP Card](Dashboard-Cards) — if you get false manual overrides. See [Troubleshooting → workaround](Troubleshooting#workaround--stop-unexpected-manual-overrides-entirely). |
+| Only engage manual override from ACP commands | False     |       | When enabled, only position changes routed through the ACP proxy entity or the `adaptive_cover_pro.set_position` service engage manual override; changes from other automations, the default HA cover card, and physical/RF remotes are ignored. Note the input sensors below are **not** gated by this and keep working. Enable this — and drive covers via the [Proxy Cover Entity](Proxy-Cover-Entity) or the [ACP Card](Dashboard-Cards) — if you get false manual overrides. See [Troubleshooting → workaround](Troubleshooting#workaround--stop-unexpected-manual-overrides-entirely). |
+| Input sensors that trigger manual override | None (empty) |       | Binary sensors (or switches / `input_boolean` helpers) whose **off→on** edge engages manual override on every cover in the instance — for a physical wall switch wired to an input, e.g. a Shelly 2PM's `binary_sensor.*_cover_input_0`. Only the rising edge counts; a sensor restored already-on at startup does nothing. See [Manual Override](Manual-Override#input-sensors-and-templates) |
+| Input template that triggers manual override | None       |       | Jinja2 template whose truthy render does the same. Rising-edge only, no combine mode, works with no companion sensor. A falsy, empty, or broken template does nothing, and it never *releases* an override — the duration does that |
+| Transit Timeout                            | `45`         | 15-600 | How long a cover may travel without reporting progress before its next position report counts as a manual move. Raise to 1.5× your longest full traverse for slow covers. See [Debug & Diagnostics](Configuration-Debug-Diagnostics#transit-timeout) |
 | End Time                                   | `"00:00:00"` |       | Latest time a cover can be adjusted each day                                                   |
 | End Time Entity                            | None         |       | The latest moment a cover may be changed . _Overrides the `end_time` value_                    |
 | Adjust at end time                         | `False`      |       | Make sure to always update the position to the default setting at the end time. Only fires when Automatic Control is ON; if Automatic Control is disabled, covers stay where they are at end time. |
@@ -30,6 +34,14 @@
 > - A **custom-position sensor edge that wins the pipeline** — when a custom-position binary sensor changes state and that slot is the active decision, the move is sent right away.
 >
 > So if covers move more often than *Minimum Delta Time* seems to allow, the cause is usually one of these forced paths — most often a binary sensor flickering near dawn/dusk — not the delta setting being ignored. The *Position Match Tolerance* dead-band still suppresses no-op commands on every path, but the time and position deltas do not apply to forced moves. See [How It Decides](How-It-Decides) for the full priority chain.
+
+## Manual Override
+
+The nine Manual Override rows above have their own step in the options flow — **✋ Manual Override** on the options menu, not this Automation screen. They are listed here because they govern the same thing this page does: when the integration is allowed to move a cover.
+
+Manual override is bigger than its settings. There are five separate ways ACP can decide you moved a cover, a rejection ladder that explains every false positive, five ways the hold can end, and a set of things that look like they should clear an override but deliberately don't.
+
+Full decision tree, detection internals, and diagnostics: **[Manual Override](Manual-Override)**.
 
 ## Command Queue
 

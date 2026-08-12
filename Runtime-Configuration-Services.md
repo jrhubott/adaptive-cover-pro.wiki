@@ -361,7 +361,8 @@ data:
   slot: 1
   sensor: input_boolean.nap_time
   position: 5
-  priority: 80   # evaluated before solar (40) but after manual override (80... tie goes to first registered)
+  priority: 80   # beats solar (40); does NOT move a cover already held by manual override —
+                 # that needs a priority strictly above manual's (81+). See Manual-Override.
 ```
 
 ```yaml
