@@ -107,6 +107,8 @@ Up to v2.13.0 the tile lumped `unknown` in with `unavailable` and gave these cov
 
 Because the cover reports no position of its own, the position readout and bar fall back to the integration's calculated target, exactly as they do for any other no-feedback cover. Only a genuinely `unavailable` or missing entity now suppresses those.
 
+**v2.18.0:** The same distinction now reaches Cover Group membership. A missing position used to count a member as unreachable on its own, which mislabeled every one-way, assumed-state cover in a group's roster the same way — a Somfy-style RTS awning has no position to publish, so the group had nothing there and called it unavailable indefinitely, even while Home Assistant reported the cover as open, closed, or moving. The check now defers to Home Assistant's own state when there is one, and only falls back to the missing-position rule when Home Assistant has no state for the entity at all. This is what the group tile's state line draws on when it names a single member instead of the position range — see [Members' spread, not their average](Tile-Card#members-spread-not-their-average-v2170).
+
 ### Position display prefers `linear_position` (v2.13.0)
 
 When the integration exposes a cover's `linear_position` attribute — its position before axis interpolation is applied — the tile shows that value instead of the plain `position` value, falling back to `position` when `linear_position` is absent (an older integration build, or interpolation not configured for that axis). The [Panel Card](Panel-Card)'s cover bars and the more-info dialog read the same preference, so the number stays consistent across every surface.
@@ -178,6 +180,14 @@ Both kinds of stack also carry a `role="group"` with an accessible name, so the 
 
 ---
 
+### Layered rails report both fabrics (v2.18.0)
+
+A day/night shade whose fabrics sit at open-100% and closed-50% used to read exactly like one at open-100%, because the detailed-layout state line only ever described the resolved cover — never that its two rails disagreed.
+
+When the two rails belong to one physical opening (see above) and their state or position actually differ, the state line now names both instead of just one. In sync, the tile keeps the shorter line it's always had.
+
+---
+
 ### Position bars draw coverage, not openness (v2.16.0)
 
 A full bar now means **the cover is blocking the most sun**, not that the cover is open.
@@ -195,6 +205,14 @@ The numeric readout above the bar is unaffected — it stays the integration's o
 A cover with a battery reports it on the tile icon and in the more-info dialog. The card looks for a battery sensor on the cover's own device, and falls back to a `battery_level` attribute where the integration exposes one directly. Nothing is shown for a mains-powered cover with no battery sensor.
 
 At or below **20%** the readout turns red. A battery sensor that stops reporting counts as low rather than being quietly dropped, so a dead sensor doesn't read as a healthy cover. When an entry manages several covers the tile shows the worst cell across them — the one you'd need to change first.
+
+---
+
+### Battery history link (v2.18.0)
+
+The battery readout is now a link into Home Assistant's History panel. Clicking it opens History pre-loaded with every battery source in the entry — every battery sensor across every cover the entry manages — deduped, so two covers that share one physical device's battery sensor don't show up as two identical rows.
+
+The cover more-info dialog and the Cover Group dialog now render the readout through the same component, so the group dialog gets the same worst-cell glyph and named-battery tooltip the cover dialog already had, instead of a separate, older display.
 
 ---
 
@@ -225,6 +243,16 @@ The move goes out as `set_axes` with `force: true`. The integration reads that f
 For venetian covers — where the slats tilt independently of the carriage — the tile renders an inline `TILT %` mini-bar beneath the position. It reads the cover's live `current_tilt_position` and commands the slat angle through the integration's `set_tilt` service; click or drag to set the angle.
 
 The bar only appears when the integration exposes a tilt sensor (`sensor.<instance>_cover_tilt`) for that instance — single-axis blinds and awnings never see it. Set `show_tilt: false` to suppress it even on a venetian cover (for example, when the dialog already gives you the larger tilt control and you want the tile minimal). The same dual-axis control appears as a stacked Tilt row in the [panel cover bar](Panel-Card) and the more-info dialog.
+
+---
+
+### Where the cover is heading (v2.18.0)
+
+Every position command now paints where the cover is heading until it arrives: a striped travel band and a marker running from the live position out to the commanded one. It covers every way of setting a position — a rail tap, a drag release, an arrow key, and the `↑■↓` buttons — and a pipeline-driven automatic move shows the same indicator, using the target tick the rail already draws as its destination.
+
+For a cover that never reports arrival — a no-feedback cover, or one whose position sensor lags — the indicator holds for up to 60 seconds and then clears on its own rather than sitting there indefinitely. Anything within 2 points of the commanded target counts as arrived, so the indicator clears on a close-enough read instead of waiting for an exact match a lagging position sensor might never report.
+
+The tile's and group tile's position bars and the more-info dialog's cover and tilt bars all share the same overlay and the same rules, so a move started from any one of them looks consistent everywhere else it's visible.
 
 ---
 
@@ -289,6 +317,24 @@ member_names:
 ```
 
 The visual editor lists the current roster and gives each row its own field, so you don't have to work the keys out by hand. Leave a field blank and the row falls back to the entry's own title rather than storing an empty string.
+
+As of v2.18.0, `member_names` lives in the same editor list as roster order and visibility — see [Roster order, visibility and names](Tile-Card#roster-order-visibility-and-names-v2180) below. This option itself is unchanged and still works on its own if `members` is never set.
+
+### Roster order, visibility and names (v2.18.0)
+
+`members` is a new, optional list of the group's roster, ordered the way you want it to render, as **cover entity ids**:
+
+```yaml
+members:
+  - cover.day_shade
+  - cover.night_shade
+```
+
+Omit it and a group tile behaves exactly as it always has — the integration's own roster order, every member shown. Set it and the roster becomes exactly those covers: a member left off the list is hidden, and a member the group gains after `members` is written stays hidden until you add it here too.
+
+Hiding a member isn't only cosmetic. It also recomputes the group's aggregate percentage, its aggregate open/closed/mixed state, and the "N/M" who-won count over the covers still shown — so a hidden cover stops speaking through the summary line as well as the roster.
+
+The editor's roster widget, previously a plain `member_names` field per row, is now one sortable list carrying order, visibility, and naming together: drag a row by its grip handle, or use the up/down arrows, to reorder it; the eye toggle hides a member from this card without touching its membership in the group itself; the name field still overrides the row's label. `members` is keyed by cover entity id rather than by roster row, because a row key only resolves back to its owning entry while that cover's owner can still be found — and the member most likely to be hidden is the unavailable one, exactly where that resolution fails.
 
 ### The group rail commits only on a deliberate drag (v2.17.0)
 
