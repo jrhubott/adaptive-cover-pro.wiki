@@ -17,6 +17,8 @@ Every cover position decision runs through a **shared override pipeline** of nin
 | 40 | **Solar** | Active when sun is within the window's sun acceptance angle and elevation limits, and the [sun tracking gate](Configuration-Sun-Tracking#sun-tracking-gate) (if configured) is open: uses calculated sun-tracking position |
 | 0 | **Default** | Final fallback: returns the configured default position (or sunset position if applicable) |
 
+**These priorities are defaults, not fixed values.** Since v2.29.0 each built-in handler's priority is configurable per cover in the **🔀 Handler Priorities** step of the options flow (range 1–99; priority 0, the always-last `default` handler, is not configurable). Raising Climate above Cloud Suppression, or dropping Glare Zone below Solar, re-orders the chain without touching anything else. See [Reordering the built-in handlers](Configuration-Custom-Position#reordering-the-built-in-handlers).
+
 #### Sensor priority: irradiance, lux, and weather
 
 When irradiance, lux (brightness), and weather sensors are all configured, they don't blend into a single score. They feed different pipeline handlers and are evaluated by priority:
