@@ -310,6 +310,8 @@ This is informational, not a misconfiguration. Nothing in the integration behave
 
 **What to change.** Nothing, unless you are choosing between mounting options. If you are, an external cover of the same shade typically rejects two to three times more solar heat than an internal one. If your fabric's real g-value is better than the preset assumes, enter it in **Total solar transmittance (g)** and the finding will reflect the number you supplied.
 
+When you do supply that number yourself, the finding drops the shade word and the external-cover comparison. Both are read off the preset table, and your figure replaced it — comparing your measured fabric against a band it never came from would be misleading.
+
 Every value in this finding is an **estimate** drawn from published EN ISO 52022 / EN 13363 bands, not a measurement of your hardware. Treat it as an order of magnitude.
 
 See [Sun Tracking](Configuration-Sun-Tracking), where the geometry fields these options sit alongside are documented.
