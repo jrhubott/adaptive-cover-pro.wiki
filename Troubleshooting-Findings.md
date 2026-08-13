@@ -299,3 +299,17 @@ The trap is that **0% is not universally "safe"**. The override position's schem
 **What to change.** Set the weather override position to your cover's retracted end — **100% for a blind, venetian, or tilt cover; 0% for an awning**. The finding tells you which one applies to yours. If you genuinely want the override to act as a floor rather than a target, turn on **Use override as minimum** instead, which suppresses this check.
 
 See [Weather & Safety](Configuration-Weather-Safety).
+
+### Solar internal cover weak rejection
+
+**What it means.** You described this cover as mounted **inside** the glass, and the shade you picked rejects comparatively little solar heat. Sunlight has already crossed the glazing before it reaches an internal fabric, so most of the energy the fabric absorbs is re-radiated into the room rather than back outside. The finding puts a number on that: the estimated share of incident solar energy the window still admits with the cover fully closed, next to what the same shade would admit if it hung outside.
+
+This is informational, not a misconfiguration. Nothing in the integration behaves differently because of it, and no cover moves.
+
+**Why it fires.** The optional **solar properties** description is enabled, **Cover mounting side** is set to *Internal*, and the resulting fully-closed g-value — either the preset for your (side, shade) pair or your own **Total solar transmittance (g)** override — is above 0.40.
+
+**What to change.** Nothing, unless you are choosing between mounting options. If you are, an external cover of the same shade typically rejects two to three times more solar heat than an internal one. If your fabric's real g-value is better than the preset assumes, enter it in **Total solar transmittance (g)** and the finding will reflect the number you supplied.
+
+Every value in this finding is an **estimate** drawn from published EN ISO 52022 / EN 13363 bands, not a measurement of your hardware. Treat it as an order of magnitude.
+
+See [Sun Tracking](Configuration-Sun-Tracking), where the geometry fields these options sit alongside are documented.
