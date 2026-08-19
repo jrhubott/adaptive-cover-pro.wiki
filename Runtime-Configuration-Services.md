@@ -510,6 +510,7 @@ Configure the weather-safety handler, which overrides automatic control to prote
 | `weather_override_position` | number | 0–100 % | Position to move to when a weather condition triggers |
 | `weather_override_min_mode` | boolean | – | `true` = treat position as a minimum floor |
 | `weather_timeout` | number | 0–3600 s | Seconds to wait after conditions clear before resuming automatic control |
+| `weather_outside_window` | boolean | – | `true` (default) = weather keeps acting after the time window closes, outranking the end-of-window and sunset positions. `false` = confine weather response to the start/end window. See [Weather Safety](Configuration-Weather-Safety) |
 
 ```yaml
 service: adaptive_cover_pro.set_weather_safety
