@@ -25,10 +25,30 @@ If you only have one ACP instance and want everything at a glance, the full [Pan
 - **Single sun dot**: azimuth and elevation are global, so one dot is accurate regardless of how many entries you overlay. The dot is color-coded so daytime always reads warm and night reads grey: **gold with a soft glow** when the sun is actually hitting a window (valid direct sun), **gold** (no glow) when it sits inside a window's sun acceptance angle but isn't a valid hit yet, **light yellow** when it's above the horizon but outside every FOV, and a **dim grey** night disc when it's below the horizon. The state comes straight from the integration's `decision_trace.sun_state` attribute when available, and falls back to deriving it from `direct_sun_valid` + `sun_position.in_fov` on older integration builds.
 - **One FOV wedge per entry**, color-coded from a fixed palette (blue, orange, green, red, purple, teal, pink, wrapping at 8). Wedges are translucent so overlapping areas darken, a useful visual cue when two windows share a direction.
 - **One window-normal arrow per entry** in the matching color.
-- **One blind-spot wedge per entry** (hatched, matching color). Through v2.17.0 the wedge came only from the integration's `blind_spot_range` attribute — slot 1 alone — so a spot configured in the integration's slot 2 or 3 was set up correctly and simply never drew. From **v2.18.0** it reads the full `blind_spot_ranges` list, so every configured slot draws, and a zero-span slot is dropped rather than rendered as an invisible degenerate wedge.
+- **One blind-spot wedge per entry** (hatched, matching color). Through v2.17.0 the wedge came only from the integration's `blind_spot_range` attribute — slot 1 alone — so a spot configured in the integration's slot 2 or 3 was set up correctly and simply never drew. From **v2.18.0** it reads the full `blind_spot_ranges` list, so every configured slot draws, and a zero-span slot is dropped rather than rendered as an invisible degenerate wedge. From **v2.19.0**, when the integration reports the sun is in a blind spot but publishes no geometry to draw it with, the card says so in words instead of staying silent — see [When a blind spot has no geometry](#when-a-blind-spot-has-no-geometry-v2190).
 - **One cover-closure wedge per entry**: an inner fill showing how much sun each cover is currently blocking. From **v2.16.0** the polarity comes from the integration's per-axis `open_blocks_sun` flag rather than from a cover-type test, which fixes oscillating awnings drawing their wedge backwards — they block sun by *extending*, but weren't recognised as an awning type. The [tile and panel position bars](Tile-Card#position-bars-draw-coverage-not-openness-v2160) now read the same flag, so bar and wedge finally agree.
 - **Shared layers** (drawn once): today's sun path, sunrise / sunset markers, cardinal labels, moon (opt-in), concentric grid rings.
 - **Legend + stats**: in multi-entry mode, the legend lists each entry's title with a live glyph and FOV status — the sun glyph glows only inside the FOV, the moon glyph shows its real phase, and the window entry is a slim arrow. When a cover's physical position diverges from its target, a second legend row appears showing the actual position. The stats block shows one compact row per window with γ (gamma) and window azimuth.
+
+
+### When a blind spot has no geometry (v2.19.0)
+
+A blind spot has two halves: the integration decides the sun is inside it and stops tracking, and it
+publishes the angles the compass needs to draw the hatched wedge. Those halves can come apart — an
+entry migrated from an older build, or one whose diagnostics dropped the range keys, leaves the card
+with a decision but no shape. The compass drew an unbroken sun acceptance angle in exactly the moment
+the integration was ignoring the sun, which reads as normal tracking.
+
+From v2.19.0 the card reads the `in_blind_spot` flag on the integration's `decision_trace` attribute
+directly. When the sun is in a blind spot the compass can't draw, it adds a **Blind spot active**
+indicator in the entry's error colour — a status badge beside the entry in multi-entry mode, a legend
+row in single-entry mode — with a tooltip explaining the state. It appears only when blind-spot
+visuals are switched on and there is no wedge already saying the same thing, so it never doubles up
+with a drawn spot.
+
+The missing geometry is an integration-side defect the card can't repair; this is its graceful
+degradation for that state. When the integration does publish the range, you get the wedge as before
+and no text indicator.
 
 ---
 

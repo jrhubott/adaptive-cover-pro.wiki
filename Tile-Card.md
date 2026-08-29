@@ -188,6 +188,27 @@ When the two rails belong to one physical opening (see above) and their state or
 
 ---
 
+### Tilt-only covers drive the axis they declare (v2.19.0)
+
+A louvered roof has slats and nothing else — no carriage, no position to report. Through v2.18.0 the
+card synthesized a position axis for it anyway, so the tile printed a `%` readout for a value the
+entry never publishes, drew a position rail under it, and pointed the `↑■↓` buttons at an axis the
+integration rejects outright. The reading was stale and the buttons could send a command that went
+nowhere.
+
+From v2.19.0 the card reads the entry's own declared axes. The `%` readout, the position rail, the
+target marker, and the [snap-to-target button](#snap-a-cover-to-its-own-target-v2170) all render only
+when the entry actually declares a position axis, and the `↑■↓` buttons drive the leading axis the
+cover does have — the slat axis, on a tilt-only type. In the more-info dialog, a tilt-only cover keeps
+its full row: name, state, and the position-mismatch icon are all still there. Only the position track
+and its marker are withheld.
+
+Covers that do declare a position axis — the overwhelming majority — render exactly as before. The
+`controls_axis` option still overrides which axis the buttons drive when you want something other
+than the leading one.
+
+---
+
 ### Position bars draw coverage, not openness (v2.16.0)
 
 A full bar now means **the cover is blocking the most sun**, not that the cover is open.
@@ -362,6 +383,22 @@ Each tile carries exactly one contextual badge, derived from the integration's p
 | `Custom · Table extension · 60% floor` (purple) | A custom-position slot is constraining the cover. The friendly name comes from the slot's bound binary sensor (integration v2.22.1+); falls back to `Custom #N · 60%`. `floor` appears only when the configured floor is actively raising the position above the autonomous calculation right now. |
 | `Solar tracking` (green) | Solar tracking is the active handler. |
 | `Occupancy` (yellow) | Occupancy-timeout is holding position. |
+
+### The floor chip names its slot (v2.19.0)
+
+When a [custom-position slot](Configuration-Custom-Position) is holding a cover open in Minimum Mode,
+the tile shows a floor chip beneath the state line. Through v2.18.0 that chip rendered only a glyph
+and a percentage — `↥ 100%` — even though the slot had a configured name and the direct-action badge
+above it was already showing that name.
+
+From v2.19.0 the chip names the slot too: `↥ Aeration · 100%`. The name is the slot's own
+`sensor_name`, the same value the badge and the more-info dialog use, so one slot reads the same way
+everywhere on the tile. A slot with no configured name still renders the bare percentage rather than
+an opaque `#2`.
+
+Requires integration v2.22.1+, which is where slots began publishing their friendly name.
+
+---
 
 ### Every badge explains itself on hover (v2.16.0)
 
