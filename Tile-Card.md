@@ -57,6 +57,14 @@ double_tap_action:                       # optional
 
 For backwards compatibility, the legacy short-form values `tap_action: dialog` and `tap_action: none` are still accepted — `setConfig` normalizes them to the new object form (`dialog` becomes the default, `none` becomes `{action: 'none'}`).
 
+### Both service-call spellings work (v2.19.1)
+
+Home Assistant renamed the service-call action vocabulary in HA 2024.8 — `call-service` became `perform-action`, `service` became `perform_action`, and `service_data` became `data`. The editor's `ui_action` selector is rendered by your own HA frontend, so on 2024.8 and later it writes the new spelling into the card config by default.
+
+The card dispatches actions through `custom-card-helpers`, which only ever learned the old spelling: it reads `service` and `service_data`, and does nothing at all when it finds `perform_action`/`data` instead. An `icon_tap_action` (or any of the other three) built in the visual editor therefore looked correct in the config and silently did nothing when tapped.
+
+The card now rewrites either spelling — and a config mixing the two, which HA's own selector will happily produce — to the form the dispatcher understands, so both work. Nothing in an existing dashboard needs editing; a config already written as `call-service` with `service`/`service_data` is unaffected.
+
 ### Composite tile names (v2.15.0)
 
 `name` still takes a plain string and uses it verbatim, exactly as before. It now also accepts an **array of parts**, so a title can be assembled from the entry name, the cover's area, and literal text instead of being typed out per tile:
