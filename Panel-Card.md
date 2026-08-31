@@ -52,7 +52,7 @@ A press enables or disables climate mode on every member of the group at once. I
 
 This is the panel card's **only** per-control option for the group row. The scene picker, lock, automation and clear-overrides controls above have no toggles here and are always shown — if you need to hide one of those, the [tile card](Tile-Card#full-control-surface-v2150) gates all of them individually.
 
-The button reflects the group's own climate switch rather than a survey of the members, so toggling climate on an individual cover elsewhere will not move it. See [the tile card's notes](Tile-Card#climate-onoff-for-the-whole-group-v2200) for why there is no all/some/none rollup as there is for automation.
+Like the automation toggle, it is coloured by what the members are actually doing — green when all of them use climate, amber when they disagree, grey when none do, with the count named in its tooltip. Toggling climate on an individual cover elsewhere moves it. See [the tile card's notes](Tile-Card#climate-onoff-for-the-whole-group-v2200) for the full breakdown.
 
 Requires integration **v2026.8.0** or newer; on an older build the button never appears.
 

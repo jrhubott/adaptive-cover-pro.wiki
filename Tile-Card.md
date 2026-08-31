@@ -328,13 +328,28 @@ show_climate: true           # the group climate on/off toggle — default FALSE
 
 That default is deliberate. A press changes climate behaviour on every member simultaneously, and nothing in the group's readout afterwards makes it obvious that it happened — so the control is opt-in per card rather than something an existing dashboard silently grows. Turn it on in the visual editor's **Group row** section, or in YAML as above.
 
-The button shows whether climate is currently enabled, but it reports the **group's own switch**, not a survey of the members. This differs from the Automation button beside it, which polls each member and colours itself all / some / none. There is no equivalent for climate: the group's climate sensor reports *which mode* is acting (summer, winter, or mixed), which is a different question from whether climate control is switched on. If you toggle climate on an individual cover's tile, the group button will not follow.
+Like the Automation button beside it, it is coloured by what the group's **members** are actually doing rather than by the group's own switch — see [Automation button colour](Tile-Card#automation-button-colour-v2150) for why that distinction matters. It reduces every member's climate mode to **all**, **some**, **none**, or **unknown**:
+
+| State | Look | Glyph |
+|---|---|---|
+| **All** members using climate | Green | filled sun-thermometer |
+| **Some** — the members disagree | Amber, announced to screen readers as a mixed toggle | outlined sun-thermometer |
+| **None** | Grey and untinted — climate off is a state you chose, not a fault | thermometer-off |
+| **Unknown** — an all-generic roster, or the registry not yet loaded | Falls back to the group's own switch | as above |
+
+The button also names the count, so hovering it reads "Climate — 1 of 2 members using climate". Toggle climate on an individual cover's tile and the group button follows.
+
+This matters most from the **some** state: a press sends *turn on*, bringing the stragglers up to match. Before this, the button coloured itself from the group's write-only switch — which restores to "on" after a restart whether or not any member has climate enabled — so a partly-enabled group looked fully enabled, and pressing it turned climate **off** everywhere, moving the group further from what the button showed.
+
+The group's read-only climate sensor is a different signal and is not what colours this button: it reports *which mode* is acting (summer, winter, or mixed), not whether climate control is switched on.
 
 Requires integration **v2026.8.0** or newer, which is where the group climate switch was added. On an older integration the button does not appear at all, whatever `show_climate` is set to — see [Cover Groups](Configuration-Cover-Groups).
 
 ### Automation button colour (v2.15.0)
 
 The Automation button is coloured by what the group's members are actually doing, not by a single group-level flag. It reduces every member's automation state to one of **all**, **some**, **none**, or **unknown**, so a group where you disabled adaptive control on just one blind reads differently from one where it's off everywhere. Before this, a partially-automated group was indistinguishable from a fully-automated one.
+
+From v2.20.0 the [Climate button](Tile-Card#climate-onoff-for-the-whole-group-v2200) works the same way, through the same member survey.
 
 The tile card's `show_position`, `show_controls`, `show_badge`, `badges`, and tilt options do not apply to a group entry — the group tile ignores them. The [panel card](Panel-Card#cover-group-entries) still renders the same entry in its fuller group view.
 
