@@ -316,6 +316,22 @@ show_member_badges: true     # roll member overrides up as badges beside "N/M"
 
 `show_clear_overrides: false` is the one worth reaching for deliberately — on a shared or wall-mounted dashboard it keeps a passer-by from clearing everyone's overrides with one tap.
 
+### Climate on/off for the whole group (v2.20.0)
+
+A sixth control turns [climate mode](Climate-Mode) on or off across every member of the group at once, sitting beside the automation toggle in the same row. It drives the group's own climate switch, so one tap reaches every member rather than your visiting each cover's tile in turn.
+
+Unlike the five options above, it defaults to **off**:
+
+```yaml
+show_climate: true           # the group climate on/off toggle — default FALSE
+```
+
+That default is deliberate. A press changes climate behaviour on every member simultaneously, and nothing in the group's readout afterwards makes it obvious that it happened — so the control is opt-in per card rather than something an existing dashboard silently grows. Turn it on in the visual editor's **Group row** section, or in YAML as above.
+
+The button shows whether climate is currently enabled, but it reports the **group's own switch**, not a survey of the members. This differs from the Automation button beside it, which polls each member and colours itself all / some / none. There is no equivalent for climate: the group's climate sensor reports *which mode* is acting (summer, winter, or mixed), which is a different question from whether climate control is switched on. If you toggle climate on an individual cover's tile, the group button will not follow.
+
+Requires integration **v2026.8.0** or newer, which is where the group climate switch was added. On an older integration the button does not appear at all, whatever `show_climate` is set to — see [Cover Groups](Configuration-Cover-Groups).
+
 ### Automation button colour (v2.15.0)
 
 The Automation button is coloured by what the group's members are actually doing, not by a single group-level flag. It reduces every member's automation state to one of **all**, **some**, **none**, or **unknown**, so a group where you disabled adaptive control on just one blind reads differently from one where it's off everywhere. Before this, a partially-automated group was indistinguishable from a fully-automated one.

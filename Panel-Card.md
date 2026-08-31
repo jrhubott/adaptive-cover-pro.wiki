@@ -37,9 +37,24 @@ A [Cover Group](Configuration-Cover-Groups) entry has no window, no sun geometry
 - **Scene picker** — a `<select>` for the group's four scenes (Auto, All Open, All Closed, Privacy); choosing one calls the integration's scene-select entity.
 - **Lock and automation toggles** — lock engages the group's priority-100 safety intent across every member; automation bulk-enables or disables member automation.
 - **Clear overrides** — a single button that clears manual overrides on every member, when the integration exposes it.
+- **Climate on/off** *(opt-in, v2.20.0)* — turns [climate mode](Climate-Mode) on or off across every member at once. See below; unlike the controls above it is hidden by default.
 - **Member roster** — one row per member with its live friendly name and position bar, and a **Group** badge on any member the group is currently driving (from the group's Who Won sensor). A member the group isn't currently driving shows its position with no badge.
 
 Cover Group entries were introduced in integration v2.28.0 — an older integration has no group entry type to point the card at in the first place. See [Cover Groups](Configuration-Cover-Groups) for how groups, scenes, and arbitration work on the integration side.
+
+### Climate on/off (v2.20.0)
+
+```yaml
+show_climate: true    # default FALSE
+```
+
+A press enables or disables climate mode on every member of the group at once. It is hidden unless you ask for it, because that is a change to every member with nothing in the group's readout afterwards to show it happened. Enable it in the visual editor as **Show climate toggle (Cover Groups)**, or in YAML as above.
+
+This is the panel card's **only** per-control option for the group row. The scene picker, lock, automation and clear-overrides controls above have no toggles here and are always shown — if you need to hide one of those, the [tile card](Tile-Card#full-control-surface-v2150) gates all of them individually.
+
+The button reflects the group's own climate switch rather than a survey of the members, so toggling climate on an individual cover elsewhere will not move it. See [the tile card's notes](Tile-Card#climate-onoff-for-the-whole-group-v2200) for why there is no all/some/none rollup as there is for automation.
+
+Requires integration **v2026.8.0** or newer; on an older build the button never appears.
 
 ---
 
