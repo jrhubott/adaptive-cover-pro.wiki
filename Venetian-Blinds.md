@@ -44,6 +44,7 @@ their single-axis counterparts.
 | **Post-settle Hold** | 3.0 s | 0.0–10.0 s | How long to wait after the carriage reports it has settled before sending the tilt command. Most motors (KNX, Somfy IO, Shelly 2PM) back-rotate the slats for ~1–2 s after vertical motion stops; the hold lets that firmware reassert finish so the tilt command lands *after* it instead of being overwritten. Raise this if you observe the slats snapping back to a stale angle a second or two after a position change (FGR223 with slower actuator firmware has been seen needing 3–4 s). Lower it toward 0 if your actuator commits to its final position instantly. |
 | **Post-settle Wait Mode** | Fixed delay | fixed_delay / entity_state | How the integration waits between the carriage settling and sending the tilt command. `fixed_delay` (default) always waits the full **Post-settle Hold** duration above — safe for every actuator. `entity_state` instead polls the cover entity's own state and sends the tilt command the moment it stops reporting `opening`/`closing`, so actuators with reliable motion states (e.g. Shelly 2PM) don't wait longer than they need to. Falls back to the fixed-delay wait if the entity's state is unavailable, or if the carriage is still moving once the Post-settle Hold budget elapses. |
 | **Operating Mode** | position and tilt | position_and_tilt / tilt_only | See [Operating modes](Venetian-Blinds#operating-modes) below. |
+| **Tilt-only scope** | All automatic control | all_automatic_control / sun_tracking_only | *Tilt only mode only.* Which automatic decisions pin the carriage closed at 0%. See [Tilt only](Venetian-Blinds#tilt-only) below. |
 | **Inverse Tilt** | off | on / off | Inverts the tilt axis only. Enable when your hardware's tilt 0 means slats-open and 100 means slats-closed (opposite of the HA convention). This is separate from the position-axis "Inverse state" toggle. Most covers do not need this — only enable if the slats move the wrong way. |
 
 See [Configuration-Vertical](Configuration-Vertical) and
@@ -64,13 +65,17 @@ The cover lowers to the engine-calculated position and the slats tilt to the opt
 
 #### Tilt only
 
-The cover closes completely to position 0% whenever the sun is in the tracking window. Only the slat angle tracks the sun. Best when you always want full coverage and want maximum glare control through tilt alone.
+The cover closes completely to position 0% for every automatic decision — sun tracking, cloud suppression, and climate — while only the slat angle tracks the sun. Best when you always want full coverage and want maximum glare control through tilt alone.
 
-- Position is forced to 0% (closed) while the sun is in the FOV
-- Slat angle tracks the sun continuously on every update cycle
-- Non-solar pipeline decisions (weather, manual override, custom position) still work normally — the position rewrite only applies when the solar handler drives the result
+- Position is forced to 0% (closed) whenever an automatic handler wins, by default
+- Slat angle tracks the sun continuously on every update cycle while sun tracking is in control
+- Non-solar pipeline decisions (weather, manual override, custom position) still work normally — the position rewrite only applies to the automatic winners named above
 
 > **Tilt is SOLAR-only**: the tilt angle is only calculated and sent when the solar handler wins the pipeline. For all other control methods (default position, weather safety, manual override, custom position, climate, etc.) no tilt command is issued — the slats remain at whatever angle the last solar cycle set them to.
+
+**Tilt-only scope** (`venetian_tilt_only_scope`, Geometry step, *added in v2026.9.0*) controls which of those automatic decisions the carriage pin applies to. **All automatic control** (default) pins the carriage for sun tracking, cloud suppression, and climate alike — the behaviour described above. **Sun-tracking only** narrows the pin to sun-tracking wins alone: a cloud-suppression or climate win now releases the carriage instead — it rises normally, while the slats hold their last commanded angle, since cloud suppression and climate decisions don't command a tilt.
+
+This matters most for a tilt-only venetian mounted on a door or walkway: under the default scope, a cloud-suppression or climate win closes the carriage just as hard as sun tracking does, which physically blocks the door on every overcast day. Switch to **Sun-tracking only** to fix that. Manual override, custom position, weather, motion, and out-of-window decisions already move the carriage under both settings — this option only changes what an automatic winner does. See [Venetian tilt-only on overcast days](Advanced-Use-Cases-Venetian-Tilt-Only) for the door-access use case worked through end to end.
 
 ### Tilt safety margin
 

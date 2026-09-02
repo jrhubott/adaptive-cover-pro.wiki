@@ -136,6 +136,10 @@ trace:
 
 `on` when the sun is geometrically in front of the window inside the configured FOV. The same flag fed into the solar handler.
 
+#### sensor.{device}_solar_gain
+
+**State:** estimated watts of solar energy entering the room through the window right now, at the cover's current commanded position. Only present once an irradiance sensor is configured. See [Estimated Solar Gain](Solar-Gain) for the full model, its options, and every attribute it exposes.
+
 ### Override & manual state
 
 #### sensor.{device}_manual_override_end_time

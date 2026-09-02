@@ -51,6 +51,7 @@
 
 **🔌 Entities & Services**
 - [Entities](Entities)
+- [Solar Gain](Solar-Gain)
 - [Proxy Cover Entity](Proxy-Cover-Entity)
 - [Position Verification](Position-Verification)
 - [My Position Support (Somfy RTS)](My-Position-Support-Somfy-RTS)

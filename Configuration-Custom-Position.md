@@ -6,7 +6,7 @@ Up to 10 custom position slots, each pairing a trigger (one or more binary senso
 
 | Variable | Default | Range | Description |
 | --------- | ------- | ----- | ----------- |
-| Slot Name 1–10 | Unset | | Optional label for the slot. When set, it replaces "Custom #N" wherever the slot is named — the [Configuration Summary](Configuration-Summary-Screen) rules, the decision trace, and the priority preview — so a list of ten slots reads as *Window open*, *Guest arriving*, *Movie night* rather than by number. Leave blank to keep the numbered label. |
+| Slot Name 1–10 | Unset | | Optional label for the slot. When set, it replaces "Custom #N" wherever the slot is named — the [Configuration Summary](Configuration-Summary-Screen)'s "How It Decides" rule line and its inline warnings, the decision trace, and the priority preview — so a list of ten slots reads as *Window open*, *Guest arriving*, *Movie night* rather than by number. Leave blank to keep the numbered label. |
 | Trigger Sensors 1–10 | None | | One or more binary sensors. When **any** sensor in the list is `on`, the slot is triggered (OR logic). Can be combined with a condition template. |
 | Condition Template 1–10 | None | | Optional Jinja2 condition template. Renders once per cycle; a truthy result triggers the slot. Combined with the sensor list via the **Combine Mode** setting. |
 | Combine Mode 1–10 | OR | OR / AND | How sensor state and template result are combined. **OR** (default): the slot is active if either the sensor list OR the template is truthy. **AND**: the slot is active only when both are truthy simultaneously. |
@@ -19,6 +19,8 @@ Up to 10 custom position slots, each pairing a trigger (one or more binary senso
 | Maximum Position 1–10 | Unset | 0–100 | Ceiling applied while the slot's trigger is active. Lower positions from sun tracking or other handlers pass through untouched; anything above is clamped down to this. The mirror of Minimum Mode. If it conflicts with a minimum, the minimum wins. |
 | Minimum Tilt 1–10 | Unset | 0–100 | **Venetian covers only.** Floor applied to the calculated tilt while the slot's trigger is active — a lower calculated tilt is raised to it, a higher one is left alone. Unlike Tilt Only, which pins an exact angle, this is a boundary. |
 | Maximum Tilt 1–10 | Unset | 0–100 | **Venetian covers only.** Ceiling applied to the calculated tilt while the slot's trigger is active — a higher calculated tilt is lowered to it. |
+| Keep Constraints Active Outside Time Window 1–10 | Off | | Extends only this slot's *bounded* claims — Minimum Mode, Maximum Position, Minimum Tilt, Maximum Tilt — past the schedule window's close, for as long as the trigger stays active. An exact Custom Position, a fixed Tilt, and Use My Preset never ride this option, no matter what it's set to. See [Scoping a slot to the time window](Configuration-Custom-Position#scoping-a-slot-to-the-time-window) below. |
+| Only Apply Within Time Window 1–10 | Off | | Stands this slot's *exact* claim — Custom Position or Use My Preset — down once the schedule window closes, so a lower-priority handler can take over instead of the slot continuing to hold its position. Doesn't touch a Minimum/Maximum bound — that's governed by Keep Constraints Active Outside Time Window instead. Ignored on the priority-100 safety slot. See [Scoping a slot to the time window](Configuration-Custom-Position#scoping-a-slot-to-the-time-window) below. |
 
 ### How it fits in the pipeline
 
@@ -56,6 +58,8 @@ These are two separate gates, and custom position slots interact with them diffe
 **Automatic Control (the toggle switch):** all custom position slots fire even when Automatic Control is disabled. The cover moves to the configured position regardless of whether the automation switch is off. This is intentional — a sensor-triggered override is an explicit user action that should take effect immediately.
 
 **Schedule window (start/end time):** only priority-100 slots bypass the time window. Slots at default priority (77) or any other priority below 100 are blocked outside the configured start/end window and do not send a command. If you need a custom position to fire at any hour — a storm shutter, a security input, anything that can't wait for the window to open — set its priority to 100.
+
+Two per-slot opt-ins refine that base rule without touching priority: one lets a slot's *bounded* claims (Minimum Mode, Maximum Position, Minimum Tilt, Maximum Tilt) keep clamping after the window closes, and the other tells a slot's *exact* claim (Custom Position, Use My Preset) to stand down the moment the window closes rather than continue holding it. See [Scoping a slot to the time window](Configuration-Custom-Position#scoping-a-slot-to-the-time-window) below.
 
 The difference matters most for night-time or off-hours use cases. A slot at priority 77 with auto control off: **fires**. The same slot outside the time window at 2 AM: **does not fire**.
 
@@ -104,6 +108,45 @@ Four fields express a boundary rather than a replacement. Each leaves the calcul
 The window-contact case becomes one slot: trigger on the contact sensor, set **Minimum Tilt** to 50, and leave Position and Tilt unset. Sun tracking keeps computing the optimal slat angle and keeps winning whenever it asks for 50% or more; only a calculated angle below 50% gets raised. The carriage position is untouched, and because bounds are applied to computed values regardless of priority, storm protection, weather safety, and every other handler keep their normal precedence — you do not need to reach for priority 100.
 
 Bounds compose. Setting both Minimum Tilt and Maximum Tilt on one slot pins the calculated angle into a band. If a minimum and a maximum ever conflict, the minimum wins.
+
+By default a bound stops applying the instant the schedule window closes, same as everything else in the slot. To keep a bound like the window-contact floor above in force overnight, see [Scoping a slot to the time window](Configuration-Custom-Position#scoping-a-slot-to-the-time-window) next.
+
+## Scoping a slot to the time window
+
+Two independent, opt-in checkboxes govern what a slot does once the schedule window (start/end time) closes. They are opposites, and they never govern the same kind of claim:
+
+| | Governs | Off (default) | On |
+| --- | --- | --- | --- |
+| **Keep Constraints Active Outside Time Window** | *Bounded* claims — Minimum Mode, Maximum Position, Minimum Tilt, Maximum Tilt | The bound stops applying the moment the window closes | The bound keeps clamping after the window closes, for as long as the trigger stays active |
+| **Only Apply Within Time Window** | *Exact* claims — Custom Position, Use My Preset | The exact claim keeps holding the cover after the window closes, for as long as the trigger stays active (today's behaviour) | The exact claim stands down the moment the window closes, letting a lower-priority handler — normally Default — take over |
+
+A slot with both an exact Position and a Minimum Tilt configured can turn on either option, both, or neither — they act on different claims and never conflict with each other.
+
+### Keeping bounds active after the window closes
+
+*Added in v2026.9.0.* Before this option existed, the only way for a slot to act outside the schedule window at all was to claim the full safety bundle at priority 100 — bypassing automatic control, manual override, and the delta gates just to keep one minimum floor open overnight. That's far more authority than "keep this window's minimum in place" needs.
+
+Turn on **Keep Constraints Active Outside Time Window** and the slot's *bounded* claims — Minimum Mode, Maximum Position, Minimum Tilt, Maximum Tilt — keep clamping after `end_time`, for as long as the trigger stays active. **A fixed claim never rides this option, whatever it's set to:** an exact Custom Position, a fixed Tilt value, and Use My Preset all stop applying the instant the window closes, exactly as they always have. This is the crux of the option — it can clamp a value that's already moving, but it can never drive one on its own.
+
+Only the axis you bounded moves, and only as far as the bound. The other axis is left exactly where the cover already is: an unconstrained carriage is commanded to its own current read, and unconstrained slats get no command at all. Neither axis jumps to a default position it wasn't asked to reach.
+
+A manual override that is still holding the cover wins outright here, regardless of the slot's priority — while the override holds, the constraint waits for the window to reopen. (Inside the window, the normal [priority-vs-manual-move rule](Configuration-Custom-Position#priority-and-manual-moves) still applies: a bound above Manual Override's priority clamps a manually-placed cover even during the day.)
+
+The window-contact recipe from [Constraining a value instead of replacing it](Configuration-Custom-Position#constraining-a-value-instead-of-replacing-it) above extends naturally: turn on Keep Constraints Active Outside Time Window on the same slot and the 50% tilt floor holds through the night for as long as the contact sensor is on, not just during the schedule window.
+
+The config summary warns if this is turned on with no Minimum Mode, Maximum Position, Minimum Tilt, or Maximum Tilt configured on the slot — there is nothing for it to extend — and again if it's turned on for a priority-100 slot, where it changes nothing because priority 100 already acts outside the window.
+
+### Standing a fixed claim down when the window closes
+
+*Added in v2026.9.0.* Without this option, a slot claiming an exact Custom Position or Use My Preset has no clock gate of its own: once its trigger is active it keeps winning the position axis even past `end_time`, which suppresses the scheduled end-of-window reposition entirely. The cover simply stays wherever the slot put it, all night — even with [Configuration-Automation](Configuration-Automation)'s "Move covers to current default position when end time is reached" option turned on.
+
+Turn on **Only Apply Within Time Window** and the slot's exact claim stands down the moment the schedule window closes. A lower-priority handler — normally Default — wins the position axis instead, and the end-of-window reposition fires as configured.
+
+Leave it off (the default) and today's behaviour is unchanged: the slot keeps holding its position through the night. That's deliberate — it's what makes a sleep-mode floor that has to survive the end-of-window transition possible, and it stays the default so no existing slot changes behaviour on upgrade.
+
+This option is ignored on the priority-100 safety slot — acting outside the window is what that priority means, and the config summary says so if you turn it on there anyway. It also has no effect on a slot that names no exact position and doesn't use My Preset — a bounded-only slot answers to Keep Constraints Active Outside Time Window instead, and the summary points you there.
+
+> **Pair this with "Move covers to current default position when end time is reached."** With that option off, the slot still stands down at `end_time`, but nothing repositions the cover — the outside-window dispatch guard blocks every other send — so the cover just stays where the slot left it. The config summary flags this combination.
 
 ## Minimum Mode and external commands
 

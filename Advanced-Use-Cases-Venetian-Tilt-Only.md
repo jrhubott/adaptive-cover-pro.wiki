@@ -104,6 +104,29 @@ Check `sensor.{your_device}_decision_trace`. With a tilt-only slot active you'll
 
 ---
 
+## Operating Mode: Tilt only, and the carriage-pin scope
+
+The recipe above uses a Custom Position *slot's* Tilt Only flag, layered on top of ordinary position-and-tilt operation. Venetian covers also have a separate, cover-wide **Operating Mode: Tilt only** (Geometry step) that drives the whole install off the slat angle alone — see [Venetian Blinds → Operating modes](Venetian-Blinds#operating-modes). If your venetian is set to that mode and mounted over a door or a walkway, this section is for you.
+
+### The problem
+
+Operating Mode: Tilt only pins the carriage closed at 0% for every *automatic* winner — sun tracking, cloud suppression, and climate — by default. On an overcast day the sun never enters the tracking window, cloud suppression or a climate mode takes over instead, and the carriage stays pinned shut all the same. For a door-mounted venetian, that's the door physically blocked for the whole overcast day.
+
+### The fix — Tilt-only scope
+
+Set **Tilt-only scope** (`venetian_tilt_only_scope`, Geometry step) to **Sun-tracking only**:
+
+| Setting | Carriage pinned closed for |
+| --- | --- |
+| **All automatic control** (default) | Sun tracking, cloud suppression, and climate |
+| **Sun-tracking only** | Sun tracking only |
+
+Under **Sun-tracking only**, a cloud-suppression or climate win releases the carriage instead — it rises normally. The slats hold their last commanded angle rather than tracking further, since cloud suppression and climate decisions don't command a tilt.
+
+Manual override, custom position, weather, motion, and out-of-window decisions already move the carriage under both settings — this option only changes what an automatic winner does.
+
+---
+
 ### Related pages
 
 - [Custom Position](Configuration-Custom-Position): full custom-slot reference, including the tilt-only behavior section

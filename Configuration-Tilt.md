@@ -11,6 +11,7 @@
 | Tilt Mode | Bi-directional | | How the tilt percentage maps to slat angle. See [Tilt modes](Configuration-Tilt#tilt-modes) below. |
 | Tilt Angle at 0% | 0° | 0–180 | *Specify angles mode only.* Raw slat angle when the cover reports 0% tilt. |
 | Tilt Angle at 100% | 180° | 0–180 | *Specify angles mode only.* Raw slat angle when the cover reports 100% tilt. |
+| Tilt Percentage at Horizontal | 0 | 0–100 | *Specify angles mode only.* Optional third calibration point: the tilt percentage the cover reports when the slats are exactly horizontal (90°). `0` disables it and reproduces the two-point map exactly. Set it when the slats reach horizontal somewhere other than the midpoint of their travel — the map then uses two straight segments meeting at this point instead of one straight line end to end. Requires the 0% and 100% angles to sit on opposite sides of 90°. |
 | Maximum Slat Tilt | 100 | 0–100 | Cap on the commanded tilt percentage. Lower it when fully-open slats reflect direct sun into the room — e.g. 70 if you get glare at peak sun angles. |
 | Minimum Slat Tilt | 0 | 0–100 | Floor on the commanded tilt percentage. Raise it for blinds that go fully dark at 0% — e.g. 10 to always let some light through. |
 | Apply maximum tilt only during sun tracking | Off | | When off, the cap applies to every computed tilt, including the parked tilt a venetian uses when the sun is outside the acceptance angle. When on, it applies only while the sun is actively tracked. Sunset tilt and custom-position tilts are never affected either way. |
@@ -30,6 +31,8 @@
 **Specify angles** — *added in v2026.8.0.* For calibrated slats whose travel matches neither preset. Set the raw slat angle at 0% and at 100% tilt directly, and the integration interpolates between them. Angles are absolute: `0°` = closed downward, `90°` = horizontal, `180°` = closed upward.
 
 Reach for Specify angles when the presets misreport where horizontal actually falls — a blind whose slats run from 20° to 160° rather than a clean 0–180 will sit noticeably off the grazing angle under either preset, because both assume the endpoints. Entering the real endpoints fixes the mapping for the whole range at once.
+
+By default those two endpoints interpolate as a single straight line, so 50% tilt always lands exactly halfway between the 0% and 100% angles. That's wrong for hardware whose slats pass horizontal somewhere other than the midpoint of their travel. **Tilt Percentage at Horizontal** (added in v2026.9.0) names the actuator percentage where the slats are actually horizontal, turning the map into two straight segments hinged at that point instead of one. Leave it at `0` — the disabled sentinel — and nothing changes: it reproduces the original two-point behaviour exactly, so existing configs are unaffected. Set it, for example, when your slats close downward at 0°, pass horizontal at 45% rather than 50%, and close upward at 130°; the 0% and 100% angles must sit on opposite sides of 90° for the mid-point to take effect.
 
 ### Clamp vs. Proportional
 
