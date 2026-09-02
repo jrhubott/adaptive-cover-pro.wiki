@@ -423,19 +423,28 @@ Each tile carries exactly one contextual badge, derived from the integration's p
 | `Solar tracking` (green) | Solar tracking is the active handler. |
 | `Occupancy` (yellow) | Occupancy-timeout is holding position. |
 
-### The floor chip names its slot (v2.19.0)
+### The floor chip names its slot (v2.19.0, corrected in v2.20.0)
 
 When a [custom-position slot](Configuration-Custom-Position) is holding a cover open in Minimum Mode,
 the tile shows a floor chip beneath the state line. Through v2.18.0 that chip rendered only a glyph
 and a percentage — `↥ 100%` — even though the slot had a configured name and the direct-action badge
 above it was already showing that name.
 
-From v2.19.0 the chip names the slot too: `↥ Aeration · 100%`. The name is the slot's own
-`sensor_name`, the same value the badge and the more-info dialog use, so one slot reads the same way
-everywhere on the tile. A slot with no configured name still renders the bare percentage rather than
-an opaque `#2`.
+From v2.19.0 the chip names the slot too: `↥ Aeration · 100%`. A slot with no configured name still
+renders the bare percentage rather than an opaque `#2`.
 
-Requires integration v2.22.1+, which is where slots began publishing their friendly name.
+**v2.19.0 and v2.19.1 read the wrong name.** The chip took the name of the *sensor entity* bound to
+the slot rather than the name you gave the slot itself. Where the two happened to match — the common
+case — nothing looked wrong, which is why the defect survived two releases. Where they differed, the
+chip confidently printed the sensor's name and the badge above it printed the slot's, so one slot
+read two different ways on the same tile.
+
+From **v2.20.0** the chip reads the slot's own `custom_name`, the same value the badge and the
+more-info dialog use, so one slot reads the same way everywhere. On an integration older than
+v2026.8.0, which does not send `custom_name`, the chip falls back to the sensor-derived name it used
+before — the old behaviour, not a blank.
+
+Requires integration **v2026.8.0** or newer to show your configured slot name.
 
 ---
 
