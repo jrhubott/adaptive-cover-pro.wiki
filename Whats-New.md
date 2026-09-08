@@ -9,6 +9,11 @@ For the complete change history including bug fixes, see the full release notes:
 
 ## Integration
 
+### [v2026.9.1](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.9.1) — 2026-09-08
+- **Bug-fix patch.** The "Return to default when disabled" switch now exists on tilt and louvered-roof covers. It previously excluded every tilt-primary type, even though the dispatch it gates already routes the switch's one configured value to whichever axis the policy owns — on these covers, the slat angle. Like every cover type, the new entity is created off. → [Entities](Entities)
+- **The operating window can now wait for sunrise before it opens.** With a Start Time earlier than sunrise, the window opened — and the night position ended — right at that time, ignoring the Sunrise Time Entity and Sunrise Offset entirely. The new opt-in **Wait for sunrise before starting** option floors the effective start at the resolved sunrise boundary. Off by default, so every existing install keeps today's behaviour unless it's turned on. → [Position & Thresholds](Configuration-Position)
+- → [full release notes](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.9.1)
+
 ### [v2026.9.0](https://github.com/jrhubott/adaptive-cover-pro/releases/tag/v2026.9.0) — 2026-09-01
 - **September stable.** Two new capabilities anchor it, plus a cluster of options that let existing behaviour be scoped more narrowly. Nothing needs reconfiguring — every new option reads as its old behaviour when absent.
 - **An Estimated Solar Gain sensor reports the watts actually entering the room.** Describe the cover's solar properties — which side of the glass it sits on, how dark the fabric is, and the glazing's transmittance — and ACP estimates the heat coming through at the cover's current position. Off by default, and it needs an irradiance sensor. The sensor requires **W/m²**: Home Assistant's irradiance device class also admits BTU/(h·ft²), and rather than converting, ACP reports unknown and says why. → [Solar Gain](Solar-Gain)
