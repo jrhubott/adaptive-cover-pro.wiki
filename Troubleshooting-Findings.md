@@ -315,3 +315,24 @@ When you do supply that number yourself, the finding drops the shade word and th
 Every value in this finding is an **estimate** drawn from published EN ISO 52022 / EN 13363 bands, not a measurement of your hardware. Treat it as an order of magnitude.
 
 See [Sun Tracking](Configuration-Sun-Tracking), where the geometry fields these options sit alongside are documented.
+
+### Sun tracking gate closed
+
+**What it means.** Sun tracking is switched on, but you have bound a **sun-tracking gate** to it and the gate is currently shut. The solar handler declines before it computes anything, the pipeline falls through to the default handler, and the cover parks at its default position for as long as the gate stays closed. The finding names the entity responsible.
+
+This is the finding's whole reason for existing: the symptom looks exactly like a broken integration. The Controls panel shows **Sun Tracking: on**, the geometry is live and correct, the sun is inside your field of view — and the cover never moves. Without the entity name there is nothing on screen connecting the two.
+
+**Why it fires.** The **Sun Tracking** toggle is on, a sun-tracking gate is configured, and the gate resolved closed on the cycle the diagnostics captured. The gate is a second condition ANDed on top of the toggle, not a restatement of it: both must be satisfied before the solar handler runs.
+
+A gate closed by a **template** rather than a sensor fires the same finding without an entity name, because there is no entity to name.
+
+The finding deliberately does **not** fire when you have simply switched sun tracking off. That case has its own skip reason, and reporting a closed gate to someone who never configured one would send them hunting for a setting that does not exist on their install.
+
+**What to change.** Two options, depending on what you meant:
+
+- **Turn the named entity on.** If the gate expresses a real condition — "only shade while the air conditioning is running", say — then nothing is misconfigured and the integration is doing what you asked. The cover will start tracking when the condition is met.
+- **Remove the entity from the gate.** If the gate was set up experimentally, or the sensor no longer means what it did when you bound it, clear it from **Sun tracking gate** and tracking resumes immediately.
+
+Note that a gate whose sensors all go *unavailable* fails **open** after a short grace window, so a dropped sensor will not silently disable tracking. A gate reported closed here is reading a genuine off state.
+
+See [Sun Tracking](Configuration-Sun-Tracking).

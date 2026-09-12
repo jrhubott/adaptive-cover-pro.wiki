@@ -1,13 +1,18 @@
 # Developer: Triage Rules
 
-The diagnostics-triage engine turns a cover's config + last diagnostics snapshot into a list of **findings**. One declarative table — `TRIAGE_RULES` in `custom_components/adaptive_cover_pro/diagnostics/triage.py` — drives both the in-product **Troubleshoot** step and the offline `scripts/triage_json.py` run. Adding a check is intentionally small: **four edits and it lights up on both surfaces.**
+The diagnostics-triage engine turns a cover's config + last diagnostics snapshot into a list of **findings**. One declarative table — `TRIAGE_RULES` in `custom_components/adaptive_cover_pro/diagnostics/triage.py` — drives both the in-product **Troubleshoot** step and the offline `scripts/triage_json.py` run. Adding a check is intentionally small: **five edits and it lights up on both surfaces.**
 
-## Adding a rule — the four edits
+## Adding a rule — the five edits
 
 1. **One `TriageRule` row** in `TRIAGE_RULES` (`diagnostics/triage.py`), plus its `check` function and a new member on the `TriageCode` enum in `const.py`.
 2. **One English template** — add the leaf to `_TRIAGE_TEMPLATES_EN` in `troubleshoot_i18n.py` **and** the byte-identical leaf in `troubleshoot_i18n/en.json`.
-3. **One JSON leaf per shipped language** — add the translated leaf to `troubleshoot_i18n/de.json` and `troubleshoot_i18n/fr.json` (draft placeholder-exact, then run the `acp-translate` skill to polish).
+3. **One JSON leaf per shipped language** — run the **`acp-translate`** skill ("sync translations"), which owns `troubleshoot_i18n/de.json` and `troubleshoot_i18n/fr.json` alongside the other three bundles. Do not hand-write these: placeholder parity is test-enforced, and the skill is the sanctioned path.
 4. **One test block** in `tests/test_triage_rules.py` — a fires case, a near-miss, and (for per-entity rules) an N-entity case. RUNTIME rules also get a real-`DiagnosticsBuilder` contract test in `tests/test_triage_contract.py`.
+5. **One wiki section** — a `### <Finding name>` heading on [Troubleshooting Findings](Troubleshooting-Findings) matching your rule's `wiki` anchor. This is not optional bookkeeping: `test_rule_wiki_anchor_resolves_on_findings_page` slugifies every `###` heading on that page and fails the build when a rule points at one that does not exist, so a rule shipped without its section is a red suite, not a dead link discovered later.
+
+### Matching on a reason, not on prose
+
+A RUNTIME rule that keys off a pipeline decision must match the step's **`reason_code`**, never the English `reason` string beside it. Diagnostics exports carry both (`diagnostics/builder.py`), and the prose is localized everywhere else in the product — a prose match silently stops firing on a non-English install. A legacy payload carrying only prose should yield no finding; there is no code to trust. `_check_sun_tracking_gate_closed` (rule 28) is the reference implementation.
 
 ### Worked example
 
