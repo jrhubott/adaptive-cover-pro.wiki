@@ -322,17 +322,25 @@ See [Sun Tracking](Configuration-Sun-Tracking), where the geometry fields these 
 
 This is the finding's whole reason for existing: the symptom looks exactly like a broken integration. The Controls panel shows **Sun Tracking: on**, the geometry is live and correct, the sun is inside your field of view — and the cover never moves. Without the entity name there is nothing on screen connecting the two.
 
-**Why it fires.** The **Sun Tracking** toggle is on, a sun-tracking gate is configured, and the gate resolved closed on the cycle the diagnostics captured. The gate is a second condition ANDed on top of the toggle, not a restatement of it: both must be satisfied before the solar handler runs.
+**Why it fires.** The **Sun Tracking** toggle is on, a sun-tracking gate is configured, the gate resolved closed on the cycle the diagnostics captured, and the **default handler is what actually drove the cover** that cycle. The gate is a second condition ANDed on top of the toggle, not a restatement of it: both must be satisfied before the solar handler runs.
 
-A gate closed by a **template** rather than a sensor fires the same finding without an entity name, because there is no entity to name.
+That last requirement matters. A closed gate is recorded on every cycle solar declines, including cycles where a manual override or a weather rule was legitimately in control. The finding stays quiet then, because the cover was not sitting at its default position and saying so would be false.
+
+**Which cause gets named.** The gate has two kinds of source and they are reported separately, because they have different fixes:
+
+- **Sensors** — named individually. Note that sensors combine with OR, so the finding names them only when *every* one of them is off. A single sensor that is on opens the sensor side outright, and the off sensors beside it are not blocking anything.
+- **The gate template** — named as "the gate template". In **AND** mode a false template closes the gate on its own, even with every sensor on, so this is frequently the real cause.
+- **Both** — when sensors and template are both voting shut, both are named. Switching the sensors on will not be enough on its own.
 
 The finding deliberately does **not** fire when you have simply switched sun tracking off. That case has its own skip reason, and reporting a closed gate to someone who never configured one would send them hunting for a setting that does not exist on their install.
 
 **What to change.** Two options, depending on what you meant:
 
-- **Turn the named entity on.** If the gate expresses a real condition — "only shade while the air conditioning is running", say — then nothing is misconfigured and the integration is doing what you asked. The cover will start tracking when the condition is met.
-- **Remove the entity from the gate.** If the gate was set up experimentally, or the sensor no longer means what it did when you bound it, clear it from **Sun tracking gate** and tracking resumes immediately.
+- **Satisfy the condition.** If the gate expresses something real — "only shade while the air conditioning is running", say — then nothing is misconfigured and the integration is doing what you asked. Tracking resumes when the condition is met.
+- **Clear it.** If the gate was set up experimentally, or the sensor no longer means what it did when you bound it, remove it from **Sun tracking gate** and tracking resumes immediately.
 
-Note that a gate whose sensors all go *unavailable* fails **open** after a short grace window, so a dropped sensor will not silently disable tracking. A gate reported closed here is reading a genuine off state.
+Note that a gate whose sensors all go *unavailable* fails **open** after a short grace window, so a dropped sensor will not silently disable tracking. A gate reported closed here is reading genuine off states.
+
+⚠️ This finding needs a diagnostics download taken on **2026.10.0 or later**. Older downloads do not carry the machine-readable reason code it matches on, and it will stay silent rather than guess from the English text.
 
 See [Sun Tracking](Configuration-Sun-Tracking).
