@@ -105,7 +105,7 @@ Shows the full reasoning of the override priority chain. Every handler is evalua
 
 **`sensor.{device_name}_last_cover_action`**
 
-State: timestamp of the most recent cover command sent.
+State: summary of the most recent cover command sent: the service, the cover, the position sent and the time (e.g. `set_cover_position → living_room_blind → 60% at 14:23:07`).
 
 | Attribute | Description |
 | --------- | ----------- |
@@ -123,7 +123,7 @@ State: timestamp of the most recent cover command sent.
 
 **`sensor.{device_name}_last_skipped_action`**
 
-State: the reason the most recent automatic move was suppressed (e.g. `"delta_too_small"`, `"manual_override"`, `"auto_control_off"`). State is `"No action skipped"` when the last update sent a command successfully.
+State: the reason the most recent automatic move was suppressed (e.g. `"delta_too_small"`, `"manual_override"`, `"auto_control_off"`). State is `"no_action_skipped"` (shown as "No Action Skipped" in English) when the last update sent a command successfully.
 
 Use this when a cover doesn't move and you expect it to: it tells you exactly why the command was suppressed, what the cover was actually at, and what thresholds were in play.
 

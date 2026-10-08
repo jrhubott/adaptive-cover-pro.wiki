@@ -17,6 +17,8 @@
   - **Transit direction** on no-feedback covers: a synthetic `opening` / `closing` state during the transit window so a card can show movement a Somfy RTS cover cannot report itself
 - **[Tilt-only covers](Configuration-Tilt)** (Z-Wave, some KNX): entities that expose only `SET_TILT_POSITION` are routed through `set_cover_tilt_position` automatically, regardless of the configured cover type
 - **Unified tilt axis** across every tilt-capable type: min/max tilt with sun-only flags, a proportional output transform, a safety margin, and a `specify angles` mode for slats whose travel matches neither preset
+- **[Minimum Reflected Sun Angle](Configuration-Tilt#minimum-reflected-sun-angle)** for tilt-only and venetian covers: a floor on the angle the sun leaves the slats at, for facades where the reflection off the slats is its own glare problem
+- **Snap closed below threshold** ([Automation](Configuration-Automation#snap-closed-below-threshold)): an opt-in that sends a barely-open sun-tracking position the rest of the way closed
 - **[Inverse state](Cover-Types)** support for covers that report position with reversed semantics
 - **[Oscillating awning pivot offset](Configuration-Oscillating-Awning#pivot-offset-standoff-from-the-glass)**: model the arm housing's standoff from the glass (0–2 m) so the dropped fabric shades lower on the pane at low sun
 - **[Travel time calibration](Travel-Time-Calibration)**: measures how long each cover takes to traverse its range — each direction separately, with actuator start delay held apart — so dashboards can animate movement instead of jumping to the end. Covers whose state Home Assistant only assumes (Somfy RTS and kin) cannot be measured and take a hand-entered time instead. With the [proxy cover](Proxy-Cover-Entity) enabled, any cover card animates without needing to know anything about Adaptive Cover Pro.
@@ -35,6 +37,7 @@
 
 - **[Climate mode](Climate-Mode)**: temperature-aware winter / summer / intermediate strategy with optional presence, weather, lux, and irradiance inputs; a dedicated switch toggles it on/off and a Climate Status sensor reports the current strategy
 - **[Glare zones](Configuration-Glare-Zones)** (vertical blinds only, priority 45): protect named floor areas from direct sunlight; each zone has distance, width, and priority
+- **[Cloudy slat angle and Open fully after](Configuration-Climate#cloudy-slat-angle-and-open-fully-after)**: while cloud suppression holds, a venetian can take its own slat angle, and any cover type can open fully once the cloud has held past a delay you choose
 - **Cloud suppression** (priority 60): lux, irradiance, cloud coverage, or a weather entity's state can suppress solar tracking and return the cover to default; sensor changes trigger immediate re-evaluation
 - **[Boolean-state templates](Templated-Thresholds#boolean-state-templates)**: the Is Sunny, Presence, Is Raining, and Is Windy inputs accept a Jinja template (OR/AND-combined with the companion entity), not just an entity
 - **[Blind spot](Configuration-Blindspot)**: signed angular range from the window normal where a tree, pillar, or neighbouring building blocks direct sun
@@ -71,8 +74,9 @@
   - **Control Status**: why covers are/aren't moving, delta thresholds, time since last action; annotates an active venetian tilt-only custom slot (`… — tilt fixed by Custom #N`)
   - **Decision Trace**: full pipeline evaluation showing which handler won and why; `position_explanation` on the Target Position sensor shows the complete chain (e.g. `"Sun tracking (45%) → Climate: Winter Heating → 100%"`)
   - **Last Skipped Action**: most recent suppressed move with reason, position delta, and thresholds
-  - **Last Cover Action**: most recent cover command with full details
+  - **Last Cover Action**: most recent cover command with full details; the state shows the service, cover, position sent and time
   - **Manual Override End Time**: when automatic control will resume; persists across reboots
+  - **Cloud Escalation End Time**: when cloud suppression will stop holding and open the cover fully (set by **Open fully after**); persists across reboots
   - **Position Verification**: last check time and retry count per cover
   - **Motion Status**: motion control state; shows `not_configured` when no motion sensors are set up
   - **Climate Status** *(when climate mode is configured)*: active temperature and climate strategy

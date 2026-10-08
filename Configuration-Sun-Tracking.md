@@ -109,6 +109,8 @@ That direction is deliberate: an unavailable thermostat should never silently le
 
 When the gate stops solar, the solar handler still appears in the decision trace with a reason, rather than vanishing from it — so you can tell *"the gate is closed"* apart from *"sun tracking is turned off"* and from *"the sun isn't on this window"*. The [Panel card](Panel-Card) and the diagnostic sensors show the same reason.
 
+Since v2026.10.0 that reason names what is holding the gate shut: the blocking sensor or sensors, the gate template, or both. A sensor is named only when the sensor side itself resolved to off. In **AND** mode a false template closes the gate on its own with every sensor on, so the reason then names the template alone. An unavailable sensor abstains and is never named as the blocker. The decision trace in the diagnostics download carries a stable `reason_code` and `reason_params` for this case, so the wording is the same to read programmatically in any language. See [Sun tracking gate closed](Troubleshooting-Findings#sun-tracking-gate-closed).
+
 ### Building-wide gating
 
 "Is the AC running?" is usually one answer for the whole house, not a per-window measurement — so the gate is [Building Profile](Building-Profile)-owned. Set it once on the profile and every linked cover inherits it; a cover that needs its own answer overrides it locally, like any other shared sensor.

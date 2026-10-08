@@ -35,6 +35,8 @@ The louvered roof reuses the venetian **slat** settings and adds one roof settin
 
 > **The azimuth field is the slat-plane facing direction.** The standard **Azimuth** on the sun-tracking screen is reused as the compass direction the slats "tilt toward" (perpendicular to the horizontal rotation axis). On a flat roof (pitch `0°`) it has little effect because a flat roof is lit from every direction; on a pitched roof it orients the plane the way the roof window's azimuth does. The **sun acceptance angle** angles behave as usual and can restrict tracking to a slice of the sky.
 
+> **Minimum Reflected Sun Angle is not offered here.** The [Tilt](Configuration-Tilt#minimum-reflected-sun-angle) page documents it for tilt-only and venetian covers. A louvered roof's slat geometry does not support the angle mapping it relies on, so the field does not appear in this step.
+
 The slat measurement diagram and calibration are identical to the [Tilt](Configuration-Tilt) page — measure one slat front-to-back for depth and center-to-center for spacing.
 
 ---

@@ -78,7 +78,7 @@ trace:
 
 #### sensor.{device}_last_cover_action
 
-**State:** short summary of the most recent move, e.g. `set_cover_position → living_room_blind at 14:23:07`.
+**State:** short summary of the most recent move: the service, the cover, the position sent and the time, e.g. `set_cover_position → living_room_blind → 60% at 14:23:07`. The position reads `unknown` for a stored action with no position, which happens on a cover with no set-position support. Before v2026.10.0 the state had no position (`set_cover_position → living_room_blind at 14:23:07`), so update any template that parses the state text. The attributes are unchanged.
 
 | Attribute | Meaning |
 | --------- | ------- |
@@ -89,7 +89,7 @@ trace:
 
 #### sensor.{device}_last_skipped_action
 
-**State:** the machine-readable reason the most recent commanded move was suppressed. `No action skipped` when nothing has been suppressed yet.
+**State:** the machine-readable reason the most recent commanded move was suppressed. `no_action_skipped` when nothing has been suppressed yet (shown as "No Action Skipped" in English). Before v2026.10.0 this state was the text `No action skipped`, so update any automation, template or dashboard condition that compares against it.
 
 | State | Meaning |
 | ----- | ------- |
@@ -110,6 +110,8 @@ trace:
 | `min_delta_required`, `time_threshold_minutes` | The thresholds the move had to clear. |
 | `trigger` | What initiated the attempt (`solar`, `startup`, `sunset`, etc.). |
 | `timestamp` | When the skip happened. |
+
+**Language.** Since v2026.10.0 the names of sensors and binary sensors, and the states of Control Status, Occupancy Status, Climate Status and Last Skipped Action, follow the Home Assistant language (English, German or French). The state values underneath, such as `delta_too_small`, are the same in every language, so compare against those in templates and automations. Existing entity IDs do not change.
 
 ### Geometry & sun
 
@@ -157,6 +159,18 @@ trace:
 #### binary_sensor.{device}_glare_active
 
 `on` when the Glare Zones handler is currently extending the cover to shield a protected floor zone (vertical blinds only, when Glare Zones is enabled).
+
+#### sensor.{device}_cloud_escalation_end_time
+
+**State:** timestamp when cloud suppression will stop holding and open the cover fully (the **Open fully after** option). `unknown` when nothing is holding or no delay is set. It keeps its value across a restart.
+
+| Attribute | Meaning |
+| --------- | ------- |
+| `phase` | Where cloud suppression is in its hold. |
+| `delay_seconds` | The configured **Open fully after** delay, in seconds. |
+| `started_at` | When the current cloud suppression hold began. |
+
+See [Cloudy slat angle and Open fully after](Configuration-Climate#cloudy-slat-angle-and-open-fully-after).
 
 ### Climate & motion
 

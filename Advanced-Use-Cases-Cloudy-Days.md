@@ -4,6 +4,10 @@ On days with passing clouds, lux sensors can cause covers to yo-yo: lux drops be
 
 ---
 
+> **Built-in alternatives since v2026.10.0.** Two cloud suppression options now cover cases this page used to solve with templates. **Open fully after (optional)** opens the cover fully once suppression has held for a delay you choose, and **Cloudy slat angle (optional)** gives a venetian a slat angle while it holds. Neither replaces the debouncing below: a brief sunny spell resets the Open fully after clock, and the smoothing hold time still decides how quickly suppression engages. See [Cloudy slat angle and Open fully after](Configuration-Climate#cloudy-slat-angle-and-open-fully-after).
+
+---
+
 ### Why it happens
 
 Cloud suppression runs at priority 60 in the pipeline. When **any** configured cloud-suppression input (lux, irradiance, cloud coverage, weather state) indicates it isn't sunny enough, solar tracking is skipped and the cover returns to the default position. Because lux sensors respond immediately to lighting changes, a cloud passing for two or three minutes is enough to trigger the full open-then-close cycle.

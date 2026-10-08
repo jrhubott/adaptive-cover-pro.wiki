@@ -20,6 +20,8 @@ These settings control how the integration detects overcast or low-light conditi
 | Cloud Coverage Entity | None | | Sensor returning cloud coverage percentage. |
 | Cloud Coverage Threshold | None | % | Cloud coverage percentage above which cloud suppression fires. |
 | Cloud Suppression | False | | **Master toggle for cloud suppression.** When OFF (default): lux, irradiance, and cloud coverage entities are read and exposed as sensors but do not affect cover positions. When ON: if any configured light sensor falls below its threshold (or cloud coverage exceeds its threshold, or the weather state matches), solar tracking is suppressed and the cover moves to the default position. |
+| Cloudy slat angle (optional) | Empty | 0–100% | *Venetian blinds only.* Slat tilt to command while cloud suppression is holding. 0% = slats closed, 100% = slats open. Empty keeps the slats where they are, which is how cloud suppression behaved before this option existed. |
+| Open fully after (optional) | Empty | duration | How long cloud suppression may keep holding before the cover opens fully instead of staying at its cloudy position and slat angle. Empty (or all zeros) holds for as long as the cloud lasts. Offered on every cover type. See [Cloudy slat angle and Open fully after](Configuration-Climate#cloudy-slat-angle-and-open-fully-after). |
 
 > **Note:** Weather Entity, Lux, Irradiance, and Cloud Coverage are independent inputs; any one can trigger suppression on its own when Cloud Suppression is ON. Configure only the sensors you have available.
 >
@@ -30,6 +32,18 @@ These settings control how the integration detects overcast or low-light conditi
 > ⚠️ **Is Sunny Sensor only replaces the weather-state check.** If you also configure a Lux, Irradiance, or Cloud Coverage entity, those remain live and can trigger suppression independently even when Is Sunny Sensor reads ON. If debouncing is your goal, use Is Sunny Sensor as the **single** cloud-suppression signal and leave the Lux / Irradiance / Cloud Coverage entity fields unset. See [Handling Variable Cloud Cover](Advanced-Use-Cases-Cloudy-Days) for worked examples.
 
 > 💡 **Lux, Irradiance, and Cloud Coverage Threshold each accept a Jinja2 template** as well as a fixed number, so the trigger point can follow a sensor, a helper, or the time of year. See [Templated Thresholds](Templated-Thresholds).
+
+#### Cloudy slat angle and Open fully after
+
+*Added in v2026.10.0.* Both options are empty by default, so an existing install behaves as before.
+
+**Cloudy slat angle (optional)** is offered on venetian blinds, the cover type with a slat axis independent of the carriage. Without it, cloud suppression named no slat angle, so on a tilt-only venetian the slats stayed wherever the last sun-tracking cycle left them for as long as the cloud held. With it set, the slats go to that angle while suppression is holding.
+
+A cloudy slat angle on its own still leaves the blind down for as long as the cloud lasts. **Open fully after (optional)** ends that: once cloud suppression has held continuously for the chosen time, the cover opens fully instead of staying at its cloudy position. The position it opens to is the unshaded one for the cover type, so an awning retracts rather than extends. On a tilt-only venetian the carriage opens too, which matters for a door-mounted blind. See [Venetian tilt-only](Advanced-Use-Cases-Venetian-Tilt-Only).
+
+This is not the **Smoothing hold time**. The smoothing hold time decides how quickly cloud suppression engages and releases. Open fully after decides how long suppression may stay engaged. A brief sunny spell resets the clock, so use the smoothing hold time to ride out short gaps. Changing the delay while suppression is already holding takes effect immediately.
+
+The **Cloud Escalation End Time** sensor (`sensor.{device_name}_cloud_escalation_end_time`) shows when the cover will open fully. It is a timestamp, with the attributes `phase`, `delay_seconds` and `started_at`, and it keeps its value across a Home Assistant restart. Restarting does not hand the cover a fresh full hold.
 
 ---
 
@@ -62,7 +76,7 @@ These settings enable climate-aware cover control based on indoor and outdoor te
 | Outside Temperature Release Threshold | None | 0–150 | Optional hysteresis edge for the outdoor summer guard. Once satisfied it stays satisfied until the outdoor temperature falls to this value or below. Set it **below** Outdoor Temperature Threshold. Blank disables hysteresis. |
 | Extreme Heat Release Threshold | None | 0–150 | Optional hysteresis edge for extreme heat. Once extreme-heat mode is active it stays active until the outdoor temperature falls to this value or below. Set it **below** Extreme Heat Threshold. Blank disables hysteresis. |
 
-> ⚠️ **The season is driven by the Indoor Temperature Entity unless you say otherwise.** Configuring an Outdoor Temperature Entity does not by itself make the outdoor reading decide winter/summer — it only feeds the Outdoor Temperature Threshold gate and extreme heat. To hand the season decision to the outdoor sensor, enable and turn on the cover's **Outside Temperature** switch, which ships disabled in the entity registry (find it on the device page under "+N entities not shown"). See [Which temperature decides the season](Climate-Mode#which-temperature-decides-the-season).
+> ⚠️ **The season is driven by the Indoor Temperature Entity unless you say otherwise.** Configuring an Outdoor Temperature Entity does not by itself make the outdoor reading decide winter/summer — it only feeds the Outdoor Temperature Threshold gate and extreme heat. To hand the season decision to the outdoor sensor, turn on the cover's **Outside Temperature** switch. Since v2026.10.0 the switch is visible on the device page by default on new installs and starts off. An install created earlier keeps the switch disabled in the entity registry: enable it on the device page under "+N entities not shown" first, then turn it on. See [Which temperature decides the season](Climate-Mode#which-temperature-decides-the-season).
 
 > ⚠️ **Forecast sources need a weather entity.** Selecting *Forecast daily high* or *Higher of live and forecast* without a Weather Entity configured in the Light & Cloud section silently degrades to the live reading — there is nothing to fetch a forecast from. The [Configuration Summary](Configuration-Summary-Screen) flags this with a warning so it doesn't go unnoticed.
 

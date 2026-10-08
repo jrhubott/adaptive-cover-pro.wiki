@@ -98,7 +98,7 @@ Every key below behaves the same way, whichever table it is in. What changes is 
 | `return_to_default_toggle` | `return_to_default_when_disabled` | `on` / `off` | On every cover type *except* Venetian / Tilt Blind, Venetian Blind (Dual-Axis), Louvered Roof and Day/Night Shade. |
 | `motion_control` | — | `on` / `off` | Only when motion sensors **or** occupancy media players are configured. |
 | `switch_mode` | `climate_mode` | `on` / `off` | Only when Climate Mode is configured. |
-| `temp_toggle` | `outside_temperature` | `on` / `off` | Only with Climate Mode *and* a weather or outdoor-temperature entity. Disabled by default. |
+| `temp_toggle` | `outside_temperature` | `on` / `off` | Only with Climate Mode *and* a weather or outdoor-temperature entity. Enabled by default on installs created since v2026.10.0; earlier installs keep it disabled until you enable it. |
 | `lux_toggle` | `lux` | `on` / `off` | Only with a lux entity *and* either Climate Mode or Cloud Suppression on. Disabled by default. |
 | `irradiance_toggle` | `irradiance` | `on` / `off` | Only with an irradiance entity *and* either Climate Mode or Cloud Suppression on. Disabled by default. |
 | `glare_zone_0` … `glare_zone_3` | — | `on` / `off` | One per *named* glare zone, numbered from zero in configuration order. Same availability as `glare_active`. |
@@ -180,7 +180,7 @@ Check a typo'd key against the key table above before saving, especially in AND 
 
 **Key exists but the entity doesn't.** Several entities only exist when their feature is on — `glare_active` needs glare zones enabled on a cover type that supports them, `climate_status` needs Climate Mode, `motion_control` needs a motion sensor or an occupancy media player, `glare_zone_2` needs a third named zone. Referencing one that this instance doesn't publish fails the same way as an unknown key. That is intentional: a silent `false` would be indistinguishable from "the condition isn't met", which is exactly the bug that makes template debugging miserable.
 
-**Disabled entities.** `position_mismatch` and the `temp_toggle` / `lux_toggle` / `irradiance_toggle` switches are registered but disabled by default. The namespace resolves them (they have registry entries), but Home Assistant publishes no state for a disabled entity, so `is_state(acp.position_mismatch, 'on')` will read false forever. Enable the entity in Home Assistant first.
+**Disabled entities.** `position_mismatch` and the `lux_toggle` / `irradiance_toggle` switches are registered but disabled by default. `temp_toggle` is enabled by default on installs created since v2026.10.0, but an earlier install keeps it disabled and needs the same manual enable. The namespace resolves them (they have registry entries), but Home Assistant publishes no state for a disabled entity, so `is_state(acp.position_mismatch, 'on')` will read false forever. Enable the entity in Home Assistant first.
 
 **First boot.** On the very first setup of a brand-new cover, the trackers are registered after the instance's own entities exist, so a self-reference is wired up correctly from the start. During Home Assistant startup a referenced entity may briefly have no state yet — the template reads it as `unknown`, and the tracker re-fires the moment the entity appears. Nothing needs restarting.
 

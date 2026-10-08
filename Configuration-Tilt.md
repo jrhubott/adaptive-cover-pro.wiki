@@ -18,6 +18,7 @@
 | Apply minimum tilt only during sun tracking | Off | | The same distinction for the floor. |
 | Tilt Output Transform | Clamp | | How the solar tilt demand is fitted into the Minimum–Maximum band. See [Clamp vs. Proportional](Configuration-Tilt#clamp-vs-proportional) below. |
 | Tilt Safety Margin | 0.0 | 0.0–1.0 | Closes the slats slightly further than the exact grazing angle so a sliver of direct sun doesn't leak past at extreme angles. `0.0` is a no-op. See [Tilt safety margin](Venetian-Blinds#tilt-safety-margin). |
+| Minimum Reflected Sun Angle | 0 | 0–90° | Keeps sun that bounces off the upper face of the slats out of the room. When the sun is high, the glare-blocking slat angle tilts the outer edge up and the slats act as a mirror aimed at the room, most noticeable with floor-to-ceiling glass. This sets the lowest angle above horizontal the reflected beam may leave at: the slats are tilted back toward (or past) horizontal just far enough to reach it, and never opened beyond the direct-sun cut-off. `0` disables it. Not offered on the [louvered roof](Configuration-Louvered-Roof). Minimum Slat Tilt is applied afterwards and can re-open the slats past this cap, so keep that floor low or the reflection comes back. See [Minimum Reflected Sun Angle](Configuration-Tilt#minimum-reflected-sun-angle) below. |
 | Inverse Tilt | Off | | Enable when your hardware sends tilt `0` for slats-open and `100` for slats-closed. Affects the tilt axis only — the position axis has its own **Inverse State** setting. Common on KNX and some Somfy wiring. |
 
 > Tilt-only and louvered-roof covers have no separate parked tilt, so the two *sun tracking only* toggles above make no difference on those types.
@@ -33,6 +34,18 @@
 Reach for Specify angles when the presets misreport where horizontal actually falls — a blind whose slats run from 20° to 160° rather than a clean 0–180 will sit noticeably off the grazing angle under either preset, because both assume the endpoints. Entering the real endpoints fixes the mapping for the whole range at once.
 
 By default those two endpoints interpolate as a single straight line, so 50% tilt always lands exactly halfway between the 0% and 100% angles. That's wrong for hardware whose slats pass horizontal somewhere other than the midpoint of their travel. **Tilt Percentage at Horizontal** (added in v2026.9.0) names the actuator percentage where the slats are actually horizontal, turning the map into two straight segments hinged at that point instead of one. Leave it at `0` — the disabled sentinel — and nothing changes: it reproduces the original two-point behaviour exactly, so existing configs are unaffected. Set it, for example, when your slats close downward at 0°, pass horizontal at 45% rather than 50%, and close upward at 130°; the 0% and 100% angles must sit on opposite sides of 90° for the mid-point to take effect.
+
+### Minimum Reflected Sun Angle
+
+*Added in v2026.10.0.* Blocking direct sun is not always the end of the glare problem. When the sun is high, the angle that just blocks the beam leaves the slats tilted with their outer edge up, and their upper face reflects the beam into the room. Direct sun is still blocked, but on a large south-facing facade with floor-to-ceiling glass the reflection can be a glare source of its own.
+
+**Minimum Reflected Sun Angle** sets the lowest angle above horizontal the reflected beam may leave at, in degrees. The slats are tilted back toward (or past) horizontal just far enough to reach it, and are never opened beyond the direct-sun cut-off. The default `0` disables the setting and leaves the output unchanged.
+
+To pick a value, take the nearest place someone sits or stands and divide eye height above the sill by distance from the glass: 1.2 m at 2 m is about 31°, 1.7 m at 1 m is about 60°. Start around 30° and raise it if reflections still reach eye level.
+
+> **Minimum Slat Tilt can undo it.** Minimum Slat Tilt is applied after this angle and can re-open the slats past the cap. Keep that floor low, or the reflection returns.
+
+It is offered on tilt-only and venetian covers, in the same Geometry step as the other slat settings. The louvered roof does not get it.
 
 ### Clamp vs. Proportional
 

@@ -12,7 +12,7 @@ This recipe wires a cloud sensor to a Custom Position slot in **tilt-only mode**
 
 | Approach | Limitation |
 |---|---|
-| **Cloud suppression** | Moves the *carriage* to a fixed cloudy position, but has no companion tilt setting — the slat angle stays engine-derived and can't be pinned open. |
+| **Cloud suppression** | Moves the *carriage* to a fixed cloudy position. Since v2026.10.0 it also has a **Cloudy slat angle (optional)** setting, so it can pin the slats while it holds. That angle is one fixed value for as long as suppression holds. This recipe is still the way to drive the slats from your own sensor and condition. See [Cloudy slat angle and Open fully after](Configuration-Climate#cloudy-slat-angle-and-open-fully-after). |
 | **An HA automation calling `cover.set_cover_tilt_position`** | A direct tilt command marks the cover as manually overridden and **pauses ACP automation** until the override clears. |
 | **A normal Custom Position slot** | Claims *both* axes — pinning the slats also freezes the carriage, so the blind stops following the sun. |
 
@@ -121,7 +121,9 @@ Set **Tilt-only scope** (`venetian_tilt_only_scope`, Geometry step) to **Sun-tra
 | **All automatic control** (default) | Sun tracking, cloud suppression, and climate |
 | **Sun-tracking only** | Sun tracking only |
 
-Under **Sun-tracking only**, a cloud-suppression or climate win releases the carriage instead — it rises normally. The slats hold their last commanded angle rather than tracking further, since cloud suppression and climate decisions don't command a tilt.
+Under **Sun-tracking only**, a cloud-suppression or climate win releases the carriage instead — it rises normally. The slats hold their last commanded angle rather than tracking further, since climate decisions don't command a tilt and cloud suppression commands one only when you set **Cloudy slat angle (optional)** (Climate → Light & Cloud).
+
+Since v2026.10.0 there is also a built-in way to release the door entirely on a long overcast spell: set **Open fully after (optional)** in [Climate](Configuration-Climate#cloudy-slat-angle-and-open-fully-after). Once cloud suppression has held that long, the carriage opens too.
 
 Manual override, custom position, weather, motion, and out-of-window decisions already move the carriage under both settings — this option only changes what an automatic winner does.
 

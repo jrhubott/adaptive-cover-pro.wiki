@@ -5,6 +5,8 @@
 | Minimum Delta Position                     | 2            | 1-90  | Minimum position change required before another change can occur. Throttles **normal** moves only — forced moves bypass it (see note below).                              |
 | Minimum Delta Time                         | 2            |       | Minimum time gap between position changes. Throttles **normal** moves only — forced moves bypass it (see note below).                                                      |
 | Position Match Tolerance                   | 3            | 0-20  | Dead-band (in %) within which a cover is treated as already _at_ the target, so no command is (re)sent. Raise this when a motor settles a few percent short of fully open/closed (e.g. reports 98% when commanded to 100%) and keeps emitting repeated commands / audible relay clicks. Applies to **every** command path, including force and weather-safety overrides — if the cover is within tolerance of the safety target, no command fires. Also used by the [Position Verification](Position-Verification) reconciliation loop. Default 3 preserves the long-standing reconciliation tolerance. |
+| Snap closed below threshold                | Off          |       | *Added in v2026.10.0.* Sends a barely-open sun-tracking position all the way closed instead of leaving a hard-to-see sliver of light through. See [Snap closed below threshold](Configuration-Automation#snap-closed-below-threshold). |
+| Snap closed threshold                      | 10           | 1-50 (%) | How close to fully closed a sun-tracking position must be before it is snapped the rest of the way. Only used when *Snap closed below threshold* is on. |
 | Start Time                                 | `"00:00:00"` |       | Earliest time a cover can be adjusted each day. Leave it **blank** with an End Time set and the window opens at **sunrise** instead of midnight (see note below). If this time is earlier than sunrise and you want to wait for daylight instead, enable **Wait for sunrise before starting** on the [Position & Thresholds](Configuration-Position) step (see note below). |
 | Start Time Entity                          | None         |       | The earliest moment a cover may be changed. _Overrides the `start_time` value_                 |
 | Manual Override Duration                   | `2 hours`    |       | How long manual control stays active in *Fixed duration* mode, and the fallback for every other mode. See [Manual Override](Manual-Override#when-it-ends) |
@@ -36,6 +38,16 @@
 > - A **custom-position sensor edge that wins the pipeline** — when a custom-position binary sensor changes state and that slot is the active decision, the move is sent right away.
 >
 > So if covers move more often than *Minimum Delta Time* seems to allow, the cause is usually one of these forced paths — most often a binary sensor flickering near dawn/dusk — not the delta setting being ignored. The *Position Match Tolerance* dead-band still suppresses no-op commands on every path, but the time and position deltas do not apply to forced moves. See [How It Decides](How-It-Decides) for the full priority chain.
+
+### Snap closed below threshold
+
+A sun-tracking demand of 2 or 3% only lets a sliver of light through and leaves the cover looking slightly ajar. With **Snap closed below threshold** on, any sun-tracking position that is above fully closed but below the **Snap closed threshold** (default 10%, range 1-50%) is sent to the closed endpoint instead. The setting is off by default.
+
+- It applies to sun-tracking positions only. Climate, weather and sunset positions keep their own intent.
+- It applies to the position axis only. Slat tilt is left alone.
+- An active minimum position always wins over the snap. If a minimum position keeps the cover open anyway, the snap changes nothing.
+- On an awning, which is closed at 100%, the snap target is the awning's own closed endpoint (100), not 0.
+- An already-closed position is untouched, and the forecast the integration publishes, which the companion card's elevation chart plots, shows the snapped value so it matches what the cover is sent.
 
 ## Manual Override
 
